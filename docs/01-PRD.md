@@ -117,7 +117,7 @@ PRD v1.0 had `OWNER, CAMPAIGN_MANAGER, FIELD_AGENT, PARTY_ADMIN, PLATFORM_ADMIN`
 
 | Principal type | Roles | Authenticates via |
 |---|---|---|
-| **Workspace member** (web) | `OWNER` · `MANAGER` · `FINANCE` · `COORDINATOR` · `VIEWER` | Email/phone + password, JWT; 2FA mandatory per the single list in 02 §7.3 (OWNER, FINANCE, ACCOUNT_OWNER, ACCOUNT_ADMIN, PARTY_ADMIN, PLATFORM_ADMIN) |
+| **Workspace member** (web) | `OWNER` · `MANAGER` · `FINANCE` · `COORDINATOR` · `VIEWER` | Email **or** E.164 phone + password (members invited by phone log in with it; password reset by SMS for them), JWT; 2FA mandatory per the single list in 02 §7.3 (OWNER, FINANCE, ACCOUNT_OWNER, ACCOUNT_ADMIN, PARTY_ADMIN, PLATFORM_ADMIN) |
 | **Field agent** (non-web) | `AGENT` | Registered phone number + 6-digit PIN (USSD) or verified WhatsApp number. Write-only to field logs for assigned campaigns |
 | **Organisation / internal** | `PARTY_ADMIN` (party parent org) · `PLATFORM_ADMIN` (Sauti staff) | Web + mandatory 2FA. All PLATFORM_ADMIN actions audit-logged |
 
@@ -151,7 +151,7 @@ This matrix becomes `contracts/rbac/rbac.v1.json` and is imported by **both** th
 | `crm.resolve_notify` (sends SMS) | ✓ | ✓ | — | — | — |
 | `team.manage` | ✓ | — | — | — | — |
 | `campaign.create` / `campaign.archive` (checked against the **account** role: ACCOUNT_OWNER / ACCOUNT_ADMIN, not the workspace role) | acct | — | — | — | — |
-| `billing.manage` (top-up, plan; billing is **account-level**, checked against the account role like `campaign.create`) | acct | — | — | — | — |
+| `billing.manage` (top-up, plan; billing is **account-level**: ACCOUNT_OWNER only) | acct | — | — | — | — |
 | `compliance.manage` (DPA toggles, audit export) | ✓ | — | — | — | — |
 | `compliance.erasure_queue` | ✓ | ✓ | — | — | — |
 
@@ -160,7 +160,7 @@ Three adaptation levels (all driven by the matrix): **nav gating** (hide unreach
 What ◐ means, precisely (encoded in `rbac.v1.json`, schema in 02 §5.3):
 - **phones masked**: every `phone` field in responses is returned as `+254 7•• ••• 118` (country code, first digit, last three). Applies to contacts, CRM constituents, agents (for VIEWER) and payment MSISDNs.
 - **aggregates only**: the endpoint returns a different, documented response shape with counts/rates and no per-person rows (e.g. `GET /broadcasts/{id}` without `deliveries`; CRM stats + analytics, no issue list). The UI renders only the aggregate widgets.
-- **KES amounts** are never sent to roles without `donors.ledger.read`; the Overview *Raised* tile and the candidate war-chest card are omitted for them.
+- **Donation amounts** (individual gifts, totals raised) are never sent to roles without `donors.ledger.read` (messaging costs and the wallet are not donation data and follow `messages.read` / `billing.manage`); the Overview *Raised* tile and the candidate war-chest card are omitted for them.
 
 ---
 
@@ -201,7 +201,7 @@ Desktop shell (all workspace screens): **76 px icon rail** (left) + **top header
 | Candidate mobile | `/m/:ws` (`/m` redirects) | F-17 | `Sauti Candidate Mobile.dc.html` |
 | Election Day | `/w/:ws/command` | F-18 (Phase 3) | `design/explorations/` Direction C |
 
-The prototypes are inconsistent here: CRM appears in the rail only on the CRM and Donors pages, and the Settings link works only on Events, Agents and Settings. v1.1 makes one canonical rail for every page (CRM above the spacer, Settings at the bottom) and a CRM-first rail for `OFFICE` workspaces (03 §4).
+The prototypes are inconsistent here: CRM appears in the rail only on the CRM and Donors pages, and the Settings link works only on Events, Agents and Settings. v1.1 makes one canonical rail for every page (Settings at the bottom; in a campaign workspace, a *Constituent CRM* entry appears above the spacer only when the user is also a member of the account's `OFFICE` workspace, and it navigates to that workspace's CRM) and a CRM-first rail for `OFFICE` workspaces (03 §4).
 
 ---
 
@@ -224,11 +224,11 @@ Each requirement lists: description, acceptance criteria (AC, testable), and des
 AC:
 1. A MANAGER of workspace A gets `404` for any workspace B resource, including structurally valid B IDs. (v1.0 said 403; 404 avoids confirming existence. Deliberate change.)
 2. An AGENT credential can only create field logs for workspaces it is assigned to; every other endpoint rejects it.
-3. Access tokens carry `sub`, `ws` (workspace), `role`, `cap_ver`; validated on every request before any query runs.
+3. Every access token carries `sub` and `typ`; workspace tokens also carry `ws`, `role`, `cap_ver` (token types in 02 §7.1). Claims are validated on every request before any query runs.
 4. RLS is active on every tenant-scoped table. A raw SQL query without `app.current_workspace_id` set returns zero rows (and never errors), on fresh and on pooled connections.
 5. An account owner/admin creates a campaign workspace with the **Create Campaign wizard** (steps as designed: Position → Scope → Confirm): position sets scope (Governor/Senator/Woman Rep → County; MP → Constituency; MCA → Ward); the Scope step lists only units of that kind from the national IEBC list; Confirm shows the units to load, takes the workspace name, election date (default: next general election, 2nd Tuesday of August) and an optional *Resume from an archived campaign* choice (F-10). The button says *Create workspace*, as designed.
 6. An account may hold several ACTIVE campaign workspaces only if they are different seats (e.g. a party coalition); the same position and area cannot have two ACTIVE workspaces in one account.
-7. Only account owners/admins create or archive workspaces; only a workspace OWNER manages that workspace's team and compliance settings; the wallet and top-ups need the account role (`billing.manage`, D-16) settings. A new account owner with no workspaces lands on `/start`. Ownership can be transferred to another member (both must confirm; 2FA step-up).
+7. Only account owners/admins create or archive workspaces; only a workspace OWNER manages that workspace's team and compliance settings; the wallet and top-ups need the ACCOUNT_OWNER role (`billing.manage`, D-16). A new account owner with no workspaces lands on `/start`. Ownership can be transferred to another member: the current OWNER starts it (2FA step-up), the target accepts (`POST /ownership-transfer/{id}/accept`), and it expires after 72 h. Account admins are managed by the ACCOUNT_OWNER in Settings → Campaigns → *Account members* (invite, resend, revoke, remove).
 8. Inviting a member (email or phone) sends an invite link; the invite modal shows role radio cards with plain-language descriptions. Role changes take effect on the member's next request (token `cap_ver` bump forces refresh). Pending invites can be resent or revoked.
 
 #### F-02 IEBC geodata layer
@@ -324,7 +324,7 @@ AC:
 AC:
 1. Month calendar with colour-coded event pills (Rally `#A23A2E`, Baraza `#0E5A3B`, Door-to-door `#C98A2E`, Fundraiser `#6B4FA0`, Press conference `#2A6F9E`: v1.0 names press conferences, the design omits them), today ring, month navigation.
 2. Upcoming list (today onwards only; the prototype listed past events too) with **RSVP fill** bars (green ≥ 60%, amber ≥ 30%, red below).
-3. Event drawer: RSVP count/expected, *Send RSVP invite* (opted-in supporters in the event ward; respects R-1), logistics checklist per event (toggle, owner, strikethrough when done; the prototype shared one checklist state across all events), organiser card. An event's location is a ward (the prototype put the constituency "Turkana Central" in the ward slot).
+3. Event drawer: RSVP count/expected, *Send RSVP invite* (a broadcast to opted-in supporters in the event ward: needs `events.write` **and** `messages.send`, so COORDINATORs, who have no messaging spend, do not see it; it opens a confirm modal with recipients, parts, KES cost and balance after from the estimate endpoint, and handles insufficient balance; respects R-1 and R-5), logistics checklist per event (toggle, owner, strikethrough when done; the prototype shared one checklist state across all events), organiser card. An event's location is a ward (the prototype put the constituency "Turkana Central" in the ward slot).
 4. Plan event modal: type, name, date, time, expected, ward (scope-limited), organiser. Create gated on name + date.
 5. **Post-event attendance** (missing from design, required by v1.0): organiser or manager logs actual attendance within 48 h via web or WhatsApp bot. **Attendance rate** = actual / expected, banded green ≥ 90%, amber 60–89%, red < 60%. It drives the Geo *Events* layer and the attendance badges in the ward panel (v1.0's "pins" become a cartogram layer, D-08). RSVP fill and attendance rate are different metrics and are labelled separately.
 6. Next event surfaces on Overview and candidate mobile (*Brief field agents* sends the event brief to assigned agents).

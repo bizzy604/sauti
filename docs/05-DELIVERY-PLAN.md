@@ -41,7 +41,7 @@
 | 5 | `packages/design-tokens` from 03 §3.1 (a11y-adjusted, D-07) + `scripts/contrast-audit` in CI (03 §3.4) | ☐ |
 | 6 | `packages/phone-ke`, `packages/sms-codec` with full gate tests (03 §12.1) | ☐ |
 | 7 | Orval codegen for slice 1; MSW setup (browser worker for browser → api; `msw/node` inside the Next.js server for BFF → api, 03 §6.2) incl. an auth mock that enforces refresh rotation + reuse detection with the 30 s grace (02 §7.3); `MOCK_NOW`; fixture skeleton + scenarios `default`, `empty`, `office`, `archived`, roles | ☐ |
-| 8 | Next.js scaffold, fonts, i18n, Storybook; shell: IconRail (canonical + office variants), AppHeader driven by the per-route config table (03 §4), TabStrip, workspace switcher, Session/Workspace contexts, nav gating (the account menu is built in Sprint 2 after its design) | ☐ |
+| 8 | Next.js scaffold, fonts, i18n, Storybook; the primitives the shell needs (Badge, Avatar, Popover, Button, Tooltip) built here first; shell: IconRail (canonical + office variants), AppHeader driven by the per-route config table (03 §4), TabStrip, workspace switcher, Session/Workspace contexts, nav gating (the account menu is built in Sprint 2 after its design) | ☐ |
 | 9 | Rail icons (D-09: decide this sprint) | ☐ |
 
 **Sprint 1 exit (validation, evidence linked):**
@@ -56,9 +56,9 @@
 ### Sprint 2 — Auth, onboarding, UI kit, parity harness
 | # | Task | Status |
 |---|---|---|
-| 1 | Contract slice 2: `search`, `POST /accounts/{acc}/workspaces` request/response, `geo/units` search | ☐ |
+| 1 | Contract slice 2: `search` (role-gated groups), BFF auth route contracts (`2fa/enrol`, `2fa/enrol-confirm`, `invite-accept`, `password-reset`), `geo/units` search parameters | ☐ |
 | 2 | **Design first** (03 §10; per CLAUDE.md each gap gets a 2–3 variant tournament judged blind by the critic against its named analog): login, 2FA challenge, forced enrolment, forgot/reset, invite accept, `/start`, account menu + profile/security pages, empty/loading/error/403/404, global search popover, notifications centre, archived banner | ☐ |
-| 3 | UI kit components needed by the shell, auth and wizard, with stories for every state: IconRail/RailItem, AppHeader, TabStrip, Button (all variants incl. gated), Chip/ChipGroup, Badge, Segmented, StatTile, Card, Modal, Drawer, Stepper, Toast, Toggle, Avatar, Checkbox, PhoneInput, EmptyState/Skeleton/ErrorState/StaleBadge. The rest of 03 §3.5 (DataRow, ProgressBar, Timeline, ConsentNote, MoneyInput, HexMap, charts, phone mocks) is built in the FE-1 sprint that first needs it | ☐ |
+| 3 | Remaining UI kit components needed by auth and the wizard, with stories for every state (shell pieces and Badge/Avatar/Button come from Sprint 1): Button gated variant, Chip/ChipGroup, Segmented, StatTile, Card, Modal, Drawer, Stepper, Toast, Toggle, Avatar, Checkbox, PhoneInput, EmptyState/Skeleton/ErrorState/StaleBadge. The rest of 03 §3.5 (DataRow, ProgressBar, Timeline, ConsentNote, MoneyInput, HexMap, charts, phone mocks) is built in the FE-1 sprint that first needs it | ☐ |
 | 4 | BFF auth routes (`login`, `2fa`, `refresh {ws?}`, `logout`, CSRF cookie, signed client IP), request interceptor, cross-tab single-flight refresh (Web Locks + BroadcastChannel), the auth screens and account menu from task 2 | ☐ |
 | 5 | **Create Campaign wizard** (Position · Scope · Confirm, national area picker, election date; *resume* option hidden until Sprint 9) reached from `/start`: pulled into FE-0 because onboarding depends on it. Settings → Campaigns reuses it in Sprint 9 | ☐ |
 | 5b | Global search popover + notifications centre built | ☐ |
@@ -70,7 +70,7 @@
 **Sprint 2 exit (validation, evidence linked):**
 - ☐ Each designed gap has a recorded critic PASS (tournament winner) before its build task is ticked.
 - ☐ Auth E2E on MSW: password → challenge → home; password → forced enrolment → home; refresh with slug; logout clears cookies; CSRF rejection when header missing; login rate-limit message.
-- ☐ Single-flight refresh test: 5 tabs reloading at once → exactly one BFF → api refresh against the reuse-enforcing `msw/node` mock; a deliberately raced second refresh inside 30 s gets the same successor; outside 30 s revokes the family.
+- ☐ Single-flight refresh test (keyed by slug): 5 tabs on one workspace → exactly one refresh, 5 tabs across 3 workspaces → 3 serialised refreshes with the right token in each tab; BFF → api refresh against the reuse-enforcing `msw/node` mock; a deliberately raced second refresh inside 30 s gets the same successor; outside 30 s revokes the family.
 - ☐ Wizard E2E: all five positions, each scope's unit picker (search across 1,450 wards < 100 ms), `seat-already-active` error.
 - ☐ Parity harness produces region diffs and crops for the shell; Lighthouse CI job runs on login and shell.
 
@@ -79,7 +79,7 @@
 - ☐ Shell parity: regions classed *unchanged* in `states.ts` (tab strip, header title block, SMS pill) ≤ 2%; *changed* regions (canonical rail with D-09 icons, CRM/Settings entries, computed days-to-poll text) carry a blind-critic PASS (03 §12.4).
 - ☐ Role scenarios change rail, header actions and tabs exactly per `rbac.v1.json` (test).
 - ☐ Login → 2FA (challenge and forced enrolment paths) → `/start` → Create Campaign wizard → new workspace → Overview placeholder works on MSW.
-- ☐ One access token per tab: a workspace page calls `/v1/me`, the switcher and `/v1/accounts/{acc}/workspaces` with its workspace token (no second token); two tabs on two workspaces refresh independently; five tabs reloading at once trigger exactly one refresh (tests from the Sprint 2 exit).
+- ☐ One access token per tab: a workspace page calls `/v1/me`, the switcher and `/v1/accounts/{acc}/workspaces` with its workspace token (no second token); two tabs on two workspaces refresh independently; the slug-keyed single-flight tests from the Sprint 2 exit pass.
 - ☐ `mocks.contract.test.ts` green (every handler × scenario validated by zod).
 
 ---
@@ -93,6 +93,8 @@
 | 5 | Messages composer + review + schedule + AI rewrite states + segments (9.3) | estimate, broadcasts, segments, sender-ids, balance, ai/draft |
 | 6 | Delivery report + history; WhatsApp template manager; Field Ops incl. simulators, incidents lifecycle (9.4) with `ussd-menu.v1.json` + `packages/field-flow` | deliveries, cancel, wa-templates, field-logs, incidents (escalate/ack/close), escalation routes, sandbox, SSE |
 | 7 | Events (9.5) incl. attendance + candidate confirm; Geo-Intelligence (9.7) incl. table view, date range | events, logistics, attendance, geo map/detail/export |
+
+**Task 1 of every FE-1 and FE-2 sprint:** design the 03 §10 gaps that sprint's screens need (e.g. Sprint 3 onboarding checklist, *Brief field agents* confirm, *Recently removed*; Sprint 6 template manager and broadcast history), as a 2–3 variant tournament judged blind against the named analog, before building them.
 
 **Sprint exit (each FE-1 and FE-2 sprint):** the sprint closes only when every screen in its row meets the definition of done below, with evidence links, and CI is green on main. A sprint whose screen fails stops the line (phasing rule).
 
@@ -148,7 +150,10 @@ Per-screen definition of done (applies to every row):
 | D-03 tenancy model, D-07 a11y colours (Sprint 1 builds on both) | Sprint 1 |
 | D-01 donor ledger visibility, D-02 delete/erasure SLA, D-13 rate limits | Sprint 3 |
 | D-14 parallel backend track, D-15 scope and timeline | End of Sprint 1 (each week of delay costs a week of the parallel gain) |
+| D-16 billing wallet at account level | Sprint 1 |
+| D-17 WhatsApp-specific opt-in | Sprint 3 |
 | D-12 STK push | Sprint 8 |
+| D-18 tenant offboarding (gap) | Before BE-2 |
 | D-05 hosting and data residency | Before BE-0 deploys anything with real personal data |
 | D-04 LLM provider in production | BE-2 (dev and evals use local Claude Code meanwhile) |
 
