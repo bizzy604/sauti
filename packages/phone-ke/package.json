@@ -1,0 +1,19 @@
+{
+  "name": "@sauti/phone-ke",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "vitest": "3.2.4",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "libphonenumber-js": "1.13.17"
+  }
+}

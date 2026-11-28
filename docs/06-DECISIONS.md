@@ -6,7 +6,7 @@
 |---|---|---|---|
 | D-01 | Who can view the donor ledger | **OPEN** | Sprint 3 |
 | D-02 | Delete semantics and erasure SLA | **OPEN** (default set) | Sprint 3 |
-| D-03 | Tenancy: account → isolated campaign/office workspaces | **OPEN** (default set) | Sprint 1 |
+| D-03 | Tenancy: account → isolated campaign/office workspaces | **Resolved** (Amoni, 2026-11-28: "each campaign is an isolated workspace") | — |
 | D-04 | LLM provider and model in production | **OPEN** | BE-2 (dev uses local Claude Code) |
 | D-05 | Hosting split and data residency | **OPEN** | Before BE-0 deploys real personal data |
 | D-06 | Candidate mobile as PWA, not native | Resolved | — |
@@ -17,8 +17,8 @@
 | D-11 | Backend service split | Resolved | — |
 | D-12 | M-Pesa STK push for donations | **OPEN** (default: no) | Sprint 8 |
 | D-13 | Rate limits per user + workspace | **OPEN** (default set) | Sprint 3 |
-| D-14 | Parallel backend track | **OPEN** (default: serial) | End of Sprint 1 |
-| D-15 | Scope and timeline vs the Aug 2027 election (G7 unreachable) | **OPEN** | End of Sprint 1 |
+| D-14 | Parallel backend track / compressed delivery | **Resolved: speed first** (Amoni, 2026-11-28: "we do not have time, if we can do this before next week the better") | — |
+| D-15 | Scope and timeline vs the Aug 2027 election | **Resolved: compressed build** (see D-14) | — |
 | D-16 | Billing wallet at account level | **OPEN** (default set) | Sprint 1 |
 | D-17 | WhatsApp-specific opt-in separate from SMS consent | **OPEN** (default set) | Sprint 3 |
 | D-18 | Tenant offboarding / account deletion (gap) | **OPEN** (gap logged) | Before BE-2 |
@@ -127,4 +127,11 @@ The design treats consent as one status for SMS and WhatsApp. Meta's policy requ
 
 ### D-18 Tenant offboarding / account deletion — OPEN (gap logged)
 PRD v1.0 gives OWNER the right to "delete the account", and retention rules refer to offboarding, but no flow exists in v1.1. Needed: export-then-delete for a workspace and for an account, a cooling-off period, what survives (suppression hashes for opt-out honouring, the audit log for its legal retention), and billing closure. **Owner:** Amoni + legal review. **Needed by:** before BE-2 (contracts written in BE-2, UI in a later FE sprint).
+
+### Compressed-delivery mode (from D-14/D-15, 2026-11-28)
+Amoni chose speed. What changes, explicitly (an exception to `.claude/rules/delivery-phasing.md` one-sprint-at-a-time, approved by this decision):
+- Work runs continuously rather than in weekly sprints; sprints in 05 become an ordered checklist.
+- Frontend screens are built directly from the prototypes with typed in-process mocks (`services/web/src/mocks`), typed against hand-written contract types in `packages/contracts-ts`. The OpenAPI file, Orval codegen and MSW come when the backend starts; the mock layer keeps the same function boundaries so the swap is mechanical.
+- Variant tournaments for design gaps are skipped; gaps follow existing patterns.
+- Kept, because they protect product rules: unit tests for `sms-codec`, `phone-ke`, `rbac`; type-checking; a production build passing.
 
