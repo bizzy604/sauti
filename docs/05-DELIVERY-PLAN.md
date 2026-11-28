@@ -36,7 +36,7 @@
 |---|---|---|
 | 1 | Init monorepo (pnpm + Turborepo), CI skeleton, pre-commit (lint, typecheck, gate tests, gitleaks) | ☐ |
 | 2 | Verify library choices from 03 §2 (latest stable, recency, maintenance; incl. Next.js `middleware` → `proxy` naming); pin exact versions; record in `docs/adr/0001-frontend-libraries.md` | ☐ |
-| 3 | **Contract slice 1:** token types and login state machine (02 §7), OpenAPI for `auth/*` (login → challenge/enrol, 2fa verify, refresh `{ws?}`), `me` (with `accounts[].accountRole` and workspaces), `me/2fa`, `me/sessions`, `auth/step-up`, `accounts/{acc}` + members + invites + workspaces, `invites/{token}`, `workspaces/{ws}` (kind, status, scope, readOnly), `scope-units`, `geo/units`, `notifications`, `accounts/{acc}/wallet` + `billing/sms-balance` (account wallet, units rule in 01 F-01), `gateways` (header pills); `contracts/sse` envelope + `notifications` topic; JSON Schema for `rbac.v1.json` (02 §5.3) | ☐ |
+| 3 | **Contract slice 1:** token types and login state machine (02 §7), OpenAPI for `auth/*` (login → challenge/enrol, 2fa verify, refresh `{ws?}`), `me` (with `accounts[].accountRole` and workspaces), `me/2fa`, `me/sessions`, `auth/step-up`, `accounts/{acc}` + members + invites + workspaces, `invites/{token}`, `workspaces/{ws}` (kind, status, scope, readOnly), `scope-units`, `geo/units`, `me/notifications`, `accounts/{acc}/wallet` + `billing/sms-balance` (account wallet, units rule in 01 F-01), `gateways` (header pills); `contracts/sse` envelope + `notifications` topic; JSON Schema for `rbac.v1.json` (02 §5.3) | ☐ |
 | 4 | `contracts/rbac/rbac.v1.json` from PRD §4.3 + `packages/rbac` (`can`, access level, `redact`) with a test per capability × role | ☐ |
 | 5 | `packages/design-tokens` from 03 §3.1 (a11y-adjusted, D-07) + `scripts/contrast-audit` in CI (03 §3.4) | ☐ |
 | 6 | `packages/phone-ke`, `packages/sms-codec` with full gate tests (03 §12.1) | ☐ |
@@ -58,7 +58,7 @@
 |---|---|---|
 | 1 | Contract slice 2: `search`, `POST /accounts/{acc}/workspaces` request/response, `geo/units` search | ☐ |
 | 2 | **Design first** (03 §10; per CLAUDE.md each gap gets a 2–3 variant tournament judged blind by the critic against its named analog): login, 2FA challenge, forced enrolment, forgot/reset, invite accept, `/start`, account menu + profile/security pages, empty/loading/error/403/404, global search popover, notifications centre, archived banner | ☐ |
-| 3 | UI kit components (03 §3.5) with stories for every state | ☐ |
+| 3 | UI kit components needed by the shell, auth and wizard, with stories for every state: IconRail/RailItem, AppHeader, TabStrip, Button (all variants incl. gated), Chip/ChipGroup, Badge, Segmented, StatTile, Card, Modal, Drawer, Stepper, Toast, Toggle, Avatar, Checkbox, PhoneInput, EmptyState/Skeleton/ErrorState/StaleBadge. The rest of 03 §3.5 (DataRow, ProgressBar, Timeline, ConsentNote, MoneyInput, HexMap, charts, phone mocks) is built in the FE-1 sprint that first needs it | ☐ |
 | 4 | BFF auth routes (`login`, `2fa`, `refresh {ws?}`, `logout`, CSRF cookie, signed client IP), request interceptor, cross-tab single-flight refresh (Web Locks + BroadcastChannel), the auth screens and account menu from task 2 | ☐ |
 | 5 | **Create Campaign wizard** (Position · Scope · Confirm, national area picker, election date; *resume* option hidden until Sprint 9) reached from `/start`: pulled into FE-0 because onboarding depends on it. Settings → Campaigns reuses it in Sprint 9 | ☐ |
 | 5b | Global search popover + notifications centre built | ☐ |

@@ -21,6 +21,7 @@
 | D-15 | Scope and timeline vs the Aug 2027 election (G7 unreachable) | **OPEN** | End of Sprint 1 |
 | D-16 | Billing wallet at account level | **OPEN** (default set) | Sprint 1 |
 | D-17 | WhatsApp-specific opt-in separate from SMS consent | **OPEN** (default set) | Sprint 3 |
+| D-18 | Tenant offboarding / account deletion (gap) | **OPEN** (gap logged) | Before BE-2 |
 
 ---
 
@@ -116,11 +117,14 @@ Options:
 2. *Cut the election-critical MVP*: F-01..F-08 + F-19 hardened first (target March 2027); F-09 CRM, F-10 archive and F-11 donors follow after the election when churn protection matters most.
 3. *Keep the serial plan and full scope* and accept a ~10-week pilot window before polling day.
 
-Recommendation: 1 + start the CA, AT, Meta and Daraja applications this week, whatever is chosen. Option 2 is the safest for election readiness, but it defers donors, which campaigns use from day one.
+**Default until decided:** option 3 (the plan in 05 as written: serial phases, full scope). Recommendation: 1 + start the CA, AT, Meta and Daraja applications this week, whatever is chosen. Option 2 is the safest for election readiness, but it defers donors, which campaigns use from day one.
 
 ### D-16 Billing wallet at account level — OPEN (default set)
 PRD v1.0 does not say where SMS credit lives. **Default:** one prepaid KES wallet per **account**, shared by all its workspaces, with per-workspace spend reporting. Top-up and plan changes need the account role (ACCOUNT_OWNER), so a consultant who is OWNER of one workspace cannot spend or top up another person's account. The header "SMS units" is the wallet balance divided by the current SMS rate (WhatsApp sends debit KES too). Alternative: a wallet per workspace (simpler accounting, but a candidate with two seats tops up twice). **Ask:** confirm.
 
 ### D-17 WhatsApp-specific opt-in — OPEN (default set)
 The design treats consent as one status for SMS and WhatsApp. Meta's policy requires an opt-in that names WhatsApp, and DPA consent must be specific. **Default:** keep `consent_status` as the SMS consent and add a separate WhatsApp opt-in with its own evidence; WhatsApp broadcasts reach only contacts with both. Consequence: WhatsApp audiences start small for imported lists. **Ask:** confirm; include it in the legal review.
+
+### D-18 Tenant offboarding / account deletion — OPEN (gap logged)
+PRD v1.0 gives OWNER the right to "delete the account", and retention rules refer to offboarding, but no flow exists in v1.1. Needed: export-then-delete for a workspace and for an account, a cooling-off period, what survives (suppression hashes for opt-out honouring, the audit log for its legal retention), and billing closure. **Owner:** Amoni + legal review. **Needed by:** before BE-2 (contracts written in BE-2, UI in a later FE sprint).
 

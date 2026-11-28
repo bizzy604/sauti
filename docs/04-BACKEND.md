@@ -20,7 +20,7 @@
 | Time | `timestamptz`, UTC stored; EAT only at presentation |
 | Phones | `phone_e164 text` + `phone_hash bytea` (HMAC-SHA256 with per-environment key) for logs/analytics/suppression |
 | Errors | RFC 9457 problem+json, stable `type` URIs |
-| Logging | pino JSON, `ws`, `campaign`, `trace_id`, never raw phones/PINs/tokens |
+| Logging | pino JSON, `ws`, `account`, `trace_id`, never raw phones/PINs/tokens |
 | Config | env vars injected from Secret Manager; `config.schema.ts` validated at boot (fail fast) |
 
 Service skeleton (every service):
@@ -157,7 +157,7 @@ create table core.suppressions (
   scope text not null check (scope in ('CAMPAIGNS','WORKSPACE')), workspace_id uuid,  -- set when scope = WORKSPACE
   reason text not null, source_workspace_id uuid not null, inbound_id uuid,
   at timestamptz not null default now(),
-  unique (account_id, phone_hash, scope, workspace_id)
+  unique nulls not distinct (account_id, phone_hash, scope, workspace_id)   -- PG15+: NULL workspace_id rows must not duplicate
 );
 ```
 `core.suppressions` is not workspace-scoped. It is never exposed through the API and is read only by SECURITY DEFINER functions (`is_messageable`, create/import checks); request roles have no privileges on it.
@@ -166,24 +166,34 @@ create table core.suppressions (
 
 | From \ To | `OPTED_IN` | `PENDING` | `OPTED_OUT` | `REVOKED` |
 |---|---|---|---|---|
-| *(create)* | staff with `IN_PERSON` evidence note | import, manual "send opt-in", form, USSD/WA, CRM intake without consent | staff records a refusal | never created directly: creating/importing an account-suppressed phone is rejected `previously-revoked` |
+| *(create)* | staff with `IN_PERSON` evidence note | import, manual "send opt-in", form, USSD/WA, CRM intake without consent | staff records a refusal | staff import/create of an account-suppressed phone is rejected `previously-revoked`; a **data-subject** form or keyword from a suppressed phone creates the contact as `REVOKED` with `reoptin_requested_at` set (re-opt-in path below) |
 | `OPTED_IN` | no-op | forbidden | forbidden (withdrawal after opting in is REVOKED) | STOP, or staff records withdrawal with evidence |
 | `PENDING` | YES reply (`system:double-optin`), or staff `IN_PERSON` evidence | no-op | NO/LA reply, or staff records refusal | STOP |
 | `OPTED_OUT` | DS-initiated, or staff `IN_PERSON` evidence | forbidden (no re-asking) | no-op | STOP |
-| `REVOKED` | DS-initiated only (also deletes the account suppression row) | forbidden | forbidden | no-op |
+| `REVOKED` | DS-initiated only: YES to a `REOPTIN_REQUEST` (also deletes the suppression row) | forbidden | forbidden | no-op |
 
 Gate tests cover all 20 cells (4 create rows + 16 pairs), for allowed and rejected actors.
+
+**Every move to REVOKED goes through one function**, `core.revoke(ws, contact_or_phone_hash, actor, evidence)` (owner `svc_consent_definer`, `BYPASSRLS`): STOP replies, staff-recorded withdrawals and WhatsApp opt-out keywords all call it, and it always writes the suppression row (scope by workspace kind) plus the ledger rows. `core.record_stop` is a thin wrapper that calls it with the inbound message as evidence. A direct `UPDATE … SET consent_status = 'REVOKED'` by any other role is rejected by the transition trigger. Test: staff-revoke in workspace A → resume to B → re-import the phone into B → `previously-revoked`.
+
+**Data-subject re-opt-in** (the only way out of REVOKED, and the DS path out of OPTED_OUT; R-2):
+1. The person submits the public form (`POST /v1/join/{slug}`) or texts the opt-in keyword (`JOIN {KEYWORD}`, e.g. `JOIN LORE`, configured per workspace, printed on the form and campaign materials) to the shortcode.
+2. That submission/inbound message is stored as evidence. The contact (existing, or created as REVOKED for a suppressed phone) gets `reoptin_requested_at = now()`; its status does not change yet.
+3. messaging sends a `REOPTIN_REQUEST` ("You asked to get updates from {campaign}. Reply YES to {shortcode} to confirm."). This kind is allowed to suppressed phones, but **only** within 15 minutes of that evidence, at most once per 24 h per phone.
+4. A YES within 48 h calls `core.confirm_reoptin(ws, phone_hash, inbound_id)`: REVOKED/OPTED_OUT → OPTED_IN (actor `system:double-optin`, evidence = both messages) and the suppression row is deleted. No reply: nothing changes.
+The consent suite covers both the form and keyword paths, the 15-minute window, and a YES with no pending request (ignored).
 
 **WhatsApp opt-in** is tracked separately: `contacts.whatsapp_opt_in_at` + `whatsapp_opt_in_evidence jsonb`, set only with evidence naming WhatsApp (inbound WhatsApp message, public-form WhatsApp checkbox, staff in-person note naming WhatsApp); cleared by REVOKED. `messageable_contacts` and `is_messageable` take a `channel` argument; for `WHATSAPP` they additionally require `whatsapp_opt_in_at is not null`.
 
 **Messageability functions (the R-1 contract):**
 ```sql
-create function core.is_messageable(p_ws uuid, p_contact uuid) returns boolean
+create function core.is_messageable(p_ws uuid, p_contact uuid, p_channel messaging.channel default 'SMS') returns boolean
 language sql stable security definer set search_path = core as $$
   select exists (
     select 1 from core.contacts c join core.workspaces w on w.id = c.workspace_id
     where c.workspace_id = p_ws and c.id = p_contact
       and c.consent_status = 'OPTED_IN' and c.deleted_at is null and w.status = 'ACTIVE'
+      and (p_channel = 'SMS' or c.whatsapp_opt_in_at is not null)
       and not exists (select 1 from core.suppressions s
                       where s.account_id = w.account_id and s.phone_hash = c.phone_hash
                         and ((s.scope = 'CAMPAIGNS' and w.kind = 'CAMPAIGN')
@@ -196,7 +206,7 @@ language sql stable security definer set search_path = core as $$ ... $$;
 -- audience = {all:true} | {wards:[uuid], tags:[text], tagsMode:'any'|'all'} | {segmentId} | {contactIds:[uuid]} | {selectionToken}
 -- always ANDs the is_messageable conditions; wards limited to the workspace's scope units
 ```
-`core.record_stop(ws, phone_hash, inbound_id)` is the **single writer of REVOKED** for STOPs. It is owned by `svc_consent_definer`, a role with `BYPASSRLS` (it must update contacts in several workspaces; under FORCE RLS a normal definer would see only one). It inserts the suppression row (scope `CAMPAIGNS` if `ws` is a campaign workspace, `WORKSPACE` if it is an office workspace), moves every matching contact in the covered workspaces to REVOKED with a ledger row (actor `system:stop`, evidence = the inbound message), and writes `consent.changed` to the outbox, all in one transaction. The function body is reviewed like a migration and covered by the consent suite.
+`core.record_stop(ws, phone_hash, inbound_id)` (wrapper over `core.revoke`, which is the single writer of REVOKED for every actor) It is owned by `svc_consent_definer`, a role with `BYPASSRLS` (it must update contacts in several workspaces; under FORCE RLS a normal definer would see only one). It inserts the suppression row (scope `CAMPAIGNS` if `ws` is a campaign workspace, `WORKSPACE` if it is an office workspace), moves every matching contact in the covered workspaces to REVOKED with a ledger row (actor `system:stop`, evidence = the inbound message), and writes `consent.changed` to the outbox, all in one transaction. The function body is reviewed like a migration and covered by the consent suite.
 
 Other `core` tables (columns abbreviated; all with `workspace_id` + RLS):
 - `invites(id, account_id, workspace_id?, email|phone, account_role?, role?, token_hash, expires_at, accepted_at, revoked_at)`: account invites (first owner, account admins) have `workspace_id` null; workspace invites set `role`. RLS: tenant policy for workspace invites, account-member policy for account invites.
@@ -237,7 +247,9 @@ create table messaging.deliveries (
   merge_values jsonb not null,         -- snapshot at creation: dispatch renders from this, so a later name edit cannot bill above the estimate (R-5)
   status messaging.delivery_status not null default 'QUEUED',
   gateway text, gateway_message_id text,
-  parts smallint, cost_cents int,      -- as returned by the gateway: the billing truth
+  parts smallint,                      -- as returned by the gateway
+  tenant_debit_cents int,              -- parts × the broadcast's quoted rateCents: what the tenant pays (R-5 compares this)
+  provider_cost_cents int,             -- the gateway's returned cost: Sauti's cost (margin report only)
   failure_reason text, queued_at timestamptz not null default now(),
   sent_at timestamptz, delivered_at timestamptz, read_at timestamptz,
   primary key (id, queued_at)
@@ -245,7 +257,7 @@ create table messaging.deliveries (
 
 create function messaging.enforce_consent() returns trigger language plpgsql as $$
 begin
-  if not core.is_messageable(new.workspace_id, new.contact_id) then
+  if not core.is_messageable(new.workspace_id, new.contact_id, new.channel) then
     raise exception using errcode = 'P0001', message = 'consent_required';
   end if;
   return new;
@@ -255,7 +267,8 @@ create trigger deliveries_consent before insert on messaging.deliveries
 
 -- Single, non-broadcast messages with per-kind rules. Never mixed with broadcasts.
 create type messaging.tx_kind as enum ('OPTIN_REQUEST','OPTIN_CONFIRMATION','STOP_CONFIRMATION','AGENT_INVITE',
-  'AGENT_NOTICE','ESCALATION','CRM_RESOLUTION','EVENT_BRIEF','ORGANISER_NOTICE','STAFF_OTP');
+  'AGENT_NOTICE','ESCALATION','CRM_RESOLUTION','EVENT_BRIEF','ORGANISER_NOTICE','STAFF_OTP',
+  'STAFF_INVITE','STAFF_NOTICE','REOPTIN_REQUEST','ESCALATION_ACK_PROMPT');
 create table messaging.transactional_messages (
   id uuid primary key, workspace_id uuid, kind messaging.tx_kind not null,   -- workspace_id null only for STAFF_OTP (login has no workspace)
   contact_id uuid, agent_id uuid, to_phone_hash bytea not null, body text not null,
@@ -264,9 +277,9 @@ create table messaging.transactional_messages (
   created_at timestamptz not null default now()
 );
 ```
-`messaging.request_transactional()` enforces each kind's rule before inserting (§6.2). `messaging.request_broadcast()` creates the broadcast and inserts its deliveries from `core.messageable_contacts` in one transaction; api never writes messaging tables directly.
+`messaging.request_transactional()` enforces each kind's rule before inserting (§6.2), and a BEFORE INSERT trigger `transactional_rules` re-checks the rule for every kind addressed to a contact (`OPTIN_REQUEST`, `REOPTIN_REQUEST`, `CRM_RESOLUTION`, `OPTIN_CONFIRMATION`, `STOP_CONFIRMATION`), so even the table owner cannot insert around it (R-1 at the DB level for transactional messages too). `messaging.request_broadcast()` creates the broadcast and inserts its deliveries from `core.messageable_contacts` in one transaction; api never writes messaging tables directly.
 
-Plus: `templates(id, name, language, body, variables, meta_status, meta_id)`, `sender_ids(id, value, ca_status, requested_at, approved_at)`, `gateway_health(gateway, window_start, sent, errors, p95_ms, circuit)`, `billing_ledger(id, workspace_id, kind TOPUP|DEBIT|REFUND, units, cost_cents, broadcast_id?, tx_message_id?, at)`, `inbound_messages(id, workspace_id?, phone_hash, body, keyword, received_at)`, `outbox`.
+Plus: `templates(id, name, language, body, variables, meta_status, meta_id)`, `sender_ids(id, value, ca_status, requested_at, approved_at)`, `gateway_health(gateway, window_start, sent, errors, p95_ms, circuit)`, `billing_ledger(id, account_id, workspace_id?, kind TOPUP|RESERVE|RELEASE|DEBIT|REFUND, tenant_amount_cents, provider_cost_cents?, broadcast_id?, tx_message_id?, at)` (account wallet, D-16; balance = sum of the ledger, never a mutable counter), `inbound_messages(id, workspace_id?, phone_hash, body, keyword, received_at)`, `outbox`.
 
 Note: the trigger calls a per-row function. For 5,000 recipients this adds ~5,000 index lookups in one transaction (< 1 s target in load test); the 10 s queueing AC (F-04 AC-7) is verified by k6 (§12.6). If it becomes the bottleneck, the replacement is a statement-level trigger over a transition table that checks the batch with one join, keeping the guarantee.
 
@@ -296,7 +309,7 @@ create index wards_geom on geo.wards using gist(geom);
 ### 3.8 Retention
 | Data | Retention |
 |---|---|
-| Contacts | Until erasure or workspace deletion |
+| Contacts | Until erasure or tenant offboarding (offboarding/account deletion is a logged gap, D-18) |
 | Deliveries | 5 years (election cycle) then aggregated; phone hash only |
 | Field logs | Full 12 months, then anonymised (default on) |
 | Audit | 7 years |
@@ -315,7 +328,7 @@ create index wards_geom on geo.wards using gist(geom);
 | `workspaces` | Create (wizard), archive, resume-copy job, settings, scope units (proxy to geo), field settings, ward targets | `one_active_seat` → 409 `seat-already-active`; archive emits `workspace.archived` and the archived-write trigger takes effect; resume copies per 01 F-10 |
 | `members` | Members, invites (send, resend, revoke), role change (bumps `cap_ver`), ownership transfer | OWNER cannot demote or remove the last OWNER |
 | `contacts` | CRUD, lookup, search, stats, selection tokens, bulk ops, soft delete + restore, erasure requests (single + bulk), export jobs | Phone normalised via `packages/phone-ke`; consent changes only via `ConsentService` (transition table §3.2) |
-| `imports` | Upload URLs, dry run, job execution, progress over SSE, rejected CSV | Streams CSV (csv-parse), batches of 1,000; classifies conflicts: duplicate in file, existing contact, removed contact (offer restore), account-suppressed (`previously-revoked`) |
+| `imports` | Upload URLs, dry run, job execution, progress over SSE, rejected CSV | Streams CSV (csv-parse), batches of 1,000; classifies conflicts: duplicate in file, existing contact, removed contact (offer restore), account-suppressed by a STOP/withdrawal (`previously-revoked`), or by a telco block (`telco-blocked`: imported, but unmessageable until the block expires) |
 | `broadcasts` | Estimate, create, list, detail (full or aggregate view by role), deliveries, cancel; segments | Calls `messaging.request_broadcast`; estimate uses `sms-codec` with `mergeStats` (max lengths + non-GSM counts) from the audience |
 | `templates` | WhatsApp templates (list, submit to Meta via messaging), sender IDs (list, request) | |
 | `agents` | CRUD, roster, coverage gaps (targets from `ward_targets` or default 1 per 1,000 registered voters, min 1), leaderboard, ward reassignment, message agent | Emits `agent.upserted`; out-of-scope ward returns a `warnings[]` field, not an error; reassignment and messages use `AGENT_NOTICE` transactional SMS |
@@ -351,12 +364,12 @@ Paths are prefixed `/v1/workspaces/{ws}` unless they start with `/v1/`. `{ws}` i
 | `GET /v1/geo/units?kind=county\|constituency\|ward&parent=&q=` | session | National IEBC list for the wizard |
 | `GET /` (workspace) · `GET /settings` · `PATCH /settings` | member / member / `compliance.manage` | Workspace includes kind, status, scope, election date, readOnly |
 | `POST /v1/auth/step-up {code}` | session | 5-min `amr=stepup` token for sensitive actions |
-| `POST /archive` | `campaign.archive` (account owner/admin) | |
+| `POST /v1/accounts/{acc}/workspaces/{id}/archive` | `campaign.archive` (account role, DB lookup; user or workspace token) | Archive any workspace of the account from Settings → Campaigns, including ones the caller is not a member of |
 | `POST /exports/campaign-report` `{format: csv\|pdf}` | `dashboard.view` | F-10 AC-3; async job, available for active and archived workspaces |
 | `GET /scope-units?level=&withOptedInCounts=` | member | Campaign-scope units only |
 | `GET/PUT /ward-targets` | `fieldops.read` / `agents.write` | |
 | `GET /overview?layer=` | `dashboard.view` | Widget-level filtering |
-| `GET /search?q=` | member | |
+| `GET /search?q=` | member; each result group needs its own capability | Groups: `contacts` (needs `contacts.lookup`; lookup shape: id, name, masked phone, ward), `agents` (`fieldops.read`, phone redaction per role), `wards` (`geo.read`). Groups the role lacks are omitted (documented per role in the OpenAPI response). VIEWER gets wards + agents only |
 | `GET /contacts/lookup?q=` | `contacts.lookup` | id, name, masked phone, ward |
 | `GET /contacts?consent=&q=&tag=&ward=&removed=&cursor=` · `GET /contacts/{id}` · `GET /contacts/{id}/activity` · `GET /contacts/stats` | `supporters.read` | |
 | `POST /contacts` · `PATCH /contacts/{id}` · `DELETE /contacts/{id}` · `POST /contacts/{id}/restore` | `supporters.write` | DELETE = soft remove |
@@ -400,7 +413,7 @@ Paths are prefixed `/v1/workspaces/{ws}` unless they start with `/v1/`. `{ws}` i
 | `GET /issues/{id}/resolution-preview` · `POST /issues/{id}/resolve {notify}` | `crm.write`; `notify:true` needs `crm.resolve_notify` | |
 | `GET /members` · `POST /invites` · `POST /invites/{id}/resend` · `DELETE /invites/{id}` · `PATCH/DELETE /members/{id}` · `POST /ownership-transfer` | member (read) / `team.manage` | |
 | `GET /compliance` · `PATCH /compliance` · `GET /audit/export?from=&to=` | `compliance.manage` | Locked legal toggles reject PATCH with 422 |
-| `GET /notifications` · `POST /notifications/read` | member | |
+| `GET /v1/me/notifications?ws=` · `POST /v1/me/notifications/read` | session (user or workspace token) | User-scoped so the centre works on `/start` and `/account/*`; optional workspace filter |
 | `GET /candidate/home` · `GET /candidate/briefing` · `POST /candidate/briefing/explain` | `dashboard.view` | |
 | `POST /ai/draft` | `messages.send` | |
 | `GET /stream?topics=` | member (topics filtered by capability) | SSE, bearer auth, `Last-Event-ID` (per-workspace stream id), closes at token `exp` or on membership change; payloads in `contracts/sse/` |
@@ -416,7 +429,8 @@ Contract testing: Schemathesis runs property-based requests from the OpenAPI fil
 - **scheduler**: promotes `SCHEDULED` broadcasts at `scheduled_for` (delayed jobs + a 1-minute sweeper as safety net).
 - **webhooks** (HTTP): `POST /hooks/at/dlr`, `POST /hooks/at/inbound`, `POST /hooks/wa` (status + inbound), `GET /hooks/wa` (verify).
 - **health**: circuit breakers + `gateway_health` rollups.
-- **reconciler** (hourly): compares each broadcast's billed parts/cost (gateway-returned, summed from deliveries) with its estimate; **alerts if billed > estimate** (R-5 defect); compares AT billing exports nightly.
+- **reconciler** (hourly): compares each broadcast's summed `tenant_debit_cents` with its estimate and **alerts if the tenant debit exceeds the estimate** (R-5 defect; failover never triggers it because the debit uses the quoted rate); a separate margin report compares `provider_cost_cents` (failover losses show here); nightly comparison with AT billing exports.
+- **Wallet flow** (account-level, D-16): creating or scheduling a broadcast **reserves** the estimate in the ledger (fails with 402 `insufficient-balance` if the available balance, i.e. balance minus open reservations, is short); dispatch converts reservation to **debit** per delivered batch at the quoted rate; cancel or failed deliveries **release** the unused part. A scheduled send whose reservation was made at schedule time cannot fail for balance at dispatch. Transactional messages debit directly; if the wallet is empty they still send for kinds that are compliance-critical (`STOP_CONFIRMATION`, `OPTIN_CONFIRMATION`, `STAFF_OTP`) and the balance may go briefly negative; all other kinds are refused.
 
 ### 6.2 Dispatch algorithm
 ```
@@ -443,6 +457,9 @@ dispatch(job):
 | Kind | Recipient | Rule |
 |---|---|---|
 | `OPTIN_REQUEST` | contact | contact `PENDING`, phone not account-suppressed, none sent in the last 30 days |
+| `REOPTIN_REQUEST` | phone that just asked to re-join | DS evidence (form submission or `JOIN` keyword) recorded within the last 15 min; ≤ 1 per phone per 24 h; allowed even if suppressed (that is its purpose) |
+| `STAFF_INVITE` / `STAFF_NOTICE` | member or invitee phone | invite exists / user is a member of the workspace; notifications per the user's settings |
+| `ESCALATION_ACK_PROMPT` | route phone | sent with an escalation; the route contact replies `ACK {code}` to the shortcode (or opens the link in the SMS) to acknowledge |
 | `OPTIN_CONFIRMATION` / `STOP_CONFIRMATION` | phone that just replied | only in response to an inbound message within 10 min |
 | `CRM_RESOLUTION` | constituent contact | `is_messageable` (casework consent) |
 | `AGENT_INVITE` / `AGENT_NOTICE` / `EVENT_BRIEF` | agent phone | agent exists and is not INACTIVE; never a contact phone lookup; **not** subject to supporter suppression (R-1 exception: operational message to the person in their agent role, no campaign content, no STOP suffix; deactivating the agent stops them) |
@@ -460,11 +477,17 @@ interface WaGateway  { sendTemplate(batch: OutboundWa[]): Promise<GatewayResult[
 - AT: the dispatcher groups recipients by **identical rendered text** and sends each group through the bulk endpoint (many recipients per call); fully personalised bodies degrade to one call per recipient. Throughput consequences and the AT negotiation are in 02 §8.1. Parts and cost are read from AT's per-recipient response and stored on the delivery (billing truth).
 - Twilio: Messaging API, per-recipient.
 - WhatsApp Cloud API: template messages only for broadcasts; session messages for the field bot (in `field`).
-- Circuit breaker: rolling 30 s window; open if error rate > 20% with ≥ 20 calls, or p95 > 5 s; half-open probe every 15 s.
+- Circuit breaker: rolling 30 s window; open if error rate > 20% with ≥ 20 calls, or p95 > 5 s; half-open probe every 15 s. At low traffic the 20-call floor is never reached, so a synthetic probe (one AT status/balance API call every 5 s, plus the 5-minute end-to-end probe in 02 §12) feeds the breaker; three consecutive probe failures also open it. This keeps "failover within 30 s" true at any volume.
 
 ### 6.4 DLR and inbound
 - AT DLR → map status (`Success`→DELIVERED, `Failed`/`Rejected`→FAILED with reason) → update by `gateway_message_id` → outbox `delivery.status-changed` (coalesced: at most one event per broadcast per second with counters, plus per-row events for the visible report page).
-- Inbound SMS → keyword normaliser (case/diacritics-insensitive; `STOP`, `STOP ALL`, `UNSUBSCRIBE`, `ACHA`, `SITAKI`, configurable) → `core.record_stop()` → `consent.changed` → confirmation SMS. `YES`/`NDIO` → double opt-in confirmation path.
+- Inbound SMS (shortcode) → keyword normaliser (case/diacritics-insensitive):
+  - `STOP`, `STOP ALL`, `UNSUBSCRIBE`, `ACHA`, `SITAKI` (+ configured) → `core.record_stop()` → `STOP_CONFIRMATION`.
+  - `YES`, `NDIO` → if a `REOPTIN_REQUEST` is open for the phone → `core.confirm_reoptin()`; else if a pending `OPTIN_REQUEST` → PENDING → OPTED_IN; else ignored.
+  - `NO`, `LA` → PENDING → OPTED_OUT.
+  - `JOIN {KEYWORD}` → re-opt-in / new opt-in request for the workspace owning the keyword (creates a PENDING contact if new, or starts the re-opt-in path).
+  - `ACK {code}` → acknowledges the escalated incident the code belongs to (`field.ack_incident`, actor = route contact).
+  - Anything else → stored, no reply.
 - Workspace resolution for inbound: by sender ID/shortcode + recipient's existing contact rows. Within one account the suppression is account-wide anyway. Across accounts sharing a shortcode, the STOP applies to the account whose message the phone received most recently (tracked in `deliveries`/`transactional_messages`), and the confirmation names that campaign.
 
 ---
@@ -477,8 +500,10 @@ interface WaGateway  { sendTemplate(batch: OutboundWa[]): Promise<GatewayResult[
 {
   "version": 1,
   "maxScreenChars": 182,
-  "entry": "caller phone → UNKNOWN if no active credential in any workspace; SETUP_CODE if every credential for this phone is awaiting setup; else PIN",
+  "entry": "caller phone → UNKNOWN if no credential (active or awaiting setup) in any workspace; SETUP_CODE if the phone has no active PIN yet; else PIN. After a valid PIN, if any credential for this phone is awaiting setup → NEW_INVITE, else CAMPAIGN",
   "states": {
+    "NEW_INVITE":    { "screen": "CON You have a new campaign invite.\nEnter its 6-digit setup code\n(0 = skip):", "input": { "pattern": "^(\\d{6}|0)$" }, "on": { "valid": "INVITE_ACCEPTED", "skip": "CAMPAIGN", "invalid": "NEW_INVITE" } },
+    "INVITE_ACCEPTED": { "effect": "applyVerifiedPinToInvite", "screen": "CON Invite accepted.\n1. Continue to log", "on": { "1": "CAMPAIGN" } },
     "UNKNOWN":       { "screen": "END This number is not registered as a Sauti agent. Ask your coordinator to register you." },
     "SETUP_CODE":    { "screen": "CON Welcome to Sauti.\nEnter the 6-digit setup code from your invite SMS:", "input": { "pattern": "^\\d{6}$" }, "on": { "valid": "SET_PIN", "invalid": "SETUP_CODE", "expired": "SETUP_EXPIRED" } },
     "SETUP_EXPIRED": { "screen": "END Setup code expired. Ask your coordinator to resend your invite." },
@@ -502,7 +527,7 @@ interface WaGateway  { sendTemplate(batch: OutboundWa[]): Promise<GatewayResult[
 - Interpreter (`packages/field-flow`, pure TS): `step(spec, state, input, ctx) → { next, screen, effects[] }`. Used by `field` (production + sandbox) and by web MSW mocks. Tests: every screen rendered with max-length placeholders ≤ 182 chars; every state reachable; every path terminates; invalid input never crashes (re-prompts with the same screen + "Invalid choice").
 - Data steps after dialling: canvassing/rally/other = PIN, [CAMPAIGN], TYPE, COUNT, SENTIMENT (4–5); incident = PIN, [CAMPAIGN], TYPE, INCIDENT_KIND (3–4). All within the PRD's 5-step limit. `skipIfSingle` hides CAMPAIGN when the agent has one assignment (deliberate delta from the prototype, listed in 03 §9.4).
 - **PIN setup and reset.** The PIN is never sent by SMS. Registration (and `field.reset_pin`) creates a one-time 6-digit **setup code** (argon2id hash, valid 72 h, 5 attempts), sent in the `AGENT_INVITE` SMS; the agent dials in, enters it, then chooses and confirms a PIN (`SETUP_CODE → SET_PIN → CONFIRM_PIN`). Weak PINs (repeated or sequential digits, 19xx/20xx) are rejected.
-- **One phone, several workspaces.** Credentials are per (workspace, phone), and the setup flow sets the same PIN on every credential awaiting setup for that phone. At `PIN`, the entered PIN is checked against all the phone's active credentials; the `CAMPAIGN` step lists only workspaces whose PIN matched (`skipIfSingle` applies). A credential whose PIN differs (set before joining another workspace) is simply not listed; resetting it through the coordinator aligns it.
+- **One phone, several workspaces.** Credentials are per (workspace, phone). First-time setup sets the PIN on every credential awaiting setup for that phone. An agent who already has a PIN and is later invited to another workspace enters their existing PIN, then is offered `NEW_INVITE`: entering that invite's setup code applies the already-verified PIN to the new credential (`applyVerifiedPinToInvite`), so the CAMPAIGN step lists both. `field-flow` tests cover A-active + B-invited, skip, wrong code and expired code. At `PIN`, the entered PIN is checked against all the phone's active credentials; the `CAMPAIGN` step lists only workspaces whose PIN matched (`skipIfSingle` applies). A credential whose PIN differs (set before joining another workspace) is simply not listed; resetting it through the coordinator aligns it.
 - AT's `text` field accumulates all inputs (`1*47*1`); the handler re-derives state from Redis, not by replaying `text`, but validates consistency (defence against replay/injection).
 
 ### 7.2 Handlers
@@ -532,7 +557,7 @@ argon2id (memory 19 MiB, t=2), constant-time compare, 3 failures → `locked_unt
 - Jobs (every 5 min for live campaigns, hourly otherwise): `ward_daily_metrics`, `campaign_kpis`, `agent_stats`, `event_stats`, `crm_stats`, `briefing_facts` (nightly 05:30 EAT).
 - Momentum (candidate mobile): `growth = new_supporters(last 14 d) / max(1, new_supporters(previous 14 d)) − 1`; Strong > +10%, Steady within ±10%, Slipping < −10%. Days to poll: `election_date − today (EAT)`.
 - Coverage and layer formulas are defined in `contracts/geo/layers.v1.json` (bands in 03 §9.7) and implemented once; unit tests pin them with fixtures from the design (e.g. Kerio Delta 288 contacts, 1 volunteer, 71% SMS, 18% coverage).
-- Serves `GET /internal/geo-metrics?ws&campaign&level&parent&layer&from&to` and `GET /internal/kpis` to api. If the replica is down: serves last snapshot with `stale_since`.
+- Serves `GET /internal/geo-metrics?ws&level&parent&layer&from&to` and `GET /internal/kpis` to api. If the replica is down: serves last snapshot with `stale_since`.
 
 ---
 
