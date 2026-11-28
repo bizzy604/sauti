@@ -79,7 +79,7 @@ export function DrawerHead({ children, onClose }: { children: ReactNode; onClose
 
 export function Toast({ msg, onDone, ms = 2600, action }: { msg: string | null; onDone: () => void; ms?: number; action?: { label: string; onClick: () => void } }) {
   const done = useRef(onDone);
-  done.current = onDone;
+  useEffect(() => { done.current = onDone; });
   useEffect(() => {
     if (!msg) return;
     const t = setTimeout(() => done.current(), ms);

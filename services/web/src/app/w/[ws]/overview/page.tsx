@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AppHeader, Page, SmsUnitsPill } from "@/components/shell";
 import { Avatar, Modal, ModalFoot, ModalHead, Toast } from "@/components/ui";
 import { BAND_COLORS, LAYERS, band, type Layer } from "@/lib/geo";
@@ -12,9 +13,18 @@ import { useStore } from "@/mocks/store";
 const HERO_LAYERS: [Layer, string][] = [["coverage", "Coverage"], ["sms", "SMS rate"], ["volunteers", "Density"]];
 
 export default function OverviewPage() {
+  return <Suspense><Overview /></Suspense>;
+}
+
+function Overview() {
   const s = useSession();
   const base = `/w/${s.workspace.slug}`;
-  const [layer, setLayer] = useState<Layer>("coverage");
+  const sp = useSearchParams();
+  const router = useRouter();
+  const path = usePathname();
+  const q = sp.get("layer");
+  const layer: Layer = HERO_LAYERS.some(([k]) => k === q) ? (q as Layer) : "coverage";
+  const setLayer = (l: Layer) => router.replace(l === "coverage" ? path : `${path}?layer=${l}`, { scroll: false });
   const [brief, setBrief] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const logs = useStore((st) => st.fieldLogs).slice(0, 4);

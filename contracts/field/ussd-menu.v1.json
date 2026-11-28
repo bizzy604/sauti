@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "description": "Sauti field-agent USSD menu (01 F-05, 03 §9.4). Interpreted by services/web/src/features/fieldops/ussd.ts (sandbox) and, later, the field service. Screen text uses {placeholders} filled from the session data and context.",
+  "start": "pin",
+  "screens": {
+    "pin": {
+      "type": "input",
+      "text": "Sauti Campaign Tools.\nEnter your 6-digit PIN:",
+      "validate": "^[0-9]{6}$",
+      "error": "PIN must be exactly 6 digits.",
+      "mask": true,
+      "save": "pin",
+      "next": "campaign"
+    },
+    "campaign": {
+      "type": "menu",
+      "text": "Select Campaign:",
+      "optionsFrom": "assignments",
+      "skipIfSingle": true,
+      "save": "campaign",
+      "next": "logType"
+    },
+    "logType": {
+      "type": "menu",
+      "text": "Log Type:",
+      "save": "type",
+      "options": [
+        { "key": "1", "label": "Canvassing", "next": "reached" },
+        { "key": "2", "label": "Rally", "next": "headcount" },
+        { "key": "3", "label": "Incident", "next": "incidentKind" },
+        { "key": "4", "label": "Other", "next": "otherConfirm" }
+      ]
+    },
+    "reached": {
+      "type": "input",
+      "text": "Contacts reached today?\n(Enter a number)",
+      "validate": "^[0-9]{1,4}$",
+      "error": "Enter a number up to 9999.",
+      "save": "count",
+      "next": "sentiment"
+    },
+    "headcount": {
+      "type": "input",
+      "text": "Rally headcount?\n(Enter a number)",
+      "validate": "^[0-9]{1,6}$",
+      "error": "Enter a number.",
+      "save": "count",
+      "next": "sentiment"
+    },
+    "sentiment": {
+      "type": "menu",
+      "text": "Sentiment in the area?",
+      "save": "sentiment",
+      "options": [
+        { "key": "1", "label": "Positive", "next": "wardConfirm" },
+        { "key": "2", "label": "Neutral", "next": "wardConfirm" },
+        { "key": "3", "label": "Negative", "next": "wardConfirm" }
+      ]
+    },
+    "wardConfirm": {
+      "type": "menu",
+      "text": "Ward: {ward}",
+      "options": [
+        { "key": "1", "label": "Confirm", "next": "logged" },
+        { "key": "2", "label": "Cancel", "next": "cancelled" }
+      ]
+    },
+    "otherConfirm": {
+      "type": "menu",
+      "text": "Other report, ward {ward}.\nThe ops desk will call you.",
+      "options": [
+        { "key": "1", "label": "Send", "next": "loggedOther" },
+        { "key": "2", "label": "Cancel", "next": "cancelled" }
+      ]
+    },
+    "incidentKind": {
+      "type": "menu",
+      "text": "Incident type:",
+      "save": "incidentKind",
+      "options": [
+        { "key": "1", "label": "Violence", "next": "incidentReported" },
+        { "key": "2", "label": "Access blocked", "next": "incidentReported" },
+        { "key": "3", "label": "Supplies", "next": "incidentReported" },
+        { "key": "4", "label": "Other", "next": "incidentReported" }
+      ]
+    },
+    "logged": {
+      "type": "end",
+      "text": "Logged!\n{type}: {count} {countNoun},\n{sentiment}.\nWard: {ward}.",
+      "emit": "log"
+    },
+    "loggedOther": {
+      "type": "end",
+      "text": "Logged!\nOther report · {ward}.\nAsante.",
+      "emit": "log"
+    },
+    "incidentReported": {
+      "type": "end",
+      "text": "Incident reported.\n{incidentKind} · {ward}.\nThe ops desk will call you.",
+      "emit": "incident"
+    },
+    "cancelled": {
+      "type": "end",
+      "text": "Cancelled. Nothing was logged."
+    }
+  }
+}

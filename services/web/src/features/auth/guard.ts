@@ -1,0 +1,19 @@
+/** Route protection rule (03 §5): only the non-sensitive `sauti_session` hint cookie is checked. */
+export const SESSION_COOKIE = "sauti_session";
+const PROTECTED = [/^\/w(\/|$)/, /^\/m(\/|$)/, /^\/account(\/|$)/];
+
+export function isProtected(pathname: string): boolean {
+  return PROTECTED.some((r) => r.test(pathname));
+}
+
+/** Returns the login redirect path when the request must sign in first, else null. */
+export function loginRedirect(pathname: string, search: string, hasSession: boolean): string | null {
+  if (hasSession || !isProtected(pathname)) return null;
+  return `/login?next=${encodeURIComponent(pathname + (search || ""))}`;
+}
+
+/** Only same-origin relative paths are honoured as a post-login destination (no open redirect). */
+export function safeNext(next: string | null | undefined, fallback = "/w/ekusi-senate-2027/overview"): string {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
+  return next;
+}
