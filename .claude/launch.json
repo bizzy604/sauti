@@ -4,8 +4,22 @@
     {
       "name": "web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@sauti/web", "dev"],
+      "runtimeArgs": [
+        "--filter",
+        "@sauti/web",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "admin",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@sauti/admin",
+        "dev"
+      ],
+      "port": 3001
     }
   ]
 }

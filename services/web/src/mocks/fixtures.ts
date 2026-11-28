@@ -21,10 +21,20 @@ export interface Workspace {
   resumedFrom?: string;
 }
 
-export const ACCOUNTS = [
-  { id: "acc_ekusi", name: "Ekusi Lore", accountRole: "ACCOUNT_OWNER" as const },
-  { id: "acc_nasike", name: "Nasike", accountRole: null },
+/** An account is the principal (candidate or organisation) Sauti staff provision (01 §3, F-20). */
+export interface Account {
+  id: string; name: string;
+  /** the signed-in user's account role, null when they only hold workspace roles in it */
+  accountRole: "ACCOUNT_OWNER" | "ACCOUNT_ADMIN" | null;
+  plan: "WARD" | "CONSTITUENCY" | "COUNTY" | "OFFICE";
+  kind: "CANDIDATE" | "ORGANISATION";
+}
+export const ACCOUNTS: Account[] = [
+  { id: "acc_ekusi", name: "Ekusi Lore", accountRole: "ACCOUNT_OWNER", plan: "COUNTY", kind: "CANDIDATE" },
+  { id: "acc_nasike", name: "Nasike", accountRole: null, plan: "WARD", kind: "CANDIDATE" },
 ];
+/** Account-level SMS wallets, KES cents (06: one prepaid wallet per account, shared by its workspaces). */
+export const ACCOUNT_WALLETS: Record<string, number> = { acc_ekusi: 1_928_400, acc_nasike: 250_000 };
 
 export const WORKSPACES: Workspace[] = [
   { id: "ws_ekusi27", slug: "ekusi-senate-2027", name: "Ekusi Lore — Senate 2027", accountId: "acc_ekusi", kind: "CAMPAIGN", status: "ACTIVE", position: "SENATOR", scopeLevel: "COUNTY", area: "Turkana County", electionDate: "2027-08-10", officeTitle: "Senator", candidateName: "Ekusi Lore", role: "OWNER", mark: "EL", markBg: "#0A3F2A", markFg: "#F2EBDC", contacts: 12400, team: 5, ussdCode: "*384*27#" },

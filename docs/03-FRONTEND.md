@@ -12,7 +12,8 @@
 - The **workspace web app** (11 designed screens + shell), desktop-first at 1280–1720 px, usable down to 768 px.
 - The **candidate mobile PWA** at `/m` (F-17).
 - **Auth** screens, **public opt-in page** (`/join/:ws`, F-19), and the **design gaps** listed in §10 (designed in-system before build).
-- Not covered: platform admin console (F-20, later, separate app), party command center (F-13, Phase 3).
+- The **platform admin console** (F-20) for Sauti staff, as a separate app `services/admin` (D-19, §9.12).
+- Not covered: party command center (F-13, Phase 3).
 
 ### 1.2 The reference (CLAUDE.md "Step 0")
 This is copy/parity work. **The reference is the real thing: the prototypes in `design/reference/*.dc.html`.** Every designed screen is judged by a blind side-by-side against its prototype rendered in the same canonical state (§12.4). Where this document deliberately deviates from a prototype (bug fix, a11y fix, gap fill), the deviation is listed in that screen's "Prototype deltas" so the critic judges against the corrected target, not the bug.
@@ -536,6 +537,14 @@ Ward **status badge** in the detail panel stays three-valued as designed and is 
 **Briefing** (dark theme): back, eyebrow *AI Daily Briefing*, *Where you stand*; "The one thing today" card with *Assign agents* (→ Agents with prefilled ward) and *Ask why* (bottom sheet with evidence: each number linked to its metric); momentum trio; weekly wins; war chest (raised, goal from Field settings, % bar; hidden without `donors.ledger.read` or when no goal is set).
 **Offline:** service worker caches the last home/briefing payload; shows *Updated 06:00 · offline* when stale.
 **Acceptance:** Lighthouse PWA installable; LCP < 2.5 s on Moto G profile; parity snapshot at a 402 × 874 viewport compared with the prototype frame's inner screen region (frame at `left:0` and `left:500`, cropped below the 54 px status-bar padding; the prototype has no `$preview` size, so the harness crops by those coordinates).
+
+### 9.12 Platform admin console (`services/admin`, F-20, D-19)
+**Who:** Sauti staff (`PLATFORM_ADMIN`, 2FA required, every action audited). **Not** a candidate surface: separate app, separate session cookie (`sauti_admin`), dark sidebar so staff always know which side they are on.
+**Contract:** `packages/provisioning` (plans + limits, `AccountInvite`, `encodeInvite`/`decodeInvite`, wallet adjustment rules). In mock mode the invite token carries its payload (checksummed); in production it is opaque and `decodeInvite` becomes `GET /v1/invites/{token}`.
+**Flow:** *＋ Provision account* (Account: name, kind, seat → suggested plan · Owner: name, email or +254 mobile · Credit & review: opening SMS credit, notes) → account `INVITED`, invite by email or SMS, link shown with *Copy* / *Open invite as owner*. The owner opens `/invite/{token}` in the candidate app → sets password → `/onboarding/2fa` (QR, confirm code, recovery codes) → `/start?account=` → Create Campaign wizard for **that** account → first workspace, wallet = opening credit.
+**Screens:** Accounts (stat band: active, awaiting owner, wallet float + top-ups to apply, plan revenue; filter chips; search; table) · Account detail tabs (Overview: workspaces metadata only, usage vs plan · Invites: resend = revoke + new 7-day token, revoke, copy/open · Plan & limits: plan + contacts/seats overrides; a downgrade the account already exceeds is refused with the reason · Wallet: balance, unmatched M-Pesa top-ups to apply, adjust credit/debit with an audited reason (never below zero), ledger · Sender IDs · Audit) · Suspend/Reactivate (reason required, shown to the owner) · Sender IDs registry (record CA approval/rejection with the CA reference) · Data requests (cross-tenant erasure queue, 24 h countdown, confirm before erase) · Health (gateways, queues) · Audit log.
+**Privacy:** staff see workspace metadata and counts, never supporter rows (RLS); support access to tenant data is a separate break-glass flow (not built).
+**Acceptance:** provision → invite → accept → 2FA → wizard → workspace shows the opening credit as SMS units (verified in the browser 2026-11-28); edited or truncated links are refused with their own copy; every console mutation writes an audit entry (unit tests).
 
 ---
 

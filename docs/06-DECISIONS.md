@@ -22,6 +22,7 @@
 | D-16 | Billing wallet at account level | **OPEN** (default set) | Sprint 1 |
 | D-17 | WhatsApp-specific opt-in separate from SMS consent | **OPEN** (default set) | Sprint 3 |
 | D-18 | Tenant offboarding / account deletion (gap) | **OPEN** (gap logged) | Before BE-2 |
+| D-19 | Platform admin console (F-20) in the MVP | **Resolved: build now, mock-first** (Amoni, 2026-11-28: "Option 1 is best") | — |
 
 ---
 
@@ -127,6 +128,9 @@ The design treats consent as one status for SMS and WhatsApp. Meta's policy requ
 
 ### D-18 Tenant offboarding / account deletion — OPEN (gap logged)
 PRD v1.0 gives OWNER the right to "delete the account", and retention rules refer to offboarding, but no flow exists in v1.1. Needed: export-then-delete for a workspace and for an account, a cooling-off period, what survives (suppression hashes for opt-out honouring, the audit log for its legal retention), and billing closure. **Owner:** Amoni + legal review. **Needed by:** before BE-2 (contracts written in BE-2, UI in a later FE sprint).
+
+### D-19 Platform admin console (F-20) in the MVP — Resolved
+v1.1 planned a provisioning CLI for MVP and the F-20 console later as a separate app. Amoni chose the console now (2026-11-28), so Sauti staff can onboard candidates without an engineer. Built as `services/admin` (port 3001), mock-first like `services/web`, sharing `@sauti/design-tokens`, `@sauti/ui` and the provisioning contract `@sauti/provisioning` (plans, limits, account invite). Scope: staff sign-in + 2FA; accounts list; provision account (plan, owner, opening SMS credit) → owner invite; per account: invites (resend/revoke), plan + limit overrides, wallet (adjust with reason, apply unmatched M-Pesa top-ups, ledger), sender IDs, suspend/reactivate, audit; cross-account sender-ID registry (CA decisions), data-request queue (24 h), health, global audit log. The CLI is still written at BE-0 as the first backend for the console's *Provision* action. Consequence for D-16: the mocks now implement the account-level wallet default.
 
 ### Compressed-delivery mode (from D-14/D-15, 2026-11-28)
 Amoni chose speed. What changes, explicitly (an exception to `.claude/rules/delivery-phasing.md` one-sprint-at-a-time, approved by this decision):

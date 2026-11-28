@@ -1,0 +1,10 @@
+{
+  "name": "@sauti/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "style": "./sauti.css",
+  "exports": {
+    "./sauti.css": { "style": "./sauti.css", "default": "./sauti.css" }
+  },
+  "files": ["sauti.css"]
+}

@@ -36,6 +36,7 @@ export function CampaignsSection({ toast, openWizard, openOffice, onWizardClosed
   const [wizard, setWizard] = useState(openWizard && canCreate);
   const [office, setOffice] = useState(openOffice && canCreate && !hasOffice);
   const [archive, setArchive] = useState<Workspace | null>(null);
+  const account: AccountRef = { id: s.workspace.accountId, candidateName: s.workspace.candidateName, officeTitle: s.workspace.officeTitle, area: s.workspace.area };
 
   return (
     <>
@@ -80,8 +81,8 @@ export function CampaignsSection({ toast, openWizard, openOffice, onWizardClosed
       )}
       <Note tone="green" icon="🔒"><strong>Multi-tenant isolation:</strong> supporters, donors, messages and field logs are partitioned per campaign. Members invited to one workspace cannot see another unless explicitly added. Workspaces of other accounts you belong to are in the switcher at the top.</Note>
 
-      {wizard && <CreateWizard onClose={() => { setWizard(false); onWizardClosed(); }} />}
-      {office && <OfficeModal onClose={() => setOffice(false)} onCreated={(w) => { setOffice(false); toast(`${w.name} created`); }} />}
+      {wizard && <CreateWizard account={account} onClose={() => { setWizard(false); onWizardClosed(); }} />}
+      {office && <OfficeModal account={account} onClose={() => setOffice(false)} onCreated={(w) => { setOffice(false); toast(`${w.name} created`); }} />}
       {archive && (
         <Modal label="Archive campaign" onClose={() => setArchive(null)} width={480}>
           <ModalHead eyebrow="Archive campaign" title={archive.name} onClose={() => setArchive(null)} />
@@ -99,11 +100,13 @@ export function CampaignsSection({ toast, openWizard, openOffice, onWizardClosed
   );
 }
 
-function CreateWizard({ onClose }: { onClose: () => void }) {
-  const s = useSession();
+/** The account a new workspace is created in (the current workspace's, or the one /start is setting up). */
+export interface AccountRef { id: string; candidateName: string; officeTitle?: string; area?: string }
+
+export function CreateWizard({ onClose, account }: { onClose: () => void; account: AccountRef }) {
   const router = useRouter();
   const all = useStore((st) => st.workspaces);
-  const archived = all.filter((w) => w.accountId === s.workspace.accountId && w.status === "ARCHIVED" && w.kind === "CAMPAIGN");
+  const archived = all.filter((w) => w.accountId === account.id && w.status === "ARCHIVED" && w.kind === "CAMPAIGN");
   const [step, setStep] = useState(1);
   const [position, setPosition] = useState<PositionKey | null>(null);
   const [area, setArea] = useState<string | null>(null);
@@ -129,10 +132,10 @@ function CreateWizard({ onClose }: { onClose: () => void }) {
     if (step === 1) { setStep(2); return; }
     if (!area) return;
     if (step === 2) {
-      if (!nameEdited) setName(`${s.workspace.candidateName} — ${area} ${pos.office} ${electionDate.slice(0, 4)}`);
+      if (!nameEdited) setName(`${account.candidateName} — ${area} ${pos.office} ${electionDate.slice(0, 4)}`);
       setStep(3); return;
     }
-    const r = createCampaign({ accountId: s.workspace.accountId, position: pos.key, area, name, electionDate, resumeFrom: resume });
+    const r = createCampaign({ accountId: account.id, position: pos.key, area, name, electionDate, resumeFrom: resume });
     if (!r.ok) { setError(`This account already has an active ${pos.title} campaign for ${r.existing.area}: “${r.existing.name}”. Archive it first, or open it from the switcher.`); return; }
     onClose();
     router.push(`/w/${r.workspace.slug}/overview`);
@@ -227,11 +230,10 @@ function CreateWizard({ onClose }: { onClose: () => void }) {
   );
 }
 
-function OfficeModal({ onClose, onCreated }: { onClose: () => void; onCreated: (w: Workspace) => void }) {
-  const s = useSession();
-  const [title, setTitle] = useState(s.workspace.officeTitle);
-  const [area, setArea] = useState(s.workspace.area);
-  const [name, setName] = useState(`Office of ${s.workspace.officeTitle} ${s.workspace.candidateName}`);
+export function OfficeModal({ onClose, onCreated, account }: { onClose: () => void; onCreated: (w: Workspace) => void; account: AccountRef }) {
+  const [title, setTitle] = useState(account.officeTitle ?? "");
+  const [area, setArea] = useState(account.area ?? "");
+  const [name, setName] = useState(account.officeTitle ? `Office of ${account.officeTitle} ${account.candidateName}` : `Office of ${account.candidateName}`);
   const ok = title.trim() && area.trim() && name.trim();
   return (
     <Modal label="New office workspace" onClose={onClose} width={500}>
@@ -244,7 +246,7 @@ function OfficeModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
       </div>
       <ModalFoot>
         <button className="btn btn-ghost btn-lg" style={{ flex: 1 }} onClick={onClose}>Cancel</button>
-        <button className="btn btn-confirm btn-lg" style={{ flex: 1.4 }} disabled={!ok} onClick={() => onCreated(createOffice({ accountId: s.workspace.accountId, officeTitle: title.trim(), area: area.trim(), name: name.trim(), candidateName: s.workspace.candidateName }))}>{ok ? "Create office workspace" : "Fill in every field"}</button>
+        <button className="btn btn-confirm btn-lg" style={{ flex: 1.4 }} disabled={!ok} onClick={() => onCreated(createOffice({ accountId: account.id, officeTitle: title.trim(), area: area.trim(), name: name.trim(), candidateName: account.candidateName }))}>{ok ? "Create office workspace" : "Fill in every field"}</button>
       </ModalFoot>
     </Modal>
   );

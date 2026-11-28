@@ -38,10 +38,14 @@ Updated 2026-11-28 (evening). Read this first in a new session.
   - `ekusi-senate-2027`: the design dataset. `nasike-kalokol-mca`: its own Kalokol-only campaign (MCA hero shows the ward's polling stations). `office-ekusi-lore`: casework only. `turkana-caucus`: archived 2022 history.
   - A workspace created by the wizard starts empty and Overview shows the 4-step onboarding checklist; "Resume from an archived campaign" carries the archive's supporters over as PENDING (REVOKED dropped).
 - Browser pass (2026-11-28 evening): every flow clicked through (import wizard, add/edit, remove + undo, erase, bulk Message hand-off, AI assist + undo, UCS-2 replace, schedule → scheduled report → cancel, incident escalate/ack/close, WhatsApp bot, RSVP invite, logistics, plan event, M-Pesa verify states, reconciliation, MANAGER log-only, CRM drag/keyboard move/resolve/log issue, agents assign/register/reassign, geo drill/keyboard/table, create-campaign wizard incl. 409, mobile sheets, compliance erasure). Fixed what it found (geo overlap < 1100 px, wizard name, Agents `?ward=`, erasure confirmation, CRM border warning, compliance key warning).
-- Checks: `pnpm build` passes (27 routes + proxy); `pnpm test` passes 246 tests (61 packages + 185 web); `tsc --noEmit` and `eslint src` clean.
+- **Platform admin console (D-19, F-20): `services/admin`, port 3001** (README there). Staff sign-in + 2FA, accounts, provision account → owner invite, per-account invites/plan & limits/wallet/sender IDs/audit/suspend, sender-ID registry, data-request queue, health, audit log. Shared packages: `@sauti/provisioning` (plans, invite contract), `@sauti/ui` (components moved out of `services/web`), `packages/design-tokens/sauti.css` (tokens moved out of `services/web`).
+  - Candidate side: `/invite/[token]` accepts a console invite → `/onboarding/2fa` (QR + recovery codes) → `/start?account=` runs the wizard for that account. The SMS wallet is now account-level (D-16 default): an account's workspaces share one balance.
+  - Verified in the browser end to end: provision "Wanjiru Lokiru" (MP, KES 5,000) → open invite → password → 2FA → wizard → workspace shows 12,500 SMS units and the onboarding checklist; the switcher lists her account. Edited/truncated invite links are refused.
+- Checks: `pnpm build` passes (web 29 routes, console 9 routes, both with proxy); `pnpm test` passes 271 tests (packages 71: rbac 21, sms-codec 24, phone-ke 16, provisioning 10; web 188; console 12); `tsc --noEmit` and `eslint src` clean in both apps.
 
 ## How to run
 - `pnpm dev` from the repo root (port 3000), then sign in at `/login` with any email and password (mock). An email containing `2fa` goes through the 2FA screen.
+- `pnpm dev:admin` (port 3001): staff console. Any `@sauti.co.ke` email, any password, any 6-digit code.
 - Dev role preview: rail avatar → "Preview as role (dev)".
 - Mock state is per tab and resets on reload (`src/mocks/store.ts`).
 
@@ -52,9 +56,20 @@ Updated 2026-11-28 (evening). Read this first in a new session.
 - Mock state resets on full page reload (per-tab, in memory); client-side navigation keeps it.
 - Escalation routes have no separate phone field (store type), phones sit in the description.
 - No E2E (Playwright), no visual parity harness, no MSW: all deferred by compressed-delivery mode.
+- Console ↔ candidate app share no backend in mock mode: invites travel by link; acceptance, revocation and console wallet changes do not flow back (the api closes the loop).
+
+## Frontend still open (what "done" is missing)
+1. **Responsive layouts** (03 §4): only desktop (≥ 1280) is built. Missing: 1024–1279 collapse, 768–1023 drawers, < 768 bottom nav + full-screen sheets.
+2. **Global search** (header search on Overview is inert; `Ctrl K` popover with role-scoped groups) and the **notifications centre** (03 §10).
+3. **PWA** for `/m`: manifest, service worker, offline "Updated 06:00 · offline" state (03 §9.11).
+4. **`/account/profile`** (name, phone, language); `/account/security` exists.
+5. **Loading / error / stale states** driven by the api (problem+json copy, 409 stale, 402 top-up path): need the real client to be meaningful.
+6. **Kiswahili** copy keys (i18n) and an **axe** accessibility pass.
+7. **Playwright E2E** for the browser-pass flows, **visual parity** against `design/reference`.
+8. Console: support **break-glass** access to tenant data, invoicing view (billing is manual at MVP).
 
 ## Next, in order
-1. Amoni review pass on the running app; collect screen-level corrections.
+1. Amoni review pass on both apps; collect screen-level corrections. Then the "Frontend still open" items 1–4 (no backend needed).
 2. Backend: start `services/api` per 04 + `packages/contracts-ts` so the mock layer (`src/mocks/store.ts` + `features/*/actions.ts`) swaps to real calls; `profile` maps to the aggregate endpoints (`/contacts/stats`, `/donations/summary`, `/field-stats`, `/agents/stats`).
 3. Playwright E2E for the flows listed in the browser pass above.
 

@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { access, can, canAccount, type AccountCapability, type Capability, type Role } from "@sauti/rbac";
 import { maskPhone, formatDisplay } from "@sauti/phone-ke";
 import { redactionFor } from "@sauti/rbac";
-import { ACCOUNTS, CURRENT_USER, type Workspace } from "@/mocks/fixtures";
+import { CURRENT_USER, type Workspace } from "@/mocks/fixtures";
 import { activateWorkspace, notifyStore, useStore } from "@/mocks/store";
 
 interface Session {
@@ -27,6 +27,7 @@ const Ctx = createContext<Session | null>(null);
 export function SessionProvider({ slug, children }: { slug: string; children: ReactNode }) {
   const [previewRole, setPreviewRole] = useState<Role | null>(null);
   const workspaces = useStore((st) => st.workspaces);
+  const accounts = useStore((st) => st.accounts);
   // Workspace isolation: load this workspace's data before any child reads the store (silent, idempotent),
   // then let every subscriber re-read after commit. A switch never shows the previous tenant's rows.
   activateWorkspace(slug, { silent: true });
@@ -34,7 +35,7 @@ export function SessionProvider({ slug, children }: { slug: string; children: Re
   const value = useMemo<Session>(() => {
     const workspace = workspaces.find((w) => w.slug === slug) ?? workspaces[0]!;
     const role = previewRole ?? workspace.role;
-    const accountRole = ACCOUNTS.find((a) => a.id === workspace.accountId)?.accountRole ?? null;
+    const accountRole = accounts.find((a) => a.id === workspace.accountId)?.accountRole ?? null;
     return {
       user: CURRENT_USER, workspace, role, accountRole,
       readOnly: workspace.status === "ARCHIVED",
@@ -44,7 +45,7 @@ export function SessionProvider({ slug, children }: { slug: string; children: Re
       setPreviewRole, previewRole,
       phone: (e164, resource = "Contact") => (redactionFor(role, resource, "phone") === "mask" ? maskPhone(e164) : formatDisplay(e164)),
     };
-  }, [slug, previewRole, workspaces]);
+  }, [slug, previewRole, workspaces, accounts]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

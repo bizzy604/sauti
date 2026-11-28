@@ -15,6 +15,8 @@ import { seedWorkspace, type WsData } from "./workspace-seed";
 export type { Profile, WsData } from "./workspace-seed";
 
 export interface State extends WsData {
+  /** accounts the user belongs to (provisioned by Sauti staff; an accepted account invite appends here) */
+  accounts: F.Account[];
   /** every workspace the user can see; Settings → Campaigns wizard appends here (session reads it) */
   workspaces: F.Workspace[];
   /** slug of the workspace whose data the top-level keys hold */
@@ -38,12 +40,19 @@ const pick = (s: State): WsData => Object.fromEntries(WS_KEYS.map((k) => [k, s[k
 
 function initialState(): State {
   const workspaces = structuredClone(F.WORKSPACES);
-  return { ...seedWorkspace(workspaces.find((w) => w.slug === DEFAULT_SLUG)!), workspaces, activeSlug: DEFAULT_SLUG };
+  const first = workspaces.find((w) => w.slug === DEFAULT_SLUG)!;
+  return { ...seedWorkspace(first), walletCents: F.ACCOUNT_WALLETS[first.accountId]!, accounts: structuredClone(F.ACCOUNTS), workspaces, activeSlug: DEFAULT_SLUG };
 }
 
 let state: State = initialState();
 /** data of workspaces that are not active right now, keyed by slug */
 let parked: Record<string, WsData> = {};
+/**
+ * SMS wallets of accounts whose workspaces are not active (06: the wallet is account-level). The active
+ * workspace's `walletCents` IS its account's wallet; switching writes it back here and reads the next one.
+ */
+let wallets: Record<string, number> = { ...F.ACCOUNT_WALLETS };
+const accountOf = (slug: string) => state.workspaces.find((w) => w.slug === slug)?.accountId;
 
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
@@ -69,13 +78,17 @@ export function activateWorkspace(slug: string, { silent = false } = {}): boolea
   if (slug === state.activeSlug) return false;
   const ws = state.workspaces.find((w) => w.slug === slug);
   if (!ws) return false;
+  const leaving = accountOf(state.activeSlug);
+  if (leaving) wallets = { ...wallets, [leaving]: state.walletCents };
   parked = { ...parked, [state.activeSlug]: pick(state) };
   const resumed = ws.resumedFrom ? parked[ws.resumedFrom] ?? seedFor(ws.resumedFrom) : undefined;
   const next = parked[slug] ?? seedWorkspace(ws, resumed);
   const { [slug]: _taken, ...rest } = parked;
   void _taken;
   parked = rest;
-  state = { ...state, ...next, activeSlug: slug };
+  const walletCents = wallets[ws.accountId] ?? next.walletCents;
+  wallets = { ...wallets, [ws.accountId]: walletCents };
+  state = { ...state, ...next, walletCents, activeSlug: slug };
   if (!silent) notify();
   return true;
 }
@@ -91,8 +104,16 @@ function seedFor(slug: string): WsData | undefined {
 export function resetStore() {
   state = initialState();
   parked = {};
+  wallets = { ...F.ACCOUNT_WALLETS };
   notify();
 }
+
+/** Opening/adjusted wallet of an account (used when a provisioned account is accepted). */
+export function setAccountWallet(accountId: string, cents: number) {
+  wallets = { ...wallets, [accountId]: cents };
+  if (accountOf(state.activeSlug) === accountId) setState(() => ({ walletCents: cents }));
+}
+export const accountWallet = (accountId: string) => (accountOf(state.activeSlug) === accountId ? state.walletCents : wallets[accountId] ?? 0);
 
 let seq = 100;
 export const uid = (p: string) => `${p}_${++seq}`;

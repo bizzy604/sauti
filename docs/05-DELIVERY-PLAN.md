@@ -4,6 +4,8 @@
 > Sprint length: 1 week. Status legend: ☐ not started · ◐ in progress · ☑ done (with evidence link).
 > Today: Sat 2026-11-28. Sprint 1 starts Mon 2026-11-30.
 
+> **Compressed-delivery status (2026-11-28):** the sprints below now read as an ordered checklist (06 "Compressed-delivery mode"). Built so far, in mock mode: every FE-0/FE-1/FE-2 screen in 03 §9, the platform admin console (D-19, 03 §9.12) and per-workspace data. Live progress and the remaining frontend list are in `docs/STATUS.md`.
+
 ---
 
 ## Strategy

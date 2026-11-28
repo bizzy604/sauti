@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import type { Capability, Role } from "@sauti/rbac";
-import { ACCOUNTS, WALLET } from "@/mocks/fixtures";
+import { WALLET } from "@/mocks/fixtures";
 import { useStore } from "@/mocks/store";
 import { useSession } from "@/lib/session";
 import { daysToPoll, n } from "@/lib/format";
@@ -132,6 +132,7 @@ function Switcher({ title, sub, dot }: { title: ReactNode; sub: string; dot: str
   const s = useSession();
   const router = useRouter();
   const workspaces = useStore((st) => st.workspaces);
+  const accounts = useStore((st) => st.accounts);
   const [open, setOpen] = useState(false);
   return (
     <div style={{ position: "relative" }}>
@@ -145,9 +146,12 @@ function Switcher({ title, sub, dot }: { title: ReactNode; sub: string; dot: str
       </button>
       {open && (
         <div role="menu" onMouseLeave={() => setOpen(false)} style={{ position: "absolute", top: 46, left: 0, width: 340, background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, boxShadow: "var(--shadow-modal)", padding: 8, zIndex: 40 }}>
-          {ACCOUNTS.map((a) => (
+          {accounts.map((a) => (
             <div key={a.id}>
               <div className="eyebrow" style={{ padding: "8px 10px 4px" }}>{a.name}</div>
+              {!workspaces.some((w) => w.accountId === a.id) && (
+                <Link href={`/start?account=${a.id}`} className="row" style={{ display: "block", padding: "8px 10px", fontSize: 12.5, color: "var(--green-700)", fontWeight: 600, textDecoration: "none", borderRadius: 8 }}>No workspaces yet · Set up your first campaign →</Link>
+              )}
               {workspaces.filter((w) => w.accountId === a.id).map((w) => (
                 <button key={w.id} role="menuitem" className="row" onClick={() => { setOpen(false); router.push(`/w/${w.slug}/${w.kind === "OFFICE" ? "crm" : "overview"}`); }}
                   style={{ display: "flex", width: "100%", gap: 10, alignItems: "center", padding: "8px 10px", border: "none", background: w.slug === s.workspace.slug ? "var(--cream)" : "transparent", borderRadius: 8, textAlign: "left" }}>

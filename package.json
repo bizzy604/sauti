@@ -6,6 +6,7 @@
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
     "build": "pnpm -r --if-present build",
-    "dev": "pnpm --filter @sauti/web dev"
+    "dev": "pnpm --filter @sauti/web dev",
+    "dev:admin": "pnpm --filter @sauti/admin dev"
   }
 }

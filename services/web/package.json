@@ -16,7 +16,10 @@
     "react-dom": "19.3.0",
     "@sauti/sms-codec": "workspace:*",
     "@sauti/phone-ke": "workspace:*",
-    "@sauti/rbac": "workspace:*"
+    "@sauti/rbac": "workspace:*",
+    "@sauti/ui": "workspace:*",
+    "@sauti/provisioning": "workspace:*",
+    "@sauti/design-tokens": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
