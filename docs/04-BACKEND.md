@@ -41,7 +41,7 @@ services/<name>/
 2. **AuthGuard**: verify RS256 JWT (`kid` → JWKS cached), `exp`, `ws` claim equals `:ws` path param (mismatch → **404**), `cap_ver` current (else 401 `token-stale` → client refreshes).
 3. **CapabilityGuard**: route decorator `@Requires('supporters.write')` → `rbac.can(role, cap)`; denied → 403 (the user is a member, so existence is not secret).
 4. **RateLimitGuard**: Redis sliding windows per user and per workspace (reads 300/min per user, 1,200/min per workspace; writes 60/min per user, 300/min per workspace) and per IP for auth (10/min). D-13.
-5. **TenantTx interceptor**: opens a transaction, `SET LOCAL app.current_workspace_id = $ws`, `SET LOCAL app.current_user_id = $sub`; every repo call runs in it.
+5. **TenantTx interceptor**: decodes the public ids (`ws_…`, `usr_…`) to uuids from the verified token, opens a transaction and runs `select set_config('app.current_workspace_id', $1, true), set_config('app.current_user_id', $2, true)` first (`SET LOCAL` cannot take bind parameters). User-scoped routes (`/v1/me*`, `/v1/accounts/*`) set only the user id. Every repo call runs in this transaction.
 6. Handler → repo (Kysely) → RLS applies.
 7. **Redaction serializer**: response DTO fields annotated `@Redact('contact.phone')` masked per role.
 8. **AuditInterceptor**: for mutating routes, writes `audit.events` row (before/after JSON diff, IP, UA) in the same transaction.
@@ -142,11 +142,22 @@ create table core.consent_ledger (
   at timestamptz not null default now()
 );
 
--- Account-wide suppression: a STOP in any workspace of the account blocks the phone in all of them (R-2).
+-- Account members: who may create/archive workspaces in an account (the first one is invited by provisioning).
+create type core.account_role as enum ('ACCOUNT_OWNER','ACCOUNT_ADMIN');
+create table core.account_members (
+  account_id uuid references core.accounts, user_id uuid references core.users,
+  role core.account_role not null, created_at timestamptz not null default now(),
+  primary key (account_id, user_id)
+);
+
+-- Suppression. scope CAMPAIGNS = all CAMPAIGN workspaces of the account (R-2);
+-- scope WORKSPACE = one workspace only (a STOP replying to casework SMS in an OFFICE workspace).
 create table core.suppressions (
-  account_id uuid not null, phone_hash bytea not null, reason text not null,
-  source_workspace_id uuid not null, inbound_id uuid, at timestamptz not null default now(),
-  primary key (account_id, phone_hash)
+  account_id uuid not null, phone_hash bytea not null,
+  scope text not null check (scope in ('CAMPAIGNS','WORKSPACE')), workspace_id uuid,  -- set when scope = WORKSPACE
+  reason text not null, source_workspace_id uuid not null, inbound_id uuid,
+  at timestamptz not null default now(),
+  unique (account_id, phone_hash, scope, workspace_id)
 );
 ```
 `core.suppressions` is not workspace-scoped. It is never exposed through the API and is read only by SECURITY DEFINER functions (`is_messageable`, create/import checks); request roles have no privileges on it.
@@ -172,7 +183,9 @@ language sql stable security definer set search_path = core as $$
     where c.workspace_id = p_ws and c.id = p_contact
       and c.consent_status = 'OPTED_IN' and c.deleted_at is null and w.status = 'ACTIVE'
       and not exists (select 1 from core.suppressions s
-                      where s.account_id = w.account_id and s.phone_hash = c.phone_hash)
+                      where s.account_id = w.account_id and s.phone_hash = c.phone_hash
+                        and ((s.scope = 'CAMPAIGNS' and w.kind = 'CAMPAIGN')
+                          or (s.scope = 'WORKSPACE' and s.workspace_id = w.id)))
   ) $$;
 
 create function core.messageable_contacts(p_ws uuid, p_audience jsonb)
@@ -181,10 +194,10 @@ language sql stable security definer set search_path = core as $$ ... $$;
 -- audience = {all:true} | {wards:[uuid], tags:[text], tagsMode:'any'|'all'} | {segmentId} | {contactIds:[uuid]} | {selectionToken}
 -- always ANDs the is_messageable conditions; wards limited to the workspace's scope units
 ```
-`core.record_stop(ws, phone_hash, inbound_id)` inserts the suppression row and moves every matching contact in all the account's workspaces to REVOKED (ledger actor `system:stop`).
+`core.record_stop(ws, phone_hash, inbound_id)` is the **single writer of REVOKED** for STOPs. It is owned by `svc_consent_definer`, a role with `BYPASSRLS` (it must update contacts in several workspaces; under FORCE RLS a normal definer would see only one). It inserts the suppression row (scope `CAMPAIGNS` if `ws` is a campaign workspace, `WORKSPACE` if it is an office workspace), moves every matching contact in the covered workspaces to REVOKED with a ledger row (actor `system:stop`, evidence = the inbound message), and writes `consent.changed` to the outbox, all in one transaction. The function body is reviewed like a migration and covered by the consent suite.
 
 Other `core` tables (columns abbreviated; all with `workspace_id` + RLS):
-- `invites(id, email|phone, role, token_hash, expires_at, accepted_at, revoked_at)`
+- `invites(id, account_id, workspace_id?, email|phone, account_role?, role?, token_hash, expires_at, accepted_at, revoked_at)`: account invites (first owner, account admins) have `workspace_id` null; workspace invites set `role`. RLS: tenant policy for workspace invites, account-member policy for account invites.
 - `tags(workspace_id, name)`; `segments(id, name, audience jsonb, created_by)`; `selections(token, audience jsonb, count, expires_at)`
 - `imports(id, object_key, mapping jsonb, attested_by, attested_at, status, totals jsonb, rejected_object_key)`
 - `agents(id, contact_id?, name, phone_e164, role enum(CANVASSER,ORGANISER,FIELD_COORDINATOR,DRIVER), ward_id, status enum(INVITED,ACTIVE,INACTIVE), onboarding jsonb, invited_at)`
@@ -198,7 +211,7 @@ Other `core` tables (columns abbreviated; all with `workspace_id` + RLS):
 - `erasure_requests(id, contact_id?, phone_hash, received_at, deadline_at, status, receipt jsonb)`
 - `outbox(id, type, payload, created_at, published_at)`
 
-Every tenant table's policy uses `nullif(current_setting('app.current_workspace_id', true), '')::uuid` (02 §6.3). Writes to an `ARCHIVED` workspace are rejected by a shared trigger (`workspace-archived`), not only by the API.
+Every tenant table's policy uses `nullif(current_setting('app.current_workspace_id', true), '')::uuid` (02 §6.3). Identity tables (`users`, `memberships`, `account_members`, account invites addressed to the user, refresh sessions) additionally have user policies on `app.current_user_id` so `/v1/me` and refresh work with user-scoped tokens. Writes to an `ARCHIVED` workspace are rejected by a shared trigger (`workspace-archived`), not only by the API.
 
 ### 3.3 `messaging`
 ```sql
@@ -294,8 +307,8 @@ create index wards_geom on geo.wards using gist(geom);
 
 | Module | Responsibilities | Notable rules |
 |---|---|---|
-| `auth` | Login, refresh rotation with reuse detection (refresh names the target workspace, 02 §7), logout, TOTP enrolment + verify + recovery codes, password reset, invite accept, sessions list/revoke, JWKS endpoint | Refresh tokens stored hashed in Redis with family id; lockout after 10 failed logins/hour; OWNER/FINANCE cannot reach workspace endpoints until TOTP is enrolled (`403 2fa-enrolment-required`) |
-| `accounts` | Account read; **provisioning at MVP is a CLI** (`pnpm --filter api provision-account --name … --owner-email …`) run by Sauti staff, which creates the account and an OWNER invite. F-20 later replaces it with the admin console | No public signup endpoint |
+| `auth` | Login state machine (02 §7.2: `mfaRequired` challenge, `enrolmentRequired` enrol token), 2FA verify, refresh (optional `ws`: user token without it, workspace token with it, after membership check), logout, password reset, invite accept (account or workspace), sessions list/revoke, JWKS | Refresh tokens hashed in Redis with family id; **30 s grace**: a just-rotated token presented again returns the same successor; later reuse revokes the family. Login limit keys on signed client IP + email (§11). 10 failed logins/hour per account locks for 15 min |
+| `accounts` | Account read, account members, account invites; **provisioning at MVP is a CLI** (`pnpm --filter api provision-account --name … --owner-email …`) run by Sauti staff: creates the account and an account invite for the first ACCOUNT_OWNER. F-20 later replaces it with the admin console | No public signup endpoint. Creating a workspace makes the creator its OWNER |
 | `workspaces` | Create (wizard), archive, resume-copy job, settings, scope units (proxy to geo), field settings, ward targets | `one_active_seat` → 409 `seat-already-active`; archive emits `workspace.archived` and the archived-write trigger takes effect; resume copies per 01 F-10 |
 | `members` | Members, invites (send, resend, revoke), role change (bumps `cap_ver`), ownership transfer | OWNER cannot demote or remove the last OWNER |
 | `contacts` | CRUD, lookup, search, stats, selection tokens, bulk ops, soft delete + restore, erasure requests (single + bulk), export jobs | Phone normalised via `packages/phone-ke`; consent changes only via `ConsentService` (transition table §3.2) |
@@ -325,14 +338,17 @@ Paths are prefixed `/v1/workspaces/{ws}` unless they start with `/v1/`. `{ws}` i
 
 | Method & path | Capability | Notes |
 |---|---|---|
-| `POST /v1/auth/login` · `/refresh {ws}` · `/logout` · `/2fa/verify` · `/password/forgot` · `/password/reset` | public / session | Called via the web BFF |
+| `POST /v1/auth/login` → `{mfaRequired, challenge}` \| `{enrolmentRequired, enrolToken}` \| tokens · `POST /v1/auth/2fa/verify {challenge, code}` · `POST /v1/auth/refresh {ws?}` · `/logout` · `/password/forgot` · `/password/reset` | public / challenge / refresh | Called via the web BFF only (signed `X-Client-IP`) |
+| `GET /v1/accounts/{acc}` · `GET /v1/accounts/{acc}/members` · `POST /v1/accounts/{acc}/invites` | account member / ACCOUNT_OWNER | |
+| `GET /v1/join/{wsSlug}` · `POST /v1/join/{wsSlug}` `{firstName, phone, wardId, consent:true}` | public (rate-limited per IP + phone, honeypot) | Public opt-in (F-19): creates or updates a PENDING contact, sends `OPTIN_REQUEST`; YES reply confirms |
 | `POST /v1/me/2fa/enrol` · `POST /v1/me/2fa/confirm` · `POST /v1/me/2fa/recovery-codes` | session | TOTP enrolment |
 | `GET /v1/me` · `PATCH /v1/me` · `GET /v1/me/sessions` · `DELETE /v1/me/sessions/{id}` | session | `me` returns memberships grouped by account, with slugs |
-| `GET /v1/invites/{token}` · `POST /v1/invites/{token}/accept` | public | |
-| `GET /v1/accounts/{acc}/workspaces` · `POST /v1/accounts/{acc}/workspaces` `{kind, position, scopeUnitId, name, electionDate, resumeFrom?}` | member of account / `campaign.create` (OWNER in any workspace of the account) | Create wizard; 409 `seat-already-active` |
+| `GET /v1/invites/{token}` · `POST /v1/invites/{token}/accept` | public | Account or workspace invite |
+| `GET /v1/accounts/{acc}/workspaces` · `POST /v1/accounts/{acc}/workspaces` `{kind, position, scopeUnitId, name, electionDate, resumeFrom?}` | account member / `campaign.create` (ACCOUNT_OWNER or ACCOUNT_ADMIN) | Create wizard; creator becomes OWNER; 409 `seat-already-active` |
 | `GET /v1/geo/units?kind=county\|constituency\|ward&parent=&q=` | session | National IEBC list for the wizard |
 | `GET /` (workspace) · `PATCH /settings` | member / `compliance.manage` | Includes kind, status, scope, election date, readOnly |
-| `POST /archive` | `campaign.archive` | |
+| `POST /archive` | `campaign.archive` (account owner/admin) | |
+| `POST /exports/campaign-report` `{format: csv\|pdf}` | `dashboard.view` | F-10 AC-3; async job, available for active and archived workspaces |
 | `GET /scope-units?level=&withOptedInCounts=` | member | Campaign-scope units only |
 | `GET/PUT /ward-targets` | `fieldops.read` / `agents.write` | |
 | `GET /overview?layer=` | `dashboard.view` | Widget-level filtering |
@@ -348,7 +364,8 @@ Paths are prefixed `/v1/workspaces/{ws}` unless they start with `/v1/`. `{ws}` i
 | `POST /imports/upload-url` · `POST /imports` `{dryRun}` · `GET /imports/{id}` · `GET /imports/{id}/rejected` | `supporters.write` | |
 | `GET /tags` · `GET /segments` · `POST /segments` | `supporters.read` (also `messages.send` for reads) / `messages.send` | |
 | `GET /sender-ids` · `POST /sender-ids` (request) | `messages.read` / `billing.manage` | |
-| `GET /wa-templates?status=` · `POST /wa-templates` | `messages.read` / `messages.send` | |
+| `GET /wa-templates?status=` · `POST /wa-templates` | `messages.read` / `messages.send` | The composer's read uses `messages.read`, which every `messages.send` role also holds |
+| `GET /templates/crm-resolution` · `PUT /templates/crm-resolution` | `crm.read` / `compliance.manage` | CRM resolution SMS template (F-16) |
 | `POST /broadcasts/estimate` | `messages.send` | Returns `recipients, maxParts, ucs2Recipients, mergeStats, costCents, gateway, rateCents, etaMinutes` |
 | `POST /broadcasts` | `messages.send` | `Idempotency-Key` required |
 | `GET /broadcasts` · `GET /broadcasts/{id}` · `GET /broadcasts/{id}/deliveries` | `messages.read` | VIEWER gets `BroadcastAggregate`, deliveries 403 |
@@ -373,6 +390,7 @@ Paths are prefixed `/v1/workspaces/{ws}` unless they start with `/v1/`. `{ws}` i
 | `POST /donations` · `POST /donations/verify-mpesa` | `donors.log` | Verify states per 01 F-11 |
 | `GET /payments/unmatched` · `POST /payments/{id}/match` | `donors.reconcile` | |
 | `POST /donations/export` | `donors.export` | |
+| `POST /donors/{id}/thank` | `donors.log` + consent gate | Thank-you SMS only if the donor is linked to an `OPTED_IN` supporter (a one-recipient broadcast through `request_broadcast`); otherwise 409 `not-messageable` |
 | `GET /issues?status=&cat=` · `GET /issues/{id}` · `GET /issues/stats` · `GET /issues/analytics` | `crm.read` (VIEWER: stats + analytics only) | OFFICE workspaces |
 | `POST /issues` · `PATCH /issues/{id}` · `GET/POST /agencies` | `crm.write` | |
 | `GET /issues/{id}/resolution-preview` · `POST /issues/{id}/resolve {notify}` | `crm.write`; `notify:true` needs `crm.resolve_notify` | |
@@ -381,7 +399,7 @@ Paths are prefixed `/v1/workspaces/{ws}` unless they start with `/v1/`. `{ws}` i
 | `GET /notifications` · `POST /notifications/read` | member | |
 | `GET /candidate/home` · `GET /candidate/briefing` · `POST /candidate/briefing/explain` | `dashboard.view` | |
 | `POST /ai/draft` | `messages.send` | |
-| `GET /stream` | member | SSE, bearer auth, `Last-Event-ID` |
+| `GET /stream?topics=` | member (topics filtered by capability) | SSE, bearer auth, `Last-Event-ID` (per-workspace stream id), closes at token `exp` or on membership change; payloads in `contracts/sse/` |
 
 Contract testing: Schemathesis runs property-based requests from the OpenAPI file against the api in CI (staging-like compose), asserting status codes and response schemas; Orval-generated types are compiled against the same file in web.
 
@@ -423,7 +441,7 @@ dispatch(job):
 | `OPTIN_REQUEST` | contact | contact `PENDING`, phone not account-suppressed, none sent in the last 30 days |
 | `OPTIN_CONFIRMATION` / `STOP_CONFIRMATION` | phone that just replied | only in response to an inbound message within 10 min |
 | `CRM_RESOLUTION` | constituent contact | `is_messageable` (casework consent) |
-| `AGENT_INVITE` / `AGENT_NOTICE` / `EVENT_BRIEF` | agent phone | agent exists and is not INACTIVE; never a contact phone lookup |
+| `AGENT_INVITE` / `AGENT_NOTICE` / `EVENT_BRIEF` | agent phone | agent exists and is not INACTIVE; never a contact phone lookup; **not** subject to supporter suppression (R-1 exception: operational message to the person in their agent role, no campaign content, no STOP suffix; deactivating the agent stops them) |
 | `ESCALATION` | route phones | route belongs to the workspace |
 | `ORGANISER_NOTICE` | organiser agent phone | event belongs to the workspace |
 | `STAFF_OTP` | user phone | auth flow only |
@@ -487,7 +505,8 @@ argon2id (memory 19 MiB, t=2), constant-time compare, 3 failures → `locked_unt
 
 ## 8. `services/payments` (M-Pesa Daraja)
 - Register C2B URLs per paybill (`ValidationURL` accepts all; `ConfirmationURL` stores). Paths include an unguessable token; source IPs allowlisted (Safaricom published ranges, kept in config).
-- `verify(ws, transId, amountCents)`: look up the confirmation by `trans_id` within the workspace's paybill accounts; result `matched | pending | not_found | amount_mismatch | already_linked`. No row yet → query Daraja's **Transaction Status API**; still nothing within 2 minutes of logging → `pending` (UI offers *Check again*).
+- `verify(ws, transId, amountCents)`: look up the confirmation by `trans_id` within the workspace's paybill accounts; result `matched | pending | not_found | amount_mismatch | already_linked`. No row yet → submit a Daraja **Transaction Status** query (asynchronous: initiator credentials from Secret Manager, answer arrives on payments' `ResultURL` callback, stored like a confirmation) and return `pending`; the UI offers *Check again* after 30 s. If no confirmation and no status result arrive within 10 minutes, `not_found`.
+- C2B external validation is activated per paybill by Safaricom on request (onboarding step, 05 long-lead list); until activated, only the confirmation callback is relied on.
 - MSISDN: recent Daraja C2B callbacks mask or hash the payer's number. Matching uses transaction id + amount only; any usable payer data is stored as received and used only to *suggest* a donor. Confirm the current callback format at integration (BE-2 task).
 - `match(paymentId, donationId|newDonor)`: transactional link; emits `payment.matched`.
 - Unmatched sweep: confirmations without a donation after 1 h → visible in Reconciliation and a daily notification to FINANCE.
@@ -520,7 +539,8 @@ argon2id (memory 19 MiB, t=2), constant-time compare, 3 failures → `locked_unt
 ## 11. Security implementation checklist
 - JWKS rotation every 90 days with overlap; private keys in Secret Manager; `kid` in header.
 - CORS: api allows only the web origins; credentials not used for API (bearer), only BFF auth routes use cookies.
-- CSRF: BFF auth routes require `SameSite=Lax` cookie + custom header `X-Sauti-CSRF` double-submit.
+- CSRF: BFF auth routes check `Origin` equals the web origin and require header `X-Sauti-CSRF` to equal the readable `sauti_csrf` cookie (set at login, `SameSite=Lax`, `Secure`, `Path=/`).
+- Client IP: api accepts `X-Client-IP` only with a valid `X-Client-IP-Sig` (HMAC-SHA256 over IP + timestamp with a BFF↔api shared secret, ±60 s); otherwise auth routes reject the call.
 - Webhook verification per provider (02 §13); replay protection via message id dedupe (24 h).
 - File uploads: signed URL with content-type and max size; server re-validates by sniffing; CSV only.
 - Export files: GCS signed URLs valid 15 min, single workspace prefix, watermark row with exporter and timestamp.

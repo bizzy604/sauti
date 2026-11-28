@@ -39,7 +39,7 @@ Tech is specified by the PRD/handoff (Next.js, React; hosting on Vercel is the h
 | Mocking | **MSW v2** (browser + Node), handlers hand-written and typed against the generated types, every response validated by the generated zod schemas in tests (§6.2) | Same handlers in dev, unit tests and Playwright |
 | URL state | **nuqs** (typed search params) | Filters, tabs, selection, map layer/zoom are shareable deep links |
 | Forms | **React Hook Form + zod** (zod from contracts) | Live validation patterns in the design (phone, M-Pesa, gated buttons) |
-| Realtime | `@microsoft/fetch-event-source` wrapped in `useStream()` (bearer header, controlled reconnect with `Last-Event-ID`) | SSE per 02 §8.3; native `EventSource` cannot send auth headers |
+| Realtime | Own `useStream()` (~150 lines): `fetch` with bearer header + `ReadableStream` parsed by **`eventsource-parser`**, reconnect with backoff and `Last-Event-ID`, token refresh before reconnect | SSE per 02 §8.3; native `EventSource` cannot send auth headers, and `@microsoft/fetch-event-source` is unmaintained. Verify `eventsource-parser` maintenance at FE-0 |
 | Dates | `date-fns` + `@date-fns/tz` (Africa/Nairobi) | Small, tree-shakeable |
 | Phones | `packages/phone-ke` (wraps `libphonenumber-js` min metadata) | Shared with backend |
 | SMS counting | `packages/sms-codec` | Shared with messaging: estimate == bill (R-5) |
@@ -94,7 +94,7 @@ Source of truth: `packages/design-tokens/tokens.json` → generates `tokens.css`
 | `--purple` / `--purple-tint` | `#6B4FA0` / `#EDE8F3` | Security category, Organiser role, Fundraiser |
 | `--bronze` / `--bronze-tint` | `#B8742A` / `#F6EAD9` | Bursary category, Driver role |
 | `--disabled` / `--disabled-text` | `#C9C0AE` / `#FBFAF6` | Gated buttons |
-| `--hero-eyebrow` / `--hero-muted` | `#7FA890` / `#9DB3A4` | Text on green-900 |
+| `--hero-eyebrow` / `--hero-muted` | `#80A891` (a11y-adjusted from `#7FA890`) / `#9DB3A4` | Text on green-900 |
 | `--dark-bg` / `--dark-bg-2` / `--dark-card` / `--dark-border` | `#17130F` / `#14110D` / `#211C16` / `#34291E` | Briefing, Election Day |
 | `--overlay` | `rgba(20,17,13,.42)` + `backdrop-filter: blur(2px)` | Modal scrim |
 | `--shadow-modal` | `0 24px 60px rgba(0,0,0,.3)` | Modals, drawers |
@@ -144,7 +144,11 @@ Measured with WCAG 2.x relative luminance (script in the FE-0 tests; numbers rep
 | `#7E715B` on `#211C16` (briefing meta) | 3.54 | Fails | `#8F8370` (4.55) |
 | Cream `#F2EBDC` labels on patchy hex `#C98A2E` / mid hex `#2E7D55` | 2.47 / 4.23 | Fails (labels ~12–14 px bold) | Hex label colour per band: ink on patchy, white on strong/mid/cold |
 
-This table is not trusted to be complete by eye. Sprint 1 adds `scripts/contrast-audit`: it renders every Storybook story and every prototype, walks each text node's computed foreground and effective background, and fails CI on any pair below 4.5:1 (3:1 for ≥ 24 px or ≥ 18.66 px bold). New failing pairs get a row here and a token fix.
+| `#5E7A68` on `#E7F0EA` (header "SMS UNITS" label) | 4.05 | Fails | `#587261` (4.52) |
+| `--hero-eyebrow` `#7FA890` on `#0A3F2A` | 4.499 | Fails (rounds to 4.50 but is below) | `#80A891` (4.51) |
+| `#EBC9C2` on brick (Next Rally subtitle) | 4.30 | Fails | `#F2D3CC` (4.70) |
+
+This table is not trusted to be complete by eye. Sprint 1 adds `scripts/contrast-audit`: it renders every Storybook story (and, in report-only mode, every prototype), walks each text node's computed foreground and effective background, and computes the ratio at full precision (no rounding before comparing). **Blocking** in CI for app stories: any pair below 4.5:1 (3:1 for ≥ 24 px or ≥ 18.66 px bold) fails. **Report-only** for prototypes, whose known failures are this table; a prototype pair missing from the table is printed so it can be added.
 
 Other a11y requirements: every icon-only control has an accessible name (the rail's dot "icons" get labels + tooltips); colour is never the only signal (consent and status badges include text; map hexes include values and a table alternative, §9.7); modals trap focus and restore it; drawers are dialogs; full keyboard support for kanban (move card with keyboard menu, not drag-only); live regions announce delivery progress milestones and new incidents (polite) without spamming every log.
 
@@ -212,8 +216,9 @@ Built in FE-0/FE-1, each with Storybook stories for every state and a parity sna
 | Events | same | none | *＋ Plan event*, avatar | yes |
 | Agents | same | Agents · "Search agents…" | *＋ Register agent* | yes |
 | Geo | same | none | *↓ Export* | yes |
-| Donors | same | none | access badge generated from the matrix (e.g. "🔒 OWNER & FINANCE ONLY"), *Reconcile*, *Export ledger*, *＋ Log donation* | yes |
-| Constituent CRM | `{office title} {name} — {county}` · `OFF-CYCLE · NO ACTIVE CAMPAIGN · IN OFFICE` (grey dot) | CRM · "Search issues or constituents…" | *＋ Log issue* | **no** (view toggle instead) |
+| Donors | same | none | access badge generated from the matrix (e.g. "🔒 OWNER & FINANCE ONLY"), *＋ Log donation* (Reconcile and Export stay in the page cards, as designed) | yes |
+| Constituent CRM | `{office title} {name} — {county}` · `OFF-CYCLE · NO ACTIVE CAMPAIGN · IN OFFICE` (grey dot), or `IN OFFICE · CAMPAIGN ACTIVE` (green dot) when the account has an active campaign workspace | CRM · "Search issues or constituents…" | *＋ Log issue* | **no** (view toggle instead) |
+| Settings | "Settings" (Spectral) + `{workspace name} · WORKSPACE`, badge "🔒 OWNER ACCESS" for owners | none | none | **no** |
 | Settings | `{workspace name} · WORKSPACE` | none | none | **no** (sub-nav instead) |
 
 The subtitle is computed: `{AREA} · {STATUS} · {N} DAYS TO POLL` (days from the workspace election date, EAT). Archived: `{AREA} · ARCHIVED · READ-ONLY`. Scoped search fields filter the page's list (URL `q`); the Overview field is the global search popover (`/search?q=`, grouped, `Ctrl K`).
@@ -244,9 +249,10 @@ The subtitle is computed: `{AREA} · {STATUS} · {N} DAYS TO POLL` (days from th
 | `/w/[ws]/supporters` | Supporters | `supporters.read` | `?consent=&q=&tag=&ward=&selected=` |
 | `/w/[ws]/messages` | Composer | `messages.send` (compose) / `messages.read` (history) | `?audience=selection:<token>` deep link from bulk action, `?ward=` from Geo |
 | `/w/[ws]/messages/[broadcastId]` | Delivery report | `messages.read` | Live while sending |
-| `/w/[ws]/messages/templates` | WhatsApp templates (gap; the single home for templates, Settings links here) | `messages.send` | |
+| `/w/[ws]/messages/templates` | WhatsApp templates (gap; the single home for WhatsApp templates, Settings links here) | `messages.read` (list), `messages.send` (submit) | |
+| `/w/[ws]/constituents` | Office workspaces: the Supporters screen in casework mode (no bulk Message, no import double-opt-in, casework consent copy) | `crm.read` | `OFFICE` only |
 | `/w/[ws]/field-ops` | Field Ops | `fieldops.read` | `?sim=ussd|wa&incident=` |
-| `/w/[ws]/events` | Events | `dashboard.view` (read), `events.write` | `?month=2026-07&event=` |
+| `/w/[ws]/events` | Events | `events.read`; writes need `events.write` | `?month=2026-07&event=` |
 | `/w/[ws]/agents` | Agents | `fieldops.read` | `?role=&agent=` |
 | `/w/[ws]/geo` | Geo-Intelligence | `geo.read` | `?layer=&level=&parent=&unit=&from=&to=` |
 | `/w/[ws]/donors` | Donors | `donors.ledger.read` or `donors.log` | Log-only view for MANAGER if D-01 stays as designed |
@@ -257,8 +263,8 @@ The subtitle is computed: `{AREA} · {STATUS} · {N} DAYS TO POLL` (days from th
 | `/onboarding/2fa` | Forced TOTP enrolment for OWNER/FINANCE | session | Before any workspace page |
 | `/start` | No workspaces yet: "Set up your first campaign" → wizard | session | |
 | `/w/[ws]/command` | Election Day (Phase 3) | `fieldops.read` | |
-| `/m`, `/m/briefing` | Candidate mobile | `dashboard.view` | PWA scope `/m` |
-| `/api/auth/*` | BFF route handlers | — | login, refresh, logout, switch |
+| `/m` → `/m/[ws]`, `/m/[ws]/briefing` | Candidate mobile | `dashboard.view` | `/m` redirects to the last-used workspace (localStorage) or a picker; PWA scope `/m` |
+| `/api/auth/*` | BFF route handlers | — | `login`, `2fa`, `refresh` (`{ws?}`), `logout`. There is no switch route: switching workspace is navigation plus a refresh with the new `ws` (02 §7.3) |
 
 Route protection: the refresh cookie is scoped to `Path=/api/auth`, so it never reaches page requests. Login also sets a non-sensitive `sauti_session=1` hint cookie (`Path=/`, no token inside); the Next.js request interceptor (`middleware.ts`, renamed `proxy.ts` in newer Next.js majors; confirm at FE-0) checks only that hint and redirects to `/login` when absent. Workspace pages are therefore client-rendered after the tab obtains an access token (02 §7); only the shell, auth and public pages render on the server; the layout fetches `/v1/me` and renders 403 (designed state) if the role lacks the page capability. Never render a page skeleton for a page the user cannot access.
 
@@ -282,20 +288,26 @@ MSW handlers are **hand-written** (`src/mocks/handlers/<feature>.ts`), because t
 
 ### 6.2 Mock-first development
 - `src/mocks/fixtures/turkana/` holds one coherent dataset derived from the prototypes: the 30-ward Geo dataset is canonical (6 constituencies × 5 wards), the 8 contacts / 8 agents / 9 issues / 7 events / 7 ledger rows / 3 unmatched payments are copied, then expanded deterministically (seeded PRNG) to realistic volumes (12,400 contacts) for paging and performance tests.
-- **Frozen clock.** All mocks, unit tests and Playwright runs use `MOCK_NOW = 2026-06-24T09:30:00+03:00` (Wednesday). Reason: the header "412 DAYS TO POLL" appears on every screen, and 412 days before the 10 Aug 2027 general election (2nd Tuesday of August) is 24 Jun 2026. Fixture timestamps are stored as offsets from `MOCK_NOW` (e.g. `-2m`, `-23m`, `-2d`) so relative labels ("2m", "23m", "2 days ago") match the prototypes exactly. Playwright sets the browser clock with `page.clock.setFixedTime`.
-- **Reconciliation table.** The prototypes disagree with each other in places; the fixture picks one canonical value and the parity harness masks the listed text as an accepted delta:
+- **Frozen clock.** All mocks, unit tests and Playwright runs use `MOCK_NOW = 2026-06-28T09:30:00+03:00`. Reason: the prototypes' data is dated around 28 June (consent dates up to Jun 25, ledger Jun 24–27, "added Jun 28", mobile "28 June"), so this date keeps the most prototype text true. Fixture timestamps are stored as offsets from `MOCK_NOW` (`-2m`, `-23m`, `-2d`), so relative labels ("2m", "23m", "2 days ago") match exactly, and absolute dates are stored as the prototype's literal dates. Playwright sets the browser clock with `page.clock.setFixedTime`. One consequence: days to poll computes to **408** (election Tue 10 Aug 2027), not the prototypes' "412" (which implies 24 June). The number is computed, never faked; "412" is a listed text delta.
+- **Reconciliation table.** The prototypes disagree with each other and with the calendar in places. The fixture holds one canonical value; the parity harness masks the listed text (§12.4):
 
 | Conflict | Prototype values | Canonical fixture value | Accepted text delta on |
 |---|---|---|---|
-| Today | Overview/Mobile "Saturday, 28 June" (28 Jun 2026 is a **Sunday**), Supporters/Donors Jun 28, CRM Jun 29, Events today = Jul 9 | `MOCK_NOW` 24 Jun 2026 (Wed) | Mobile greeting date, Events today ring, CRM "logged" ages |
-| Schedule chips | "Wed Jul 02", "Sat Jul 05" (Jul 2 2026 is a Thursday) | Computed from `MOCK_NOW`: Today, Tomorrow, Fri Jun 26, Sat Jun 27 | Messages schedule picker |
-| Kalokol naming | "Kalokol" (Geo, Agents, Events), "Kalokol Central" (Supporters, Messages, Field Ops), "Kalokol Ward" (CRM) | IEBC ward name **Kalokol** | Supporters, Messages, Field Ops, CRM ward labels |
-| Rally location | Events "Turkana Central" in the ward slot | Ward **Lodwar Township** (Turkana Central constituency) | Events, Overview next-rally subtitle shows "Lodwar Township" |
-| Mary Ekomwa consent | REVOKED (Supporters) vs OPTED_IN reporter (CRM #1015) | REVOKED (campaign workspace). In the `OFFICE` workspace fixture she is a separate constituent record with casework consent OPTED_IN, so both screens stay true | none |
-| Default broadcast audience | Prototype computes 551 (3 wards × activist); PRD example says 847 | Fixture intersection returns **551** (matches the prototype report screenshot) | none; PRD example is illustrative |
-| Broadcast cost | Prototype `Math.round` (339 for 847) vs PRD "KES 338" | Ceil to the shilling (01 F-04 AC-5) | none for 551 (220.40 → 221; prototype 220) — masked |
-| Days to poll | "412" everywhere | Computed: 412 at `MOCK_NOW` | none |
-| Agent role | "Coordinator" | "Field coordinator" (01 F-06) | Agents role chips/badges |
+| Days to poll | "412" on every header and `/m` | 408 (computed at `MOCK_NOW`) | Header subtitle, `/m` hero |
+| Weekday of 28 June | `/m` "Saturday · 28 June" (it is a **Sunday**) | "Sunday · 28 June" | `/m` greeting eyebrow |
+| 2 July weekday | `/m` "Wed Jul 02" (it is a **Thursday**); Overview "Next Rally · Jul 02" | "Thu Jul 02" | `/m` next-event card |
+| Schedule chips | "Today, Tomorrow, Wed Jul 02, Sat Jul 05" | Computed: Today, Tomorrow, Tue Jun 30, Sat Jul 04 (next two weekdays with events) | Messages schedule picker |
+| CRM "logged" dates | CRM new issue logged 2026-06-29 | Logged at `MOCK_NOW` | CRM drawer for a newly logged issue |
+| Events month / today | Calendar shows July 2026 with today ring on the 9th | Captured at `?month=2026-07`; no today ring (today is in June) | Events today ring |
+| Kalokol naming | "Kalokol" (Geo, Agents, Events, `/m`), "Kalokol Central" (Supporters, Messages, Field Ops, Overview feed), "Kalokol Ward" (CRM) | IEBC ward name **Kalokol** | Every "Kalokol Central" / "Kalokol Ward" label |
+| Rally location | Events and Overview put the constituency "Turkana Central" in the ward slot | Ward **Lodwar Township** | Events detail/list, Overview next-rally subtitle |
+| Mary Ekomwa | REVOKED (Supporters, campaign) vs OPTED_IN reporter (CRM #1015) | REVOKED in the campaign workspace; separate OPTED_IN constituent in the `office` fixture (casework consent is a separate purpose and not suppressed by a campaign STOP, 02 §6.4) | none |
+| Mary Ekomwa as Driver agent | Agents lists her as an active Driver | Kept: agent notices are an R-1 exception (01 §5) | none |
+| Default broadcast audience | Composer computes 551 (3 wards × activist) | 551 | none |
+| Last broadcast (Overview, Messages recent) | 847 sent, 99.3%, "338" KES | 847 sent, 99.3%, **KES 339** (ceil, 01 F-04 AC-5) | Overview Last Broadcast KES tile |
+| Draft cost | 551 × 0.40 = 220.40, prototype rounds to 220 | KES 221 (ceil) | Messages estimate + report cost |
+| Unmatched M-Pesa | "Review 6 unmatched" header vs 3 rows listed | 3 unmatched; card reads "Review 3 unmatched" | Donors reconciliation card and Daraja label |
+| Agent role label | "Coordinator" | "Field coordinator" (01 F-06) | Agents chips/badges |
 - `src/mocks/scenarios/`: `default` (design state), `empty` (account with no workspaces → `/start`), `mca` / `mp` / `county` (scope presets replacing the prototype's "Demo as" switcher), `office` (OFFICE workspace, CRM-first), `archived`, `role-coordinator`, `role-viewer`, `role-finance`, `errors` (5xx, 409, 422 problem+json), `slow` (latency injection), `revoked-heavy`, `insufficient-balance`, `gateway-failover`.
 - Scenario chosen by `NEXT_PUBLIC_MOCK_SCENARIO` or `?__scenario=` in dev only. Stateful handlers keep an in-memory store so create/edit/delete flows work end to end in the browser.
 - **SSE mocks**: a mock `EventSource` replays scripted streams (field logs every 8 s, delivery progress curve, import progress) so live UI is buildable before api exists.
@@ -351,7 +363,7 @@ Each screen: route · data · layout · interactions · gating · edge cases · 
 ### 9.1 Overview (`Sauti Dashboard.dc.html`)
 **Data:** `GET /overview?layer=coverage|sms|volunteers` → `{ kpis, grid: {layer, units[]}, weakestWards[4], feed[4]?, lastBroadcast?, nextEvent? }`. Self-contained under `dashboard.view`: the server omits `feed` without `fieldops.read`, `lastBroadcast` without `messages.read`, the Raised KPI without `donors.ledger.read`, and the UI renders only what is present (FINANCE sees KPIs, grid, weakest wards, next event). SSE `field-logs` prepends to the feed when present.
 **Layout:** grid `1.55fr 1fr`, gap 22. Left: green-900 coverage hero (eyebrow *Geo-Intelligence*, title *{County} Coverage Map*, layer chips Coverage / SMS rate / Density, 8-column cartogram of wards, legend Strong/Patchy/Cold, `30 wards · 47% strong`), KPI strip ×4 (Supporters 12,400 ▲318/wk; SMS Delivery 94.1% ▲1.2 pts; Agents 45 · 22 wards; Raised 2.4M KES · M-Pesa), Weakest Wards table (Ward, Reach coloured, Agents, SMS, →). Right: Live Field Feed (pulse dot *USSD*, 4 rows, *View all 3,200 logs →*), Last Broadcast (Sent / Delivered / KES), brick Next Rally card (*Brief field agents →*).
-**Interactions:** layer chips recolour the grid via `?layer=` (prototype chips were inert; Density = the Volunteers layer); grid cell click → `/geo?unit=`; weakest ward row → `/geo?unit=`; *View all logs* → `/field-ops`; Last Broadcast → its report; *Brief field agents* → confirm modal → sends event brief to assigned agents (`POST /events/{id}/brief`); *＋ Compose* → `/messages`.
+**Interactions:** layer chips recolour the grid via `?layer=` (prototype chips were inert; Density = the Volunteers layer); grid cell click → `/geo?unit=`; weakest ward row → `/geo?unit=`; *View all logs* → `/field-ops`; Last Broadcast → its report; *Brief field agents* (shown only with `events.write`) → confirm modal ("Send the event brief to N assigned agents?", designed in §10) → `POST /events/{id}/brief`; *＋ Compose* → `/messages`.
 **Gating:** Raised KPI hidden unless `donors.ledger.read` (replaced by "Events · 30d" tile); Compose hidden without `messages.send`.
 **Edge cases:** new campaign workspace (onboarding checklist replaces the hero: import supporters, invite team, register agents, first broadcast); office workspaces have no Overview (rail starts at CRM); archived workspace (banner, Compose hidden); MCA scope (grid of polling stations, label *{Ward} Coverage*); KPI unavailable → `—` with stale badge.
 **Prototype deltas:** working layer chips; grid driven by real units (prototype painted 48 cells with a fixed seed, title said 30 wards); Raised gated.
@@ -382,11 +394,11 @@ Each screen: route · data · layout · interactions · gating · edge cases · 
 ### 9.3 Messages (`Sauti Messages.dc.html`)
 **Data:** `GET /sender-ids`, `GET /tags`, `GET /segments`, `GET /wa-templates?status=APPROVED`, `GET /scope-units?level=ward&withOptedInCounts=1`, `POST /broadcasts/estimate` (only on audience/channel/sender change and on opening Review; never per keystroke), `POST /broadcasts`, `GET /broadcasts?limit=3`, `GET /broadcasts/{id}`, `GET /broadcasts/{id}/deliveries`, `POST /broadcasts/{id}/cancel`, `GET /billing/sms-balance`, `POST /ai/draft`; SSE `broadcast:{id}`.
 **Layout (compose):** left column: channel segmented (SMS / WhatsApp / Both), sender ID select, textarea with live counter row (`chars · N part(s) · GSM-7|UCS-2`, colour state), merge-tag quick buttons, *✦ AI rewrite* button, audience builder (*All opted-in supporters* default chip, active whenever no ward/tag/segment is chosen, matching the prototype's fallback; ward chips with opted-in counts; tag chips; *Segment* dropdown + *Save as segment*; lock badge *OPTED-IN ONLY · DPA enforced*).
-**AI rewrite:** click → button shows spinner, body is untouched → a popover lists up to 3 variants, each with its part count and encoding from `sms-codec` → *Use this* replaces the body (one-step undo) → errors or timeout (> 5 s) show "AI unavailable right now" inline; the composer keeps working. Hidden when the workspace has AI disabled or D-04 keeps AI dev-only. Right column (sticky): green-900 estimate card (recipients, parts, segments, KES cost, dispatch now/schedule dark segmented, *Review & Send*), phone-style preview (renders `{first_name}` etc. with a sample recipient and the STOP suffix), recent broadcasts.
+**AI rewrite:** click → button shows spinner, body is untouched → a popover lists up to 3 variants, each with its part count and encoding from `sms-codec` → *Use this* replaces the body (one-step undo) → errors or timeout (> 5 s) show "AI unavailable right now" inline; the composer keeps working. Hidden when the workspace has AI disabled or D-04 keeps AI dev-only. *Prototype delta:* the prototype replaced the body with one fixed rewrite; variants + undo are added because a one-shot overwrite of a user's draft loses work. Right column (sticky): green-900 estimate card (recipients, parts, segments, KES cost, dispatch now/schedule dark segmented, *Review & Send*), phone-style preview (renders `{first_name}` etc. with a sample recipient and the STOP suffix), recent broadcasts.
 **Segment counter:** `packages/sms-codec.analyze(renderedWorstCase + STOP_SUFFIX)` returns `{encoding, units, parts, offendingChars[]}`. Worst case uses the max length of each merge value in the audience and whether any value is non-GSM (both returned by the estimate endpoint as `mergeStats`); the card then shows e.g. "up to 2 parts · 38 recipients UCS-2 (names with ï, ë)". Before the first estimate returns, the counter uses the sample recipient and labels itself "approx.". UCS-2 shows a hint listing offending characters with *Replace* (curly quotes → straight, en dash → hyphen; emoji can only be removed).
 **WhatsApp mode:** free-text body is replaced by a **template picker** (approved templates) with variable mapping to merge tags; Both mode shows SMS body + WA template side by side and the estimate sums both channels.
 **Send flow:** *Review & Send* → Review modal (message preview, rows: channel, sender, recipients, parts, cost, dispatch, consent reassurance) → *Send to 847* or *Schedule send*; schedule picker (date chips Today/Tomorrow/next 2 dates + calendar, time chips + custom, EAT) → back to review. On confirm: `POST` with idempotency key → navigate to `/messages/{id}`.
-**Delivery report** (`/messages/[id]`): status eyebrow (SCHEDULED amber / SENDING blue / SENT green), title + subtitle, progress bar with label, tiles (Recipients, Delivered, Failed, WhatsApp read when WA), per-recipient table (paged, filter by status, search), delivery by ward bars, billing card (billed KES, segments, balance after), *Cancel* when scheduled (disabled within 5 min of dispatch with countdown) or while still queueing, *＋ New message*.
+**Delivery report** (`/messages/[id]`): status eyebrow (SCHEDULED amber / SENDING blue / SENT green), title + subtitle, progress bar with label, tiles (Recipients, Delivered, Failed, WhatsApp read when WA), per-recipient table (paged, filter by status, search), delivery by ward bars, billing card (billed KES, segments, balance after). **Scheduled state** shows the prototype's three tiles instead: Recipients (opted-in, queued), Send time (time + date, amber), Est. cost (KES + parts each); *Cancel* when scheduled (disabled within 5 min of dispatch with countdown) or while still queueing, *＋ New message*.
 **Gating:** compose needs `messages.send`; others with `messages.read` land on the history list (`/messages` shows recent broadcasts table instead of composer); viewer sees aggregate tiles only.
 **Edge cases:** insufficient SMS balance (estimate card turns red, Review disabled with *Top up required*, link to Settings → Messaging for OWNER); 0 recipients (Review disabled, *No opted-in recipients in this audience*); sender ID pending CA approval (not selectable, tooltip); gateway failover active (badge *Sending via Twilio* + cost at Twilio rate); body empty; scheduled time in the past (blocked); audience change after estimate (re-estimate before enabling Review).
 **Prototype deltas (bugs fixed):**
@@ -399,7 +411,7 @@ Each screen: route · data · layout · interactions · gating · edge cases · 
 **Acceptance:** sms-codec property tests (shared package); parity snapshot of compose and report states; flows: compose → schedule → review → scheduled report → cancel; insufficient-balance scenario blocks review; WA template mode hides free text; SSE mock drives progress to 100%.
 
 ### 9.4 Field Ops (`Sauti Field Ops.dc.html`)
-**Data:** `GET /field-stats`, `GET /field-logs?type=&channel=`, `GET /agents?view=roster`, `GET /incidents?status=`, `GET /incidents/{id}`, `GET /escalation-routes`, `POST /incidents/{id}/escalate`, `POST /incidents/{id}/ack`, `POST /incidents/{id}/close`, `POST /agents/{id}/message`, simulator `POST /field-sandbox/ussd` and `POST /field-sandbox/whatsapp`; SSE `field-logs`, `incidents`.
+**Data:** `GET /field-stats`, `GET /field-logs?type=&channel=`, `GET /agents?status=active` (roster card), `GET /incidents?status=`, `GET /incidents/{id}`, `GET /escalation-routes`, `POST /incidents/{id}/escalate`, `POST /incidents/{id}/ack`, `POST /incidents/{id}/close`, `POST /agents/{id}/message`, `POST /agents/{id}/reset-pin`, `GET /gateways` (header USSD pill), simulator `POST /field-sandbox/ussd` and `POST /field-sandbox/whatsapp`; SSE `field-logs`, `incidents`.
 **Layout:** split. Left: eyebrow *Field agent interface*, title (*USSD Logger* / *WhatsApp Field Bot*), channel toggle, phone mock (Nokia-style green LCD with keypad, Call/End/soft keys; or dark WhatsApp chat with quick replies), step hint. Right: stat band ×4 (Logs today, Active agents, Avg log time, Open incidents), Incoming Field Logs (avatar, name, type, detail, time, channel chip USSD/WA; incidents highlighted), Agent Roster (status dot, ward · role, logs), WhatsApp bot info card.
 **Simulator:** the phone mock is a thin renderer. Each key press/quick reply calls the sandbox endpoint with `{sessionId, text}` and renders the returned screen text, exactly as AT would deliver it. Until the field service exists, an MSW handler interprets `contracts/field/ussd-menu.v1.json` locally with the same pure interpreter package, so behaviour matches production by construction. Sandbox sessions write nothing real and are labelled *Training mode*.
 **Incidents:** the logs card has filter chips *All · Incidents (n open)*; incident rows show a status chip (OPEN brick, ESCALATED amber, ACKNOWLEDGED blue, CLOSED grey).
@@ -413,7 +425,7 @@ Each screen: route · data · layout · interactions · gating · edge cases · 
 **Acceptance:** USSD happy path via keypad reaches "Logged!" with fixture ward; WA path reaches confirmation with GPS ward text; escalate disabled until a route is chosen; SSE incident increments Open incidents and shows highlighted row.
 
 ### 9.5 Events (`Sauti Events.dc.html`)
-**Data:** `GET /events?month=YYYY-MM`, `GET /events/{id}`, `POST /events`, `PATCH /events/{id}`, `POST /events/{id}/rsvp-invite`, `PATCH /events/{id}/logistics/{itemId}`, `POST /events/{id}/attendance`.
+**Data:** `GET /events?month=YYYY-MM`, `GET /events/{id}`, `POST /events`, `PATCH /events/{id}`, `POST /events/{id}/rsvp-invite`, `POST /events/{id}/logistics`, `PATCH /events/{id}/logistics/{itemId}`, `POST /events/{id}/attendance`, `POST /events/{id}/brief`.
 **Layout:** month calendar (7 columns Sun–Sat, leading/trailing blank cells, min-height 96 px, today ring brick, event pills by type colour, `▸` on rallies) with month navigation; Upcoming list (date block, title, `ward · time · type`, RSVP bar + `1.2k/2k` + %); *＋ Plan event*.
 **Calendar math:** first weekday and days-in-month computed with date-fns in EAT (prototype hardcoded July 2026 offset 3, 31 days, today = 9).
 **Drawer:** type eyebrow, title, date/time/ward, RSVP count / expected + bar, *📣 Send RSVP invite* (→ *✓ Invite sent*, shows recipient count, opted-in only), logistics checklist (toggle, owner, strikethrough), add item, organiser card (call/SMS), **Log attendance** section after the event date (actual count, notes; attendance rate badge).
@@ -435,7 +447,7 @@ Each screen: route · data · layout · interactions · gating · edge cases · 
 
 ### 9.7 Geo-Intelligence (`Sauti Geo-Intelligence.dc.html`) — signature screen
 **Data:** `GET /geo/map?level=county|constituency|ward|station&parent=&layer=&from=&to=` → `{ units: [{id, name, abbr, q, r, value, score, display}], legend, overlay }`; `GET /geo/units/{id}/detail?from=&to=` → metrics, polling stations, logs, events; `POST /geo/export`.
-**Layout:** full-height dark radial field (`radial-gradient` green-900) + 372 px white detail panel. Map overlays: layer switcher (top-left), breadcrumb, zoom tabs (levels allowed by scope), legend (bottom-left: title + 3 swatches), corner metric overlay (bottom-right), date-range control (top-right, gap fill), *↓ Export* in header.
+**Layout:** full-height dark radial field (`radial-gradient` green-900) + 372 px white detail panel. Header (as in the prototype): zoom tabs (levels allowed by scope) and *↓ Export*. Map overlays: layer switcher (top-left), breadcrumb, legend (bottom-left: title + **4** swatches), corner metric overlay (bottom-right), date-range control (top-right, gap fill), *↓ Export* in header.
 **HexMap component:** SVG, flat-top hexes from axial `(q, r)` layout returned by the API (precomputed in geo service), so any county shape works. Each hex: fill from `score` via thresholds in `contracts/geo/layers.v1.json` (70/52/38), abbreviation + display value, selection ring `3px #F2EBDC`, hover scale 1.06, focusable (`role="button"`, arrow-key navigation between neighbours, Enter to drill/select). Click: on county/constituency → drill (URL `level`, `parent`), on ward → select (URL `unit`); MCA scope: ward → stations.
 **Layer contract** (`contracts/geo/layers.v1.json`, written in Sprint 7; formulas implemented once in analytics, colours applied in web):
 
@@ -465,6 +477,8 @@ Ward **status badge** in the detail panel stays three-valued as designed and is 
 **Layout:** header actions (*Reconcile*, *Export ledger*, *＋ Log donation*); summary band; contributions timeline (8 weekly bars, current week brick) + source split bars; ledger card with M-Pesa code search field (live; matching rows amber + inset bar) and rows (`1.6fr 1fr 1fr 1.1fr .9fr`); top donors card.
 **Log donation modal:** donor (donor combobox over `GET /donors?q=`; *New donor* inline: person or organisation, optional link to a supporter via `contacts.lookup`), amount (digits only, KES), date (date picker, default today EAT), source chips; M-Pesa: code input + *Verify* → states `idle | checking | matched | pending | not_found | amount_mismatch | already_linked | format_invalid` (format checked client-side before calling), each with its message; `pending` offers *Check again* after 30 s; *Record donation* gated until `matched`, with the reason. Anonymous toggle for cash under the configured limit.
 **Drawer:** initials, name, gifts, since, lifetime, avg gift, compliance note (corporate KYC / anonymous / individual threshold, values from workspace compliance config), history with Verified / Manual badges.
+**Reconciliation card** (as designed, right column): "M-Pesa Reconciliation", match rate (e.g. 98.6% matched, from `GET /payments/unmatched` totals), *Review N unmatched →* opens the modal. *Export ledger* is the ledger card's link, as designed (the header holds only *＋ Log donation* and the access badge; this corrects the §4 table). Export shows the toast "Ledger exported to CSV" with a download link.
+**Donor drawer CTA:** the prototype's *Thank donor →* sends a thank-you SMS only when the donor is linked to an `OPTED_IN` supporter (`POST /donors/{id}/thank`, consent-gated broadcast of one); otherwise the button is replaced by "Not messageable: not an opted-in supporter".
 **Reconciliation modal:** unmatched payments (ref, amount, payer as Daraja provides it, usually masked, date) → *Match donor* opens the donor picker (suggestion only when Daraja's payer data is usable, 02 §8.6) or *New donor* → *✓ Matched*.
 **Gating:** per 01 §4.3 / D-01: if role has `donors.log` but not `donors.ledger.read`, the page shows only *Log donation* and the user's own entries from this session; summary/ledger/top donors hidden.
 **Prototype deltas:** verification is a server lookup (prototype only regex-checked yet claimed a ledger match); amount must match.
@@ -473,7 +487,8 @@ Ward **status badge** in the detail panel stays three-valued as designed and is 
 ### 9.9 Constituent CRM (`Sauti Constituent CRM.dc.html`)
 **Data:** `GET /issues?status=&cat=&view=`, `GET /issues/stats`, `GET /issues/analytics`, `GET /issues/{id}`, `POST /issues`, `PATCH /issues/{id}` (status, assignee, priority), `GET /issues/{id}/resolution-preview`, `POST /issues/{id}/resolve {notify:boolean}`.
 **Layout:** header with off-cycle status when applicable; stat band ×5 (Open, Resolved 90d, Avg days to close, High priority, CRM adoption); view toggle Board / List / Analytics; category pills with counts (hidden in Analytics); content; detail drawer pinned right (always visible on board at ≥ 1440, else drawer).
-**Board:** 4 columns (New, Triaged, In Progress, Resolved) with count; cards with category left border, category label, priority chip, title, ward, assignee avatar, age. Drag and drop between columns (dnd-kit) + keyboard alternative (*Move to…* menu). Moving to Resolved opens the resolve modal (never silently resolves).
+**Board:** H1 "Casework Board"; 4 columns (New, Triaged, In Progress, Resolved) with count and a *＋ Add issue* link per column (opens Log issue with that status preselected; Resolved column has none); cards with category left border, category label, priority chip, title, ward, assignee avatar, age. Moving cards: status menu in the drawer (as designed) plus drag and drop between columns (dnd-kit) with a keyboard *Move to…* alternative (*delta:* drag is added). Moving to Resolved opens the resolve modal (never silently resolves).
+**Drawer footer states** (as designed): *✓ Mark Resolved & Notify* (green, opted in, note "Sends a resolution SMS — this constituent is opted-in."), *Mark Resolved (no SMS)* (amber, not opted in, note "Constituent is not opted-in — they will not receive an SMS."), *✓ Resolved* (disabled, note "This case is closed. The constituent was notified." or "…closed. No SMS was sent.").
 **List:** rows (`60px 2.4fr 1fr 1.1fr 1fr .9fr`: id, title, category, ward, assignee, status badge).
 **Analytics:** avg days to close per category (horizontal bars, max 30), open-status donut (`conic-gradient`) with legend, SLA card (% within 30 days).
 **Log issue modal:** category pills, summary, constituent (search constituents of the office workspace or create one), phone, ward, priority segmented, and the casework consent question "May we SMS this person about this request?" (*Yes, they agreed* records OPTED_IN with in-person evidence; *No / not asked* leaves PENDING, no SMS ever sent automatically; no double-opt-in SMS is triggered from CRM).
@@ -485,8 +500,9 @@ Ward **status badge** in the detail panel stays three-valued as designed and is 
 **Acceptance:** opted-in vs pending scenarios produce the two different resolve buttons; drag to Resolved opens modal; analytics donut percentages sum to 100.
 
 ### 9.10 Settings (`Sauti Settings.dc.html`)
-**Shell:** own header (`{workspace name} · WORKSPACE`), no tab strip, left sub-nav (as designed).
-**Sub-nav:** Team & Roles · Campaigns · Messaging & Gateways · Compliance & Data · Field settings · Escalation routes (last two are gap fills using existing patterns). WhatsApp templates live at `/messages/templates`; Settings links there.
+**Shell:** own header ("Settings", `{workspace name} · WORKSPACE`, "🔒 OWNER ACCESS" badge for owners), no tab strip, left sub-nav (as designed).
+**Data:** `GET /members`, `POST /invites`, `POST /invites/{id}/resend`, `DELETE /invites/{id}`, `PATCH/DELETE /members/{id}`, `POST /ownership-transfer`; `GET /v1/accounts/{acc}/workspaces`, `POST /v1/accounts/{acc}/workspaces`, `GET /v1/geo/units`, `POST /archive`, `POST /exports/campaign-report`; `GET /billing/sms-balance`, `POST /billing/topup-request`, `GET/POST /sender-ids`, `GET /gateways`; `GET/PATCH /compliance`, `GET /audit/export`, `GET /erasure-requests`; `GET/PATCH /settings`, `GET/PUT /ward-targets`; `GET/POST/PATCH/DELETE /escalation-routes`; `GET/PUT /templates/crm-resolution`.
+**Sub-nav:** Team & Roles · Campaigns · Messaging & Gateways · Compliance & Data · Field settings · Escalation routes · Message templates (last three are gap fills using existing patterns). *Message templates* edits the CRM resolution SMS (`{first_name}`, `{category}`, `{ward}`, `{office_title}`, `{candidate_name}` with live `sms-codec` count); WhatsApp templates live at `/messages/templates` and are linked from here.
 - **Team & Roles:** members table (avatar, name, email, role badge, last active, row menu: change role, resend invite, revoke invite, remove), *＋ Invite member* modal (email or phone, role radio cards with descriptions), permission matrix rendered from `rbac.v1.json` (all 5 roles; the prototype omitted Coordinator; row labels come from an i18n key per capability, e.g. `cap.messages.send = "Send broadcasts"`), *Transfer ownership* (OWNER only; target member confirms; 2FA step-up). Personal sessions and 2FA live in the account menu (§4), not here.
 - **Campaigns:** cards for every workspace of the current **account** (mark, name, detail, contacts, team, status CURRENT/ACTIVE/ARCHIVED, *Switch to this →*), the design's isolation note ("Each campaign is an isolated workspace…"), *＋ New campaign* → **Create Campaign wizard**:
   1. *Position*: five cards with scope badges (Governor/Senator/Woman Rep → County, MP → Constituency, MCA → Ward).
@@ -499,10 +515,12 @@ Ward **status badge** in the detail panel stays three-valued as designed and is 
 - **Field settings:** election date, office title + candidate name (used in templates), fundraising goal (KES), per-ward agent targets (default formula shown, per-ward override table), USSD code display.
 - **Escalation routes:** route cards CRUD (name, description, phone numbers, colour).
 **Gating:** each section by capability; non-OWNER sees read-only Team without actions.
-**Prototype deltas:** legal toggles locked (prototype let users disable STOP/double opt-in, violating R-2/R-3); anonymise defaults on (prototype off); Coordinator column; area picker scales to national data; resume option and election date added to the wizard (v1.0 Flow 6.1 also asked start/end dates; election date replaces them, end = archive).
+**Wizard labels** stay as designed: steps *Position · Scope · Confirm* (the step called "Area" above is the *Scope* step).
+**Prototype deltas:** the prototype's Campaigns list shows another candidate's workspace ("Nasike MCA Run"); here Settings → Campaigns lists the current account's workspaces, and workspaces of other accounts the user belongs to appear in the header switcher instead (D-03); legal toggles locked (prototype let users disable STOP/double opt-in, violating R-2/R-3); anonymise defaults on (prototype off); Coordinator column; area picker scales to national data; resume option and election date added to the wizard (v1.0 Flow 6.1 also asked start/end dates; election date replaces them, end = archive).
 
 ### 9.11 Candidate mobile (`Sauti Candidate Mobile.dc.html`) at `/m`
-**Data:** `GET /candidate/home`, `GET /candidate/briefing`; SSE `field-logs` (pulse).
+**Data:** `GET /candidate/home`, `GET /candidate/briefing`, `POST /candidate/briefing/explain` (*Ask why*), `POST /events/{id}/candidate-confirm`; SSE `field-logs` (pulse). Routes are `/m/[ws]` and `/m/[ws]/briefing`.
+**Prototype deltas:** two-item bottom bar and avatar menu added (the frames have no navigation between the two screens beyond the back chevron); `Saturday` → `Sunday` and `Wed Jul 02` → `Thu Jul 02` (calendar, §6.2); "412" → computed days to poll; war-chest card hidden without ledger access; View brief / Confirm wired (inert in the prototype).
 **Shell:** PWA (manifest scoped to `/m`, theme `#0A3F2A`, icons from the S mark), safe-area padding, two-item bottom bar (Home, Briefing) plus *Open full app* in the avatar menu; map and events links open the responsive workspace screens. No iOS frame (design-review scaffold only).
 **Home:** date eyebrow, *Habari, {title}.*, avatar; green hero (days to poll 54 px Spectral, momentum pill (deterministic rule, 01 F-17), 14-bar sparkline, caption); 2×2 tiles; Ground Strength bars (3 most notable wards) + *See full map →*; brick next-event card (*View brief* → bottom sheet with event details, logistics done/total, assigned agents, RSVP fill; *Confirm* → `POST /events/{id}/candidate-confirm`, notifies the organiser, button becomes *✓ Confirmed*); Today on the Ground pulse.
 **Briefing** (dark theme): back, eyebrow *AI Daily Briefing*, *Where you stand*; "The one thing today" card with *Assign agents* (→ Agents with prefilled ward) and *Ask why* (bottom sheet with evidence: each number linked to its metric); momentum trio; weekly wins; war chest (raised, goal from Field settings, % bar; hidden without `donors.ledger.read` or when no goal is set).
@@ -535,6 +553,7 @@ The handoff covers 11 screens. These required surfaces are missing. Each is desi
 | Account menu, profile, security (password, 2FA enrolment + recovery codes, sessions) | F-01, 02 §7 | Popover from rail avatar; pages reuse the Settings sub-nav layout | Settings → Team |
 | `/start` (no workspaces) and forced 2FA enrolment | Flow 8.1 | Centred card like login; then the Create Campaign wizard full-page | Create Campaign wizard |
 | Incident list filter, status chips, ack/close in modal | F-05 AC-5 | Chips + modal footer states | Incident escalation modal |
+| *Brief field agents* confirm modal, *View brief* sheet | F-07 AC-6, F-17 | Small confirm modal; bottom sheet on `/m` | Send RSVP invite confirmation in Events drawer |
 | Recently removed filter + restore | F-03 AC-9 | Filter chip + row action | Supporters filter chips |
 | Sender ID request, ownership transfer | F-16, F-01 | Small modals | Invite modal |
 | Field settings (targets, goal, election date) | F-06, F-16, F-17 | Form section + per-ward table | Settings → Compliance |
@@ -554,10 +573,10 @@ services/web/
 │   │   ├── (app)/w/[ws]/overview/page.tsx
 │   │   ├── (app)/w/[ws]/supporters/page.tsx
 │   │   ├── (app)/w/[ws]/messages/{page.tsx,[broadcastId]/page.tsx,templates/page.tsx}
-│   │   ├── (app)/w/[ws]/{field-ops,events,agents,geo,donors,crm,archive,command}/…
+│   │   ├── (app)/w/[ws]/{field-ops,events,agents,geo,donors,crm,constituents,command}/…
 │   │   ├── (app)/w/[ws]/settings/[section]/page.tsx
-│   │   ├── m/{layout.tsx,page.tsx,briefing/page.tsx}
-│   │   └── api/auth/[action]/route.ts       # BFF: login, refresh, logout, switch
+│   │   ├── m/{page.tsx (redirect), [ws]/{layout.tsx,page.tsx,briefing/page.tsx}}
+│   │   └── api/auth/[action]/route.ts       # BFF: login, 2fa, refresh, logout
 │   ├── features/                            # one folder per domain, mirrors api modules
 │   │   ├── supporters/{components,hooks,lib,__tests__}
 │   │   ├── messages/ field-ops/ events/ agents/ geo/ donors/ crm/ settings/ overview/ candidate/
@@ -578,7 +597,7 @@ Feature folders may import `ui/`, `lib/`, `api/` and `packages/*`; never another
 ## 12. Testing strategy
 
 ### 12.1 Gate tests (pre-commit, < 2 s for affected packages, deterministic)
-- `packages/sms-codec`: table tests (GSM-7, extension chars, UCS-2, boundaries 160/161/306/307 and 70/71/134/135, STOP suffix) + property test "parts(text) is monotonic in length".
+- `packages/sms-codec`: table tests (GSM-7, extension chars, UCS-2, boundaries 160/161/306/307 and 70/71/134/135, STOP suffix, merge-value worst case including a non-GSM name forcing UCS-2), **split-boundary cases** (a GSM escape pair such as `€` landing on unit 153 moves whole to the next part; a UTF-16 surrogate pair such as an emoji landing on unit 67 moves whole), and property tests "parts(text) is monotonic in length" and "no part ever exceeds its unit budget".
 - `packages/phone-ke`: valid/invalid KE formats, normalisation, masking.
 - `packages/rbac`: every capability in matrix has a test; every `<Gate cap>` string in web exists in the matrix (static scan).
 - `lib/format`: KES, compact numbers, relative time in EAT, days-to-poll across DST-free EAT boundaries.
@@ -593,9 +612,12 @@ Feature folders may import `ui/`, `lib/`, `api/` and `packages/*`; never another
 Critical flows with MSW in the browser (and against staging once the backend lands): onboarding, import, compose → send → report, schedule → cancel, USSD simulator, incident escalate, plan event + attendance, register agent from gap, geo drill + message ward, log M-Pesa donation, CRM log → resolve, invite member, create campaign.
 
 ### 12.4 Visual parity against the prototypes (the critic's evidence)
-- Playwright serves `design/reference/` statically and captures each prototype at its `$preview` size (1440 × 960/1000; CRM 1600 × 1000) in its initial state, plus scripted states (import step 3, review modal, delivery report done, incident modal, drawers).
-- The same states are captured from `services/web` with the `default` scenario (fixtures equal prototype data).
-- `pixelmatch` diff with threshold ≤ 2% differing pixels per state after masking known deltas (§9 "Prototype deltas", rail icons). Diffs and side-by-sides are written to `/tmp/sauti-parity/critique/<screen>/` (never committed). On this Windows host that path is the Git Bash `/tmp`, i.e. `%LOCALAPPDATA%\Temp`; the harness resolves it with `os.tmpdir()` and prints the absolute path. Accepted text deltas from the §6.2 reconciliation table and each screen's "Prototype deltas" are masked by selector, never by lowering the threshold.
+- **Captures.** Playwright serves `design/reference/` statically and captures each prototype at its `$preview` size (Overview 1440 × 960; Field Ops 1440 × 960; Geo 1440 × 900; Supporters, Messages, Events, Agents, Donors, Settings 1440 × 1000; CRM 1600 × 1000; mobile per §9.11) in its initial state plus scripted states (import step 3, review modal, scheduled and done delivery report, incident modal, each drawer). The app is captured in the same states with the `default` scenario and `MOCK_NOW`. Capture URLs are fixed in `tests/visual/states.ts` (e.g. Events `?month=2026-07`, Geo `?layer=coverage&level=ward&unit=kerio-delta`).
+- **Regions, not whole pages.** Deliberate deltas change geometry (Overview grid 48 → 30 cells, new Supporters filters, Geo 4-band legend and date-range control, Settings matrix 6 → 27 rows, canonical rail, `/m` bottom bar), and masking cannot undo layout shift. So each state is split into named regions in `states.ts` (header, rail, tab strip, each card/panel, each modal). A region is classified:
+  - **unchanged**: no listed delta touches it. Compared by `pixelmatch`, ≤ 2% differing pixels, after masking accepted *text* deltas (§6.2 table) by selector.
+  - **changed**: a listed delta alters its geometry. Not pixel-diffed; it goes to the blind critic as a cropped A/B pair with the delta list.
+  Full-page diffs are produced as evidence but never gate.
+- Diffs, crops and side-by-sides are written to `/tmp/sauti-parity/critique/<screen>/` (never committed). On this Windows host that path is Git Bash's `/tmp`, i.e. `%LOCALAPPDATA%\Temp`; the harness resolves it with `os.tmpdir()` and prints the absolute path. The threshold is never raised to pass.
 - The blind A/B critic step (CLAUDE.md fan-out loop) uses these images with random A/B labels.
 
 ### 12.5 Accessibility

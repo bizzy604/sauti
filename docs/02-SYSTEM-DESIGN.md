@@ -81,6 +81,7 @@ sauti/
 │   │   ├── delivery.status-changed.v1.json
 │   │   ├── consent.changed.v1.json
 │   │   └── ...
+│   ├── sse/                       # Browser stream event payloads (JSON Schema)
 │   ├── rbac/rbac.v1.json          # Capability matrix (PRD §4.3)
 │   ├── field/ussd-menu.v1.json    # USSD + WhatsApp bot menu spec
 │   ├── geo/layers.v1.json         # Map layer definitions + colour thresholds
@@ -140,7 +141,7 @@ Why this split and not a monolith or finer microservices:
 - JSON field names are camelCase everywhere (`maxParts`, `costCents`); money is `…Cents` integers in KES.
 - Cursor pagination (`?cursor=&limit=`), filtering via explicit query params, `ETag` + `If-Match` on mutable resources for optimistic concurrency.
 - Errors: RFC 9457 `application/problem+json` with stable `type` URIs (`/errors/consent-required`, `/errors/scope-violation`, ...) that the UI maps to copy.
-- Codegen: `packages/contracts-ts` generates TS types + zod schemas; `services/web` generates TanStack Query hooks and MSW handlers from the same file (03 §6).
+- Codegen: `packages/contracts-ts` generates TS types + zod schemas; `services/web` generates its typed client and TanStack Query hooks from the same file. MSW handlers are hand-written against those types and validated by the zod schemas in tests (03 §6.1).
 
 ### 5.2 Events (async)
 JSON Schema per event, versioned in the filename. Envelope:
@@ -159,6 +160,8 @@ JSON Schema per event, versioned in the filename. Envelope:
 ```
 
 Transport: Redis Streams (one stream per event type, consumer groups per subscriber) via a transactional outbox in each producer's schema, so an event is published if and only if its DB transaction committed. Events are at-least-once; consumers are idempotent on `id`.
+
+Browser fan-out uses a second, **per-workspace stream** `ws:{id}:live`: the api's stream module consumes the type streams and appends the browser-relevant events for each workspace to that workspace's stream (capped at 24 h with `MAXLEN`). One stream per workspace gives one monotonic id, so a single `Last-Event-ID` resumes everything (§8.3). Browser payloads are defined in `contracts/sse/*.v1.json`.
 
 | Event | Producer | Consumers | Purpose |
 |---|---|---|---|
@@ -181,22 +184,29 @@ Transport: Redis Streams (one stream per event type, consumer groups per subscri
   "version": 1,
   "roles": ["OWNER", "MANAGER", "FINANCE", "COORDINATOR", "VIEWER"],
   "capabilities": {
+    "fieldops.read":   { "OWNER": "full", "MANAGER": "full", "COORDINATOR": "full", "VIEWER": "redacted" },
     "supporters.read": { "OWNER": "full", "MANAGER": "full", "COORDINATOR": "redacted" },
     "messages.read":   { "OWNER": "full", "MANAGER": "full", "COORDINATOR": "full", "VIEWER": "aggregate" },
     "crm.read":        { "OWNER": "full", "MANAGER": "full", "COORDINATOR": "redacted", "VIEWER": "aggregate" },
     "messages.send":   { "OWNER": "full", "MANAGER": "full" }
   },
-  "redactions": {
-    "phone":       { "mode": "mask", "pattern": "keep:+254 7, last:3", "appliesWhen": "redacted" },
-    "amountCents": { "mode": "omit", "unlessCapability": "donors.ledger.read" }
-  },
+  "redactions": [
+    { "resource": "Contact",      "field": "phone",       "roles": ["COORDINATOR"], "mode": "mask" },
+    { "resource": "Constituent",  "field": "phone",       "roles": ["COORDINATOR"], "mode": "mask" },
+    { "resource": "Agent",        "field": "phone",       "roles": ["VIEWER"],      "mode": "mask" },
+    { "resource": "Payment",      "field": "payer",       "roles": ["*"],           "mode": "asReceived" },
+    { "resource": "Donation",     "field": "amountCents", "rolesWithout": "donors.ledger.read", "mode": "omit",
+      "exceptOwn": "createdBy" },
+    { "resource": "OverviewKpis", "field": "raisedCents", "rolesWithout": "donors.ledger.read", "mode": "omit" }
+  ],
+  "masks": { "phone": "keep the +254 prefix and first national digit, then '•• •••', then the last 3 digits" },
   "aggregateViews": {
     "messages.read": "BroadcastAggregate",
     "crm.read": "IssueAggregate"
   }
 }
 ```
-A role missing from a capability is denied. `full | redacted | aggregate` is the access level; `aggregateViews` names the OpenAPI response schema returned at `aggregate` level, so the different shape is part of the contract.
+Account-level capabilities (`campaign.create`, `campaign.archive`) live in a separate `accountCapabilities` map keyed by account role (`ACCOUNT_OWNER`, `ACCOUNT_ADMIN`) and are checked on `/v1/accounts/*` routes. A role missing from a capability is denied. `full | redacted | aggregate` is the access level. `redactions` are per resource × field × role (`roles` lists roles explicitly; `rolesWithout` targets every role lacking a capability); `exceptOwn` names the field that, when it equals the caller, lifts the rule (a MANAGER sees amounts on donations they logged). `aggregateViews` names the OpenAPI response schema returned at `aggregate` level, so the different shape is part of the contract. The api serialiser and the web `redact()` helper both read these rules; a test asserts every `resource` named here exists in the OpenAPI components.
 
 ---
 
@@ -231,17 +241,22 @@ create policy tenant_isolation on core.contacts
   with check (workspace_id = nullif(current_setting('app.current_workspace_id', true), '')::uuid);
 ```
 
-Each request runs in a transaction that starts with `set local app.current_workspace_id = $1` (from the validated token). On a fresh connection the unset setting reads as NULL; on a **pooled connection that previously ran `SET LOCAL`, it reads as `''`**, and `''::uuid` would throw. `nullif(…, '')` maps both to NULL, so every policy evaluates false and the query returns zero rows instead of a 500 (PRD F-01 AC-4). The isolation suite tests both the fresh and the reused-connection case (04 §12.3). Workers set it per job from the job's `workspace_id`. Cross-tenant jobs (platform admin, analytics refresh) use a distinct role with `BYPASSRLS`, audited, never used by request paths.
+- **Setting the context.** The api decodes the public id (`ws_…` → uuid) from the verified token *before* opening the transaction, then runs `select set_config('app.current_workspace_id', $1, true), set_config('app.current_user_id', $2, true)` as the first statement. (`SET LOCAL` cannot take a bind parameter; `set_config(..., true)` is the parameterised, transaction-local equivalent.)
+- **Pooled connections.** On a fresh connection the unset setting reads as NULL; on a pooled connection that previously set it, it reads as `''`, and `''::uuid` would throw. `nullif(…, '')` maps both to NULL, so every policy evaluates false and the query returns zero rows instead of a 500 (PRD F-01 AC-4). The isolation suite tests both cases (04 §12.3).
+- **Identity tables are user-scoped, not workspace-scoped.** `memberships`, `account_members`, `users` (own row), sessions and invites addressed to the user use `user_id = nullif(current_setting('app.current_user_id', true), '')::uuid` policies, so `/v1/me` and the refresh-time membership check work with a user-scoped token. Workspace-side reads of `memberships` (the Team page) use the tenant policy as a second, OR-ed policy.
+- Workers set the context per job from the job's `workspace_id`. Cross-tenant work (platform admin, analytics refresh, `core.record_stop`) runs as distinct roles with `BYPASSRLS`, audited, never used by request paths.
 
 ### 6.4 Accounts, workspaces and consent across cycles (D-03)
 ```
-account (Ekusi Lore)                     ← billing, suppression list (revoked phone hashes)
+account (Ekusi Lore)                     ← account members (ACCOUNT_OWNER, ACCOUNT_ADMIN), billing,
+│                                          campaign suppression list (revoked phone hashes)
 ├── workspace CAMPAIGN "Senate 2027"     ← tenant / RLS boundary: everything campaign-related
 ├── workspace CAMPAIGN "Senate 2032"     ← created by "resume": copies OPTED_IN contacts + agents
 └── workspace OFFICE   "Office of …"     ← constituents + issues (casework consent only)
 ```
+- **Account members.** Provisioning creates the account and an **account-scoped invite** for the first ACCOUNT_OWNER. Account owners can create and archive workspaces in that account (`campaign.create`, `campaign.archive` are checked against the account role) and are automatically OWNER of every workspace they create. A brand-new account owner therefore has an account and zero workspaces, which is exactly the `/start` state.
 - Every tenant table carries `workspace_id`; RLS isolates workspaces even inside one account (matches the design: "Each campaign is an isolated workspace … data never crosses between them").
-- `core.suppressions` is keyed by `account_id` and readable by `core.is_messageable` for every workspace of that account, so a STOP received by the 2027 workspace still blocks the 2032 workspace (R-2) without copying consent rows that could drift.
+- **Suppression scope.** `core.suppressions` is keyed by `account_id` and applies to every **CAMPAIGN** workspace of the account, so a STOP received by the 2027 workspace still blocks the 2032 workspace (R-2) without copying consent rows that could drift. It does **not** apply to the OFFICE workspace: casework updates are a different purpose with their own consent (DPA purpose limitation). A constituent who wants no casework SMS replies STOP to a casework message, which suppresses within the office workspace.
 - Resume is a one-time copy job in api-worker (contacts still `OPTED_IN` at copy time, their consent-ledger evidence pointers, agents as inactive). The source stays read-only.
 - Party accounts (F-13) sit above accounts and only ever read aggregates.
 
@@ -261,29 +276,51 @@ Postgres handles this comfortably; partitioning on `deliveries` and `audit` from
 
 ## 7. Identity, auth and authorisation
 
+### 7.1 Token types
+| Token | Claims | Accepted on | Issued when |
+|---|---|---|---|
+| **MFA challenge** | `sub`, `typ=mfa`, `exp` 5 min | `POST /v1/auth/2fa/verify` only | Password correct and the user has 2FA |
+| **Enrolment** | `sub`, `typ=enrol`, `exp` 15 min | `/v1/me/2fa/*` only | Password correct, the user must have 2FA (OWNER, FINANCE or ACCOUNT_OWNER anywhere) and has not enrolled |
+| **User access** | `sub`, `typ=user`, `amr`, `exp` 15 min | `/v1/me*`, `/v1/accounts/*`, `/v1/geo/*`, `/v1/invites/*` | After login (and 2FA) |
+| **Workspace access** | `sub`, `typ=ws`, `ws`, `role`, `cap_ver`, `amr`, `exp` 15 min | `/v1/workspaces/{ws}/*` where `{ws}` equals the claim | On refresh with a `ws` the user is a member of |
+| **Refresh** | opaque, 7 days, rotating, bound to the user (not a workspace), family id | `/v1/auth/refresh` only (via BFF cookie) | Login |
+
+### 7.2 Login state machine
 ```mermaid
 sequenceDiagram
   participant B as Browser
   participant W as web (BFF)
   participant A as api
   B->>W: POST /api/auth/login (email, password)
-  W->>A: POST /v1/auth/login
-  A-->>W: access JWT (15m, RS256) + refresh (7d, rotating)
-  W-->>B: Set-Cookie refresh (httpOnly, Secure, SameSite=Lax, Path=/api/auth)<br/>Set-Cookie sauti_session=1 (hint only, Path=/)<br/>body: access token (kept in memory only)
-  B->>A: GET /v1/workspaces/{ws}/contacts (Authorization: Bearer access)
-  A->>A: verify sig, exp, ws claim == path ws, role → capability
-  A->>A: BEGIN; SET LOCAL app.current_workspace_id
+  W->>A: POST /v1/auth/login (X-Client-IP signed)
+  alt 2FA enrolled
+    A-->>W: 200 {mfaRequired:true, challenge}
+    B->>W: POST /api/auth/2fa (challenge, code)
+    W->>A: POST /v1/auth/2fa/verify
+  else 2FA required, not enrolled
+    A-->>W: 200 {enrolmentRequired:true, enrolToken}
+    Note over B,A: /onboarding/2fa → /v1/me/2fa/enrol → /confirm → then tokens
+  end
+  A-->>W: user access JWT + refresh
+  W-->>B: Set-Cookie refresh (httpOnly, Secure, SameSite=Lax, Path=/api/auth)<br/>Set-Cookie sauti_csrf (readable, Path=/)<br/>Set-Cookie sauti_session=1 (hint only, Path=/)<br/>body: user access token (memory only)
+  B->>W: POST /api/auth/refresh {ws} + X-Sauti-CSRF
+  W->>A: POST /v1/auth/refresh {ws}
+  A-->>W: workspace access JWT (+ rotated refresh)
+  B->>A: GET /v1/workspaces/{ws}/contacts (Bearer)
+  A->>A: verify sig/exp/typ, ws claim == path, role → capability, set_config(...)
   A-->>B: 200
-  Note over B,W: on 401 → POST /api/auth/refresh (cookie) → new pair, old refresh revoked
 ```
 
-- Access token claims: `sub`, `ws`, `role`, `cap_ver`, `amr` (2FA used). The **refresh token is bound to the user, not a workspace.** Every refresh call names the workspace the tab is showing (`POST /api/auth/refresh {ws}`, taken from the tab's URL), and api mints an access token for that workspace after a membership check. Two tabs on two workspaces therefore never steal each other's context.
-- Rendering model: the refresh cookie is scoped to `/api/auth`, so page requests carry no credentials and workspace pages render client-side after the BFF hands the tab an access token. Server components are used for the static shell, public pages (`/login`, `/join/:ws`) and fonts/CSS; all tenant data is fetched client-side. LCP is protected by a static shell with skeletons, parallel data requests, and per-route code splitting (budget proven in Sprint 2 with the Lighthouse CI job, 03 §13).
-- 2FA enrolment: OWNER/FINANCE are forced into TOTP enrolment (QR + 8 recovery codes) at first login before reaching any workspace page.
-- Refresh token reuse detection: a reused refresh token revokes the whole family (stolen-token defence).
-- 2FA: TOTP for OWNER, FINANCE, PARTY_ADMIN, PLATFORM_ADMIN; SMS OTP as fallback.
-- Authorisation: NestJS guard reads the route's required capability (decorator) and calls `packages/rbac.can(role, cap)`; response serialisers call `redact(field, role)`. The same package drives UI gating.
-- Field agents: no JWT. `field` service authenticates by `(phone_e164 from telco, PIN)` against its projection of agents; WhatsApp by verified sender number. Agent sessions are scoped to their assigned campaigns.
+### 7.3 Rules
+- **Which workspace a tab uses.** Workspace pages read `ws` from their URL (`/w/{slug}`); the candidate PWA uses `/m/{slug}` (the bare `/m` redirects to the last-used workspace stored in `localStorage`, or to a picker). The tab passes that `ws` on every refresh, so two tabs on two workspaces never steal each other's context. Pages without a workspace (`/start`, `/account/*`) request a user token (`ws` omitted).
+- **Refresh races.** Access tokens live in memory, so new tabs, reloads and expiries all refresh, and tabs share one cookie. Two defences: (1) **single-flight across tabs**: the client takes a Web Locks API lock (`navigator.locks.request('sauti-refresh')`) and broadcasts the result on a `BroadcastChannel`, so only one refresh per moment reaches the BFF; (2) **server grace window**: a refresh token presented again within 30 s of its rotation returns the same successor instead of triggering reuse detection. Presentation after 30 s revokes the whole family (stolen-token defence). The MSW auth mock enforces both, so frontend tests fail if the client races.
+- **CSRF.** BFF auth routes accept only same-origin requests: they check `Origin` against the web origin and require the `X-Sauti-CSRF` header to equal the readable `sauti_csrf` cookie (double submit). API calls use bearer tokens, not cookies, so they are not CSRF-exposed.
+- **Client IP.** Login and refresh reach api from BFF egress IPs, so api never rate-limits on the TCP peer for these routes. The BFF forwards the browser's IP in `X-Client-IP` with an HMAC signature (`X-Client-IP-Sig`, shared secret). Api trusts only signed values. Login limits key on client IP **and** the submitted email, so carrier NAT (many users behind one IP) does not lock out a whole network.
+- **Rendering model.** The refresh cookie is scoped to `/api/auth`, so page requests carry no credentials and workspace pages render client-side after the tab obtains a token. Server components serve the static shell, public pages (`/login`, `/join/:ws`) and fonts/CSS; all tenant data is fetched client-side. LCP is protected by a static shell with skeletons, parallel data requests and per-route code splitting (budget proven in Sprint 2 with the Lighthouse CI job, 03 §13).
+- **2FA.** TOTP for OWNER, FINANCE, ACCOUNT_OWNER, PARTY_ADMIN, PLATFORM_ADMIN; SMS OTP as a fallback. Enrolment issues 8 one-time recovery codes.
+- **Sessions.** Each refresh family is a session (device, IP, last seen). Users list and revoke their own sessions from the account menu (03 §4).
+- **Authorisation.** A NestJS guard reads the route's required capability (decorator) and calls `packages/rbac.access(role, cap)`; response serialisers apply the redaction rules (02 §5.3). The same package drives UI gating.
+- **Field agents.** No JWT. The `field` service authenticates by `(phone_e164 from telco, PIN)` against its projection of agents; WhatsApp by verified sender number. Agent sessions are scoped to their assigned workspaces.
 
 ---
 
@@ -318,7 +355,9 @@ sequenceDiagram
 
 Key properties: idempotency key on create (double-click safe); deliveries materialised once at send time (audit truth); rendering and segment counting use `packages/sms-codec` so billed parts equal estimated parts unless merge values changed in between (the reconciliation job alerts on any variance, R-5).
 
-**Gateway failover:** a circuit breaker per gateway tracks error rate and latency over a 30 s window. Open circuit on AT → new batches route to Twilio; half-open probes every 15 s; the broadcast records per-delivery `gateway`. Cost display uses the gateway actually used.
+**Gateway failover:** a circuit breaker per gateway tracks error rate and latency over a 30 s window. Open circuit on AT → new batches route to Twilio; half-open probes every 15 s; the broadcast records per-delivery `gateway`.
+
+**Failover never raises the tenant's bill (R-5).** The tenant is billed at the rate quoted in the estimate (the primary gateway's rate at send time). If failover routes part of a broadcast through a costlier gateway, Sauti absorbs the difference: the billing ledger records the tenant debit at the quoted rate and the provider cost separately, and the margin report shows the loss. If an estimate is made *while* the primary circuit is already open, it is quoted at the failover rate, and the composer says so ("Sending via Twilio at KES 0.95/part"). Invariant test: for any mix of gateways, tenant-billed ≤ estimate.
 
 **Throughput (to be confirmed with AT before BE-1).** AT's bulk endpoint takes many recipients per call only when they receive the **same text**. Personalised bodies (`{first_name}`) need one request per recipient (or per group of recipients with identical rendered text).
 
@@ -357,19 +396,21 @@ sequenceDiagram
 The handler is a pure state machine interpreting `contracts/field/ussd-menu.v1.json`: `(state, input) → (nextState, screenText, effects)`. The web simulator (F-05 AC-6) runs the same spec through the `field` sandbox endpoint, so training reflects production exactly. Ward comes from the agent's assignment for USSD, from location share for WhatsApp.
 
 ### 8.3 Real-time updates to the browser
-- api exposes `GET /v1/workspaces/{ws}/stream` (Server-Sent Events). The browser uses a **fetch-based SSE client** (e.g. `@microsoft/fetch-event-source`) rather than native `EventSource`, because it can send `Authorization: Bearer …` and control reconnection: on every reconnect it uses the current (refreshed) access token and sends `Last-Event-ID`; api replays missed events from the Redis Stream since that id (streams retain 24 h). Nothing secret ever goes in a URL, and reconnects never reuse a spent credential. Topics: `field-logs`, `incidents`, `broadcast:{id}`, `imports`, `notifications`.
+- api exposes `GET /v1/workspaces/{ws}/stream` (Server-Sent Events). The browser uses a **fetch-based SSE client** (e.g. `@microsoft/fetch-event-source`) rather than native `EventSource`, because it can send `Authorization: Bearer …` and control reconnection: on every reconnect it uses the current (refreshed) access token and sends `Last-Event-ID`; api replays missed events from the Redis Stream since that id (streams retain 24 h). Nothing secret ever goes in a URL, and reconnects never reuse a spent credential.
+- Subscription: `GET /stream?topics=field-logs,incidents,broadcast:brd_123,imports,notifications`. Topics are filtered server-side by capability (e.g. `incidents` needs `fieldops.read`). Events come from the workspace's `ws:{id}:live` stream; the SSE `id` is the Redis stream id, so `Last-Event-ID` resumes every topic at once. If the id is older than the 24 h retention, the server sends a `resync` event and the client refetches its queries.
+- Lifetime: the server closes the stream at the access token's `exp`, and immediately when the member's `cap_ver` changes or the membership is removed (it subscribes to `membership.changed`). The client reconnects with a fresh token, which re-runs authorisation.
 - api instances subscribe to the relevant Redis Streams and fan out only events whose `workspace_id` matches the connection's token.
-- SSE over HTTP/2 through Cloudflare; heartbeats every 15 s; client reconnects with `Last-Event-ID`. Fallback: TanStack Query polling at 10 s when SSE fails twice.
+- SSE over HTTP/2 through Cloudflare; heartbeats every 15 s; client reconnects with `Last-Event-ID`. Fallback: TanStack Query polling at 15 s when SSE fails twice.
 - Why SSE, not WebSockets: one-directional server → client, plain HTTP auth, no sticky sessions needed, works on flaky mobile networks with automatic resume.
 
 ### 8.4 Import
 web uploads the CSV directly to a signed GCS URL → `POST /imports` with the object key, column mapping and attestation → api worker streams the file (no full load in memory), validates rows with `packages/phone-ke`, dedupes against existing phones (including REVOKED), writes in batches of 1,000, emits progress over SSE, produces a downloadable rejected-rows CSV, and calls `messaging.request_transactional(kind = OPTIN_REQUEST)` for each new PENDING contact: the only message kind allowed to PENDING contacts, at most once per contact per 30 days, never to REVOKED or OPTED_OUT or account-suppressed phones.
 
 ### 8.5 STOP / opt-out
-AT inbound SMS webhook → messaging normalises keyword (`STOP`, `STOP ALL`, `UNSUBSCRIBE`, `ACHA`, `SITAKI` and configured variants) → immediately calls `core.record_stop()`, adding `(account, phone_hash)` to the account suppression list (blocks in-flight dispatch in every workspace of the account) → emits `consent.changed` → api writes REVOKED + consent-ledger row with the inbound message as evidence → confirmation SMS ("You will receive no further messages from {campaign}.").
+AT inbound SMS webhook → messaging normalises keyword (`STOP`, `STOP ALL`, `UNSUBSCRIBE`, `ACHA`, `SITAKI` and configured variants) → immediately calls `core.record_stop()`, the **single writer of REVOKED**: in one transaction (as a `BYPASSRLS` definer role) it adds `(account, phone_hash)` to the suppression list (campaign workspaces of that account) or, for a reply to a casework message, an office-workspace suppression; sets matching contacts to REVOKED with a consent-ledger row citing the inbound message; writes `consent.changed` to the outbox → api only reacts (cache invalidation, notifications) → `STOP_CONFIRMATION` SMS ("You will receive no further messages from {campaign}.").
 
 ### 8.6 M-Pesa verification
-payments receives Daraja C2B confirmation callbacks (validated by source IP allowlist + shared secret path), stores `(trans_id, amount, msisdn as received, time, bill_ref)`. Safaricom has masked or hashed the MSISDN in C2B callbacks in recent API versions, so **matching is by transaction id + amount only**; the phone (if usable) is just a hint for suggesting a donor. Verify this against the current Daraja docs at integration. Donation logging calls `payments.verify(trans_id, amount)` → `matched | pending | not_found | amount_mismatch | already_linked` (`pending` = no callback yet, within 2 min). Missed callbacks are recovered with Daraja's Transaction Status API before an item is shown as unmatched. Unmatched payments older than 1 h surface in the Reconciliation modal.
+payments receives Daraja C2B confirmation callbacks (validated by source IP allowlist + shared secret path), stores `(trans_id, amount, msisdn as received, time, bill_ref)`. Safaricom has masked or hashed the MSISDN in C2B callbacks in recent API versions, so **matching is by transaction id + amount only**; the phone (if usable) is just a hint for suggesting a donor. Verify this against the current Daraja docs at integration. Donation logging calls `payments.verify(trans_id, amount)` → `matched | pending | not_found | amount_mismatch | already_linked` (`pending` = no callback yet, within 2 min). Missed callbacks are recovered with Daraja's **Transaction Status API**, which is asynchronous: payments submits the query (initiator credentials from Secret Manager) and receives the answer on its `ResultURL` callback, usually within seconds; `verify` returns `pending` until then. C2B external validation must be activated by Safaricom for each paybill (onboarding step in 05). Unmatched payments older than 1 h surface in the Reconciliation modal.
 
 ---
 
@@ -461,7 +502,7 @@ flowchart TB
 |---|---|
 | Cross-tenant read | Token `ws` vs path check → 404; RLS; cache key prefix lint; isolation test suite runs every endpoint as a foreign tenant (04 §12) |
 | Consent bypass | DB trigger + dispatch-time recheck; no API to set REVOKED → OPTED_IN without data-subject evidence |
-| Stolen session | Short access TTL, rotating refresh with reuse detection, 2FA for sensitive roles, device/session list in Settings |
+| Stolen session | Short access TTL, rotating refresh with reuse detection (30 s grace for tab races), 2FA for sensitive roles, session list with revoke in the account menu |
 | Webhook spoofing | AT: IP allowlist + signed callback path token; WA: `X-Hub-Signature-256` HMAC; Daraja: IP allowlist + secret path |
 | USSD PIN brute force | argon2id hashes; 3 failures → 15-min lock + coordinator alert; per-phone and per-IP rate limits |
 | Data exfiltration by insiders | Exports capability-gated, audit-logged, watermarked with user + timestamp; bulk export alerts to OWNER |

@@ -17,7 +17,8 @@
 | D-11 | Backend service split | Resolved | — |
 | D-12 | M-Pesa STK push for donations | **OPEN** (default: no) | Sprint 8 |
 | D-13 | Rate limits per user + workspace | **OPEN** (default set) | Sprint 3 |
-| D-14 | Parallel backend track | **OPEN** (default: serial) | End of Sprint 2 |
+| D-14 | Parallel backend track | **OPEN** (default: serial) | End of Sprint 1 |
+| D-15 | Scope and timeline vs the Aug 2027 election (G7 unreachable) | **OPEN** | End of Sprint 1 |
 
 ---
 
@@ -42,7 +43,7 @@ Recommendation: 1, but 2 is defensible because two of three sources agree on it.
 ### D-03 Tenancy model — OPEN (default set)
 The first draft of these docs made contacts workspace-level with several campaigns per workspace. The design says otherwise: "Each campaign is an isolated workspace… data never crosses between them", the wizard button is *Create workspace*, and the PRD's resume flow copies opted-in contacts into the new campaign.
 
-**Default now:** an **account** (the candidate or organisation) holds several **workspaces**: one `CAMPAIGN` workspace per seat per cycle, plus an `OFFICE` workspace for casework. The workspace is the tenant and RLS boundary. Resume copies the contacts still opted in. An **account-wide suppression list** makes a STOP in any workspace binding in all of the account's workspaces (R-2) without copying consent rows that could drift. Casework constituents live in the office workspace, which keeps casework consent separate from campaign consent (DPA purpose limitation).
+**Default now:** an **account** (the candidate or organisation) has **account members** (ACCOUNT_OWNER, ACCOUNT_ADMIN, who create and archive workspaces; provisioning invites the first owner) and holds several **workspaces**: one `CAMPAIGN` workspace per seat per cycle, plus an `OFFICE` workspace for casework. The workspace is the tenant and RLS boundary. Resume copies the contacts still opted in. An account **suppression list** makes a STOP in any campaign workspace binding in all of the account's campaign workspaces (R-2) without copying consent rows that could drift; the office workspace has its own suppression because casework is a separate purpose. Casework constituents live in the office workspace, which keeps casework consent separate from campaign consent (DPA purpose limitation).
 
 Alternative: one workspace per candidate, with campaigns as cycles inside it (contacts shared across cycles). It is simpler for resume, but contradicts the design's isolation copy and mixes casework and campaign consent.
 
@@ -58,7 +59,7 @@ Alternative: one workspace per candidate, with campaigns as cycles inside it (co
 ### D-05 Hosting and data residency — OPEN
 - **Handoff:** a single React app deployed to Vercel. **PRD:** GCP (Cloud SQL, Memorystore, GKE) and Cloudflare.
 - **Concern:** Kenya's DPA 2019 restricts cross-border transfer of personal data without safeguards, and its regulations require some processing in Kenya. GCP's nearest region is Johannesburg; Vercel functions run outside Kenya.
-- **Default:** web on Vercel serves UI only. BFF auth routes handle tokens but store and cache no personal data. All personal data stays in one GCP region, and the browser calls the api origin directly.
+- **Default:** web on Vercel serves UI only. All personal data stays in one GCP region, and the browser calls the api origin directly. BFF auth routes store and cache nothing, **but credentials, emails and client IPs transit them**: either pin the BFF functions to the region nearest the data, or move the BFF onto GKE next to api. Include this transit explicitly in the legal review.
 - **Ask:** commission the legal review (05 long-lead list) and choose the region before BE-0 deploys real personal data. A Kenyan cloud or colocation option may be required.
 
 ### D-06 Candidate mobile is a PWA — Resolved
@@ -103,4 +104,14 @@ PRD v1.0 sets 100 reads/min and 50 writes/min per tenant. The designed live UI (
 The frontend also never sends a request per keystroke (03 §6.3). **Ask:** approve.
 
 ### D-14 Parallel backend track — OPEN (default: serial)
-`.claude/rules/delivery-phasing.md` requires one phase at a time. Running BE-0 alongside FE-1 (separate session and service) would save about 5 weeks against the 2027 timeline, but breaks that rule. **Default:** serial. **Ask:** approve the parallel track as an explicit exception, or keep it serial.
+`.claude/rules/delivery-phasing.md` requires one phase at a time. Running the backend phases alongside FE-1/FE-2 (separate session and service, starting 2026-12-14) moves the end of hardening from 2027-05-30 to 2027-04-04, about 8 weeks earlier (calendar in 05). It breaks that rule. **Default:** serial. **Ask:** approve the parallel track as an explicit, documented exception, or keep it serial.
+
+### D-15 Scope and timeline vs the election — OPEN
+Today is 2026-11-28 and no code exists. PRD G7 wants the platform battle-tested by 2027-02-10 (6 months before polling day). The computed calendar (05) reaches end of hardening on 2027-05-30 (serial) or 2027-04-04 (parallel). Production SMS is also gated by CA sender-ID registration (≥ 6 months, ≈ June 2027 if filed in December).
+
+Options:
+1. *Accept a later "battle-tested" date* (parallel track, pilot with 2–3 reference campaigns from April 2027, ~4 months of real use before polling day), keeping full scope.
+2. *Cut the election-critical MVP*: F-01..F-08 + F-19 hardened first (target March 2027); F-09 CRM, F-10 archive and F-11 donors follow after the election when churn protection matters most.
+3. *Keep the serial plan and full scope* and accept a ~10-week pilot window before polling day.
+
+Recommendation: 1 + start the CA, AT, Meta and Daraja applications this week, whatever is chosen. Option 2 is the safest for election readiness, but it defers donors, which campaigns use from day one.

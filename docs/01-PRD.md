@@ -38,7 +38,7 @@ The structural bet: elections end, so campaign software churns. The Constituent 
 |---|---|
 | Product type | Multi-tenant SaaS, web-first; USSD + WhatsApp for field agents |
 | Primary market | Kenya: MCA, MP, Woman Rep, Senator, Governor candidates; parties; advocacy orgs |
-| Target release | Production-ready by **Q4 2026 / early Q1 2027**; battle-tested ≥ 6 months before the Aug 2027 general election (G7) |
+| Target release | v1.0 target: production-ready by Q4 2026 / early Q1 2027, battle-tested ≥ 6 months before the 10 Aug 2027 general election (G7). **As of 2026-11-28 G7 is not reachable** (no code exists yet): the dated plan in 05 hardens by 30 May 2027 serially or 4 Apr 2027 with a parallel backend track. Scope and timeline decision: D-15 |
 | Compliance | Kenya DPA 2019 + ODPC guidance; CA Kenya bulk-SMS rules; Meta WhatsApp Business policy |
 | Reference tenant (design data) | *Ekusi Lore — Senate 2027*, Turkana County (6 constituencies, 30 wards) |
 
@@ -92,6 +92,7 @@ Winning candidates stop needing a "campaign tool" in September. Off-cycle casewo
 - No cross-tenant data sharing. Party aggregate views (F-13) see aggregates only unless an OWNER delegates.
 - Not a payment processor. M-Pesa is **reconciliation only** (read C2B confirmations; never initiate payouts).
 - No social-media listening (Phase 3+ at the earliest).
+- **No self-serve subscriptions at MVP.** Plans, limits and invoicing are handled by Sauti staff (account provisioning CLI, then the F-20 console); BG1/BG2 are measured from those account records until a billing system is built (post-MVP).
 - No biometric voter verification, no IEBC system integration.
 - **No native app store app at MVP.** The candidate mobile experience (F-17) ships as a responsive, installable web app (PWA). See D-06.
 
@@ -148,7 +149,7 @@ This matrix becomes `contracts/rbac/rbac.v1.json` and is imported by **both** th
 | `crm.write` (log, triage, assign) | ✓ | ✓ | — | ✓ | — |
 | `crm.resolve_notify` (sends SMS) | ✓ | ✓ | — | — | — |
 | `team.manage` | ✓ | — | — | — | — |
-| `campaign.create` / `campaign.archive` | ✓ | — | — | — | — |
+| `campaign.create` / `campaign.archive` (checked against the **account** role: ACCOUNT_OWNER / ACCOUNT_ADMIN, not the workspace role) | acct | — | — | — | — |
 | `billing.manage` (top-up, plan) | ✓ | — | — | — | — |
 | `compliance.manage` (DPA toggles, audit export) | ✓ | — | — | — | — |
 | `compliance.erasure_queue` | ✓ | ✓ | — | — | — |
@@ -168,8 +169,8 @@ These are product invariants. Each has an automated test in both the frontend an
 
 | ID | Rule |
 |---|---|
-| **R-1 Consent gate** | Only `OPTED_IN`, non-deleted contacts can be messaged on any channel. Enforced in the database (a delivery row for a non-opted-in contact cannot be inserted), not only in app code. |
-| **R-2 STOP is final** | Every SMS auto-appends ` Reply STOP to opt out.` An inbound STOP sets `REVOKED` and adds the phone hash to the account suppression list. `REVOKED` contacts are permanently unmessageable, survive re-import, survive archive/resume, and no staff member can flip them back. Only a new opt-in **initiated by the data subject** (public opt-in form or SMS keyword, then reply `YES` to the confirmation) restores `OPTED_IN`. Full transition table: 04 §3.2. `OPTED_OUT` means the person declined before ever opting in (replied `NO`/`LA` to a double opt-in, or told staff no); it is unmessageable but, unlike `REVOKED`, staff may later record an in-person opt-in with evidence. |
+| **R-1 Consent gate** | Only `OPTED_IN`, non-deleted, non-suppressed contacts receive campaign or casework messages (broadcasts, RSVP invites, CRM resolutions) on any channel. Enforced in the database (a delivery row for a non-messageable contact cannot be inserted), not only in app code. **Exhaustive list of exceptions** (04 §6.2): the one double-opt-in request to a `PENDING` contact; the confirmation reply to a STOP/YES the person just sent; operational messages to people acting as agents, staff, escalation contacts or organisers (invites, notices, briefs, OTPs), which go to them in that role, carry no campaign content, and are not covered by supporter consent. Someone who is both a REVOKED supporter and an active agent still receives agent notices; to stop those, the coordinator deactivates the agent. |
+| **R-2 STOP is final** | Every SMS auto-appends ` Reply STOP to opt out.` An inbound STOP sets `REVOKED` and adds the phone hash to the suppression list covering all of the account's campaign workspaces (a STOP replying to a casework SMS suppresses within the office workspace only, because casework consent is a separate purpose). `REVOKED` contacts are permanently unmessageable, survive re-import, survive archive/resume, and no staff member can flip them back. Only a new opt-in **initiated by the data subject** (public opt-in form or SMS keyword, then reply `YES` to the confirmation) restores `OPTED_IN`. Full transition table: 04 §3.2. `OPTED_OUT` means the person declined before ever opting in (replied `NO`/`LA` to a double opt-in, or told staff no); it is unmessageable but, unlike `REVOKED`, staff may later record an in-person opt-in with evidence. |
 | **R-3 Imports start PENDING** | CSV-imported and form contacts are `PENDING` and receive a double-opt-in SMS. The import cannot proceed without the DPA attestation checkbox. |
 | **R-4 Tenant isolation** | No query, export, map tile, report or log line ever crosses tenants. Postgres RLS is the second line behind app RBAC. |
 | **R-5 Honest cost** | The pre-send estimate is an upper bound that billing never exceeds. It includes the STOP suffix, merge-tag expansion at the audience's longest values and the encoding those values force (see F-04). Billed ≤ estimate always; billed = estimate when every merge value is at its maximum. Any broadcast billed above its estimate is a defect and alerts. |
@@ -194,9 +195,9 @@ Desktop shell (all workspace screens): **76 px icon rail** (left) + **top header
 | Geo-Intelligence | `/w/:ws/geo` | F-02, F-08 | `Sauti Geo-Intelligence.dc.html` |
 | Donors | `/w/:ws/donors` | F-11 | `Sauti Donors.dc.html` |
 | Constituent CRM | `/w/:ws/crm` | F-09 | `Sauti Constituent CRM.dc.html` |
-| Archive | `/w/:ws/archive` | F-10 | **not designed** (03 §10) |
+| Archived workspaces | same routes, read-only (opened from the switcher or Settings → Campaigns) | F-10 | banner + read-only mode **not designed** (03 §10) |
 | Settings | `/w/:ws/settings/*` | F-01, F-16 | `Sauti Settings.dc.html` |
-| Candidate mobile | `/m` | F-17 | `Sauti Candidate Mobile.dc.html` |
+| Candidate mobile | `/m/:ws` (`/m` redirects) | F-17 | `Sauti Candidate Mobile.dc.html` |
 | Election Day | `/w/:ws/command` | F-18 (Phase 3) | `design/explorations/` Direction C |
 
 The prototypes are inconsistent here: CRM appears in the rail only on the CRM and Donors pages, and the Settings link works only on Events, Agents and Settings. v1.1 makes one canonical rail for every page (CRM above the spacer, Settings at the bottom) and a CRM-first rail for `OFFICE` workspaces (03 §4).
@@ -213,7 +214,7 @@ Each requirement lists: description, acceptance criteria (AC, testable), and des
 *Moat: switching cost; data gravity starts on day 1.*
 
 **Tenancy model (matches the design: "Each campaign is an isolated workspace", D-03):**
-- An **account** is the principal (a candidate or organisation, e.g. *Ekusi Lore*). Accounts are provisioned by Sauti (platform admin; a CLI script at MVP, F-20 later). The account holds billing and an **account-wide suppression list** of revoked phone hashes.
+- An **account** is the principal (a candidate or organisation, e.g. *Ekusi Lore*). Accounts are provisioned by Sauti (platform admin; a CLI script at MVP, F-20 later), which invites the first **account owner**. Account members (`ACCOUNT_OWNER`, `ACCOUNT_ADMIN`) can create and archive the account's workspaces and become OWNER of the workspaces they create. The account holds billing and a **suppression list** of revoked phone hashes that applies to all its campaign workspaces.
 - A **workspace** is the tenant and the RLS boundary. Two kinds:
   - `CAMPAIGN`: one seat in one election cycle (*Ekusi Lore — Senate 2027*). Holds supporters, consent, messages, field logs, agents, events, donors, team. Status `ACTIVE` or `ARCHIVED`.
   - `OFFICE`: the sitting official's off-cycle casework space (*Office of Senator Ekusi Lore*). Holds constituents and issues (F-09). Separate from campaign data, which keeps casework consent and campaign consent apart (DPA purpose limitation).
@@ -226,7 +227,7 @@ AC:
 4. RLS is active on every tenant-scoped table. A raw SQL query without `app.current_workspace_id` set returns zero rows (and never errors), on fresh and on pooled connections.
 5. The OWNER creates a campaign workspace with the **Create Campaign wizard** (Position → Area → Confirm): position sets scope (Governor/Senator/Woman Rep → County; MP → Constituency; MCA → Ward); the area step lists only units of that kind from the national IEBC list; Confirm shows the units to load, takes the workspace name, election date (default: next general election, 2nd Tuesday of August) and an optional *Resume from an archived campaign* choice (F-10). The button says *Create workspace*, as designed.
 6. An account may hold several ACTIVE campaign workspaces only if they are different seats (e.g. a party coalition); the same position and area cannot have two ACTIVE workspaces in one account.
-7. Only OWNER can create or archive workspaces, manage the team, billing and compliance settings. Ownership can be transferred to another member (both must confirm; 2FA step-up).
+7. Only account owners/admins create or archive workspaces; only a workspace OWNER manages that workspace's team, billing and compliance settings. A new account owner with no workspaces lands on `/start`. Ownership can be transferred to another member (both must confirm; 2FA step-up).
 8. Inviting a member (email or phone) sends an invite link; the invite modal shows role radio cards with plain-language descriptions. Role changes take effect on the member's next request (token `cap_ver` bump forces refresh). Pending invites can be resent or revoked.
 
 #### F-02 IEBC geodata layer
@@ -284,7 +285,7 @@ AC:
 7. 5,000-recipient broadcast fully queued < 10 s after Send.
 8. **Delivery report**: progress bar, tiles (Recipients / Delivered / Failed / WhatsApp read %), per-recipient status table (Queued / Sending / Delivered / Failed, ✓✓ Read for WhatsApp), delivery by ward, billing card. Updates within 30 s of gateway webhook receipt (real-time stream).
 9. Scheduled sends show a queued state with a countdown; cancellable until 5 minutes before dispatch, then the Cancel control disables with the reason.
-10. Africa's Talking primary; automatic failover to Twilio within 30 s of AT outage (circuit breaker). The user sees which gateway carried the send.
+10. Africa's Talking primary; automatic failover to Twilio within 30 s of AT outage (circuit breaker). The user sees which gateway carried the send. Failover never raises the tenant's bill above the estimate: the tenant pays the quoted rate and Sauti absorbs any difference (02 §8.1).
 11. Recent broadcasts list opens the historical delivery report.
 
 #### F-05 Field operations (USSD + WhatsApp)
@@ -365,7 +366,7 @@ AC:
 1. OWNER archives a campaign workspace from Settings → Campaigns; a confirmation explains data is retained read-only, permanently. The workspace status becomes `ARCHIVED`; every write endpoint returns `409 workspace-archived`.
 2. Archived workspaces stay in the switcher and in Settings → Campaigns (badge ARCHIVED). Opening one shows the same screens read-only (write controls hidden, "ARCHIVED · READ-ONLY" banner). Because the workspace *is* the campaign, every aggregate is naturally that campaign's.
 3. Analytics exportable as CSV and PDF.
-4. **Resume from archive** (wizard option): shows the archive summary (contacts, agents, events). Creating the new workspace copies all contacts whose status is `OPTED_IN` *at copy time* (with their consent evidence references), copies agents as inactive (to re-invite) with performance history, and links the new workspace to the account suppression list, so every phone revoked in any of the account's workspaces stays blocked (R-2). `REVOKED`, `PENDING` and `OPTED_OUT` contacts are not copied.
+4. **Resume from archive** (wizard option): shows the archive summary (contacts, agents, events). Creating the new workspace copies all contacts whose status is `OPTED_IN` *at copy time* (with their consent evidence references), copies agents as inactive (to re-invite) with performance history, and links the new workspace to the account suppression list, so every phone revoked in any of the account's campaign workspaces stays blocked (R-2). `REVOKED`, `PENDING` and `OPTED_OUT` contacts are not copied.
 
 #### F-11 Donor management
 *Moat: switching cost; financial data is the stickiest.*
@@ -376,7 +377,7 @@ AC:
 2. Ledger: donor, amount, source badge, M-Pesa ref (mono, green), date. **Live M-Pesa code search** highlights matching rows amber.
 3. Log donation: donor (donor search, or new person/organisation), amount (KES), date, source chips. **M-Pesa source requires verification**: format check (`^[A-Z]{2}[A-Z0-9]{6,8}$`) client-side, then server lookup against ingested Daraja C2B confirmations matching code **and amount**. Verify states: `idle → checking → matched | pending (callback not yet received, retry) | not_found | amount_mismatch | already_linked`. Save is gated until `matched`; the button says what is missing. The design mentions "Daraja STK"; STK push (prompting a donor's phone to pay) is out of scope at MVP (D-12), C2B confirmations only.
 4. Donor drawer: lifetime, average gift, compliance note (corporate KYC on file; anonymous-cash limit; individual threshold), history with Verified / Manual badges.
-5. **Reconciliation**: unmatched inbound M-Pesa payments listed with *Match donor*; matching links the payment to a contact (or creates one) and marks it Verified.
+5. **Reconciliation**: unmatched inbound M-Pesa payments listed with *Match donor*; matching links the payment to a donor record (existing, or a new person/organisation donor) and marks it Verified. The design's "M-Pesa Reconciliation · 98.6% matched · Review N unmatched" card shows the live match rate and opens this list.
 6. Export ledger CSV with all fields (audit-logged).
 7. Compliance thresholds (disclosure, anonymous limit) are configurable values sourced from the Election Campaign Financing regulations and flagged in the UI; Sauti does not give legal advice.
 8. Access per §4.3 (open decision D-01; the design contradicts itself: the Donors page badge says "OWNER & MANAGER ONLY", the Settings matrix says Owner + Finance). The page badge is generated from the matrix, so it always tells the truth.
@@ -431,7 +432,7 @@ In-app notification centre + optional SMS/email to staff for: import finished, b
 ## 8. Key user flows
 
 1. **Onboard a campaign**: Sauti provisions the account and invites the OWNER → set password + enrol 2FA → no workspaces yet: "Set up your first campaign" → wizard (position, area, name, election date; or resume from archive) → *Create workspace* → Supporters empty state → Import CSV (4,200 valid, 38 dupes, 12 invalid) → job runs (~45 s) with notification → OWNER invites the Campaign Manager → campaign active.
-2. **Bulk SMS**: Messages → compose (live counter) → wards ×3 + tag `activist` → API returns 847 recipients, up to KES 338 → Review & Send → confirm → 847 deliveries queued → live report (612 delivered, 235 pending) → 10 min later 841 delivered, 6 failed, 99.3%.
+2. **Bulk SMS**: Messages → compose (live counter) → wards ×3 + tag `activist` → API returns 847 recipients, up to KES 339 (847 × 0.40 = 338.80, rounded up) → Review & Send → confirm → 847 deliveries queued → live report (612 delivered, 235 pending) → 10 min later 841 delivered, 6 failed, 99.3%.
 3. **USSD canvassing log**: `*384#` → PIN → `1` campaign → `1` Canvassing → `47` → `1` Positive → "Logged! Canvassing: 47 contacts, Positive. Ward: Kalokol Central." → appears on manager feed and map within 5 s.
 4. **Incident**: agent logs type 3 via WhatsApp → feed shows incident badge, Open incidents +1, notification to coordinator → coordinator opens escalation modal → selects County Security Desk + Ops Lead → Escalate & notify → SMS to routes, audit entry, incident status ESCALATED.
 5. **Archive and off-cycle**: post-election OWNER archives the campaign workspace (it becomes read-only) → the account's `OFFICE` workspace is created (prompted on archive if it does not exist) → CRM-first nav → logs "Road damage on Turkwel bridge approach, Kalokol" for a constituent who agrees to SMS updates → assigned County Roads → IN_PROGRESS → 6 weeks later Resolve & Notify → SMS to the opted-in constituent.
@@ -547,4 +548,4 @@ WCAG 2.2 AA. The design's faint label colour `#857C6B` measures 3.95:1 on paper 
 ---
 
 ## 14. Glossary
-**Workspace / tenant**: isolated data boundary for one candidate/office/org. **Campaign**: one election cycle inside a workspace. **IEBC**: Independent Electoral and Boundaries Commission. **DPA 2019 / ODPC**: Kenya Data Protection Act and its regulator. **Consent status**: `OPTED_IN` agreed; `PENDING` not yet; `OPTED_OUT` declined; `REVOKED` withdrew after agreeing, permanently blocks messaging. **RLS**: Postgres row-level security. **USSD**: session protocol on any GSM phone, no data needed. **AT**: Africa's Talking. **Segment / part**: one billable SMS unit. **GSM-7 / UCS-2**: SMS encodings (160/153 vs 70/67 chars). **Baraza**: community meeting. **GOTV**: get out the vote. **C2B**: M-Pesa customer-to-business payment.
+**Account**: the principal (candidate or organisation) that owns workspaces, billing and the campaign suppression list. **Workspace / tenant**: the isolated data boundary; either a **campaign** workspace (one seat in one election cycle) or an **office** workspace (casework). **IEBC**: Independent Electoral and Boundaries Commission. **DPA 2019 / ODPC**: Kenya Data Protection Act and its regulator. **Consent status**: `OPTED_IN` agreed; `PENDING` not yet; `OPTED_OUT` declined; `REVOKED` withdrew after agreeing, permanently blocks messaging. **RLS**: Postgres row-level security. **USSD**: session protocol on any GSM phone, no data needed. **AT**: Africa's Talking. **Segment / part**: one billable SMS unit. **GSM-7 / UCS-2**: SMS encodings (160/153 vs 70/67 chars). **Baraza**: community meeting. **GOTV**: get out the vote. **C2B**: M-Pesa customer-to-business payment.
