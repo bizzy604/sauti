@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&amp;family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  .ssc-nav { transition: background .14s ease; }
+  .ssc-nav:hover { background: #F4EFE3; }
+  .ssc-btn { transition: filter .14s ease, transform .08s ease; }
+  .ssc-btn:hover { filter: brightness(1.06); }
+  .ssc-btn:active { transform: translateY(1px); }
+  .ssc-row:hover { background: #FBF8F1; }
+  .ssc-side { transition: all .12s ease; cursor: pointer; }
+  .ssc-tnt:hover { border-color: #0A3F2A !important; }
+</style>
+</helmet>
+
+<div style="min-height:100vh; background:#FBFAF6; font-family:'Public Sans',sans-serif; color:#1C1B18; display:flex;">
+
+  <aside style="width:76px; flex-shrink:0; background:#FFFFFF; border-right:1px solid #E8E3D6; display:flex; flex-direction:column; align-items:center; padding:18px 0; gap:7px; position:sticky; top:0; height:100vh;">
+    <a href="Sauti Dashboard.dc.html" style="text-decoration:none; width:42px; height:42px; border-radius:10px; background:#0A3F2A; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:23px; color:#F2EBDC; margin-bottom:16px;">S</a>
+    <sc-for list="{{ navIcons }}" as="item" hint-placeholder-count="8">
+      <a class="ssc-nav" href="{{ item.href }}" title="{{ item.label }}" style="{{ item.style }}"><span style="{{ item.dot }}"></span></a>
+    </sc-for>
+    <div style="flex:1;"></div>
+    <a class="ssc-nav" href="Sauti Settings.dc.html" title="Settings" style="text-decoration:none; width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center; background:#0A3F2A;"><span style="width:9px;height:9px;border-radius:50%;background:#A23A2E;"></span></a>
+    <div style="width:36px; height:36px; border-radius:9px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:#F2EBDC; cursor:pointer;">AL</div>
+  </aside>
+
+  <main style="flex:1; display:flex; flex-direction:column; min-width:0;">
+    <header style="display:flex; align-items:center; gap:16px; padding:16px 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; position:sticky; top:0; z-index:5;">
+      <div>
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:18px; line-height:1;">Settings</div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; color:#857C6B; margin-top:3px;">EKUSI LORE — SENATE 2027 · WORKSPACE</div>
+      </div>
+      <div style="flex:1;"></div>
+      <div style="display:flex; align-items:center; gap:7px; background:#FBEDE9; border:1px solid #F0CFC7; border-radius:20px; padding:6px 13px; font-size:11px; color:#A23A2E; font-weight:600;">🔒 OWNER ACCESS</div>
+    </header>
+
+    <div style="display:grid; grid-template-columns:210px 1fr; min-height:0; flex:1;">
+      <!-- settings nav -->
+      <div style="border-right:1px solid #E8E3D6; background:#FFFFFF; padding:18px 14px; display:flex; flex-direction:column; gap:3px;">
+        <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="5">
+          <div class="ssc-side" onClick="{{ sec.onClick }}" style="{{ sec.style }}">{{ sec.label }}</div>
+        </sc-for>
+      </div>
+
+      <!-- panel -->
+      <div style="padding:28px 34px 44px; max-width:920px;">
+
+        <!-- TEAM & ROLES -->
+        <sc-if value="{{ isTeam }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px;">
+            <div>
+              <h1 style="font-family:'Spectral',serif; font-weight:700; font-size:25px; margin:0;">Team &amp; Roles</h1>
+              <div style="font-size:13px; color:#756B5C; margin-top:7px;">Who can access this campaign workspace, and what they can do.</div>
+            </div>
+            <button class="ssc-btn" onClick="{{ onInvite }}" style="border:none; background:#A23A2E; color:#F2EBDC; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:10px 16px; border-radius:8px; cursor:pointer;">＋ Invite Member</button>
+          </div>
+
+          <!-- members table -->
+          <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden; margin-bottom:26px;">
+            <div style="display:grid; grid-template-columns:2fr 1.3fr 1fr 0.8fr; font-family:'IBM Plex Mono'; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; padding:12px 18px; border-bottom:1px solid #EEE8DA; background:#FCFBF7;"><div>Member</div><div>Role</div><div>Last active</div><div></div></div>
+            <sc-for list="{{ members }}" as="m" hint-placeholder-count="5">
+              <div class="ssc-row" style="display:grid; grid-template-columns:2fr 1.3fr 1fr 0.8fr; padding:13px 18px; border-bottom:1px solid #F4EFE3; align-items:center;">
+                <div style="display:flex; align-items:center; gap:11px;">
+                  <div style="width:34px;height:34px;border-radius:9px;background:{{ m.avBg }};color:{{ m.avFg }};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;">{{ m.initials }}</div>
+                  <div><div style="font-size:13.5px; font-weight:600;">{{ m.name }}</div><div style="font-family:'IBM Plex Mono'; font-size:10.5px; color:#9A8F7D;">{{ m.email }}</div></div>
+                </div>
+                <div><span style="{{ m.roleBadge }}">{{ m.role }}</span></div>
+                <div style="font-family:'IBM Plex Mono'; font-size:11.5px; color:#857C6B;">{{ m.lastActive }}</div>
+                <div style="text-align:right; color:#B5AC99; font-family:'IBM Plex Mono';">⋯</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <!-- role matrix -->
+          <div style="font-family:'Spectral',serif; font-weight:600; font-size:18px; margin-bottom:5px;">Role permissions</div>
+          <div style="font-size:12.5px; color:#857C6B; margin-bottom:16px;">Role-based access control — what each role can see and do.</div>
+          <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden;">
+            <div style="display:grid; grid-template-columns:1.6fr repeat(4,1fr); background:#FCFBF7; border-bottom:1px solid #EEE8DA;">
+              <div style="padding:12px 18px; font-family:'IBM Plex Mono'; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B;">Capability</div>
+              <sc-for list="{{ roleCols }}" as="rc" hint-placeholder-count="4">
+                <div style="padding:12px 8px; text-align:center; font-family:'IBM Plex Mono'; font-size:9.5px; letter-spacing:.04em; text-transform:uppercase; color:#5E5647; font-weight:600;">{{ rc }}</div>
+              </sc-for>
+            </div>
+            <sc-for list="{{ matrix }}" as="row" hint-placeholder-count="6">
+              <div style="display:grid; grid-template-columns:1.6fr repeat(4,1fr); border-bottom:1px solid #F4EFE3; align-items:center;">
+                <div style="padding:12px 18px; font-size:13px; font-weight:500;">{{ row.cap }}</div>
+                <sc-for list="{{ row.cells }}" as="cell" hint-placeholder-count="4">
+                  <div style="padding:12px 8px; text-align:center;"><span style="{{ cell.style }}">{{ cell.mark }}</span></div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- CAMPAIGN / TENANT -->
+        <sc-if value="{{ isCampaign }}" hint-placeholder-val="{{ false }}">
+          <h1 style="font-family:'Spectral',serif; font-weight:700; font-size:25px; margin:0 0 7px;">Campaigns</h1>
+          <div style="font-size:13px; color:#756B5C; margin-bottom:22px;">Each campaign is an isolated workspace. Switch context or spin up a new one — data never crosses between them.</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px;">
+            <sc-for list="{{ tenants }}" as="t" hint-placeholder-count="3">
+              <div class="ssc-tnt" style="{{ t.style }}">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <div style="width:38px;height:38px;border-radius:10px;background:{{ t.bg }};color:{{ t.fg }};display:flex;align-items:center;justify-content:center;font-family:'Spectral',serif;font-weight:700;font-size:16px;">{{ t.mark }}</div>
+                  <span style="{{ t.statusBadge }}">{{ t.status }}</span>
+                </div>
+                <div style="font-family:'Spectral',serif; font-weight:700; font-size:17px; margin-top:13px;">{{ t.name }}</div>
+                <div style="font-size:12px; color:#857C6B; margin-top:3px;">{{ t.detail }}</div>
+                <div style="display:flex; gap:16px; margin-top:13px; font-family:'IBM Plex Mono'; font-size:11px; color:#5E5647;"><span>{{ t.contacts }} contacts</span><span>{{ t.team }} team</span></div>
+                <div style="{{ t.current }}">{{ t.currentLabel }}</div>
+              </div>
+            </sc-for>
+            <div class="ssc-tnt" onClick="{{ onNewTenant }}" style="border:2px dashed #D8D0BF; border-radius:13px; padding:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; color:#857C6B; min-height:150px;">
+              <div style="font-size:26px; margin-bottom:8px;">＋</div>
+              <div style="font-size:13px; font-weight:600;">New campaign</div>
+              <div style="font-size:11px; margin-top:3px;">MCA · MP · Senate · Governor</div>
+            </div>
+          </div>
+          <div style="background:#E7F0EA; border:1px solid #CDE3D5; border-radius:12px; padding:15px 18px; font-size:12.5px; color:#0E5A3B; line-height:1.5;">🔒 <strong>Multi-tenant isolation:</strong> supporters, donors, messages and field logs are partitioned per campaign. Members invited to one workspace cannot see another unless explicitly added.</div>
+        </sc-if>
+
+        <!-- MESSAGING / SENDER IDs -->
+        <sc-if value="{{ isMessaging }}" hint-placeholder-val="{{ false }}">
+          <h1 style="font-family:'Spectral',serif; font-weight:700; font-size:25px; margin:0 0 7px;">Messaging &amp; Gateways</h1>
+          <div style="font-size:13px; color:#756B5C; margin-bottom:22px;">Sender IDs, SMS balance, and delivery gateways.</div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:24px;">
+            <div style="background:#0A3F2A; border-radius:14px; padding:20px 22px; color:#F2EBDC;">
+              <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#9DB3A4;">SMS Balance</div>
+              <div style="display:flex; align-items:baseline; gap:8px; margin-top:8px;"><span style="font-weight:700; font-size:32px;">48,210</span><span style="font-size:13px; color:#9DB3A4;">units</span></div>
+              <div style="height:6px; background:rgba(255,255,255,.12); border-radius:4px; margin-top:13px; overflow:hidden;"><div style="width:62%; height:100%; background:#5BBF8A; border-radius:4px;"></div></div>
+              <button class="ssc-btn" onClick="{{ onTopUp }}" style="margin-top:15px; width:100%; border:none; background:#F2EBDC; color:#0A3F2A; font-family:'Public Sans'; font-weight:700; font-size:13px; padding:11px; border-radius:9px; cursor:pointer;">{{ topUpLabel }}</button>
+            </div>
+            <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; padding:20px 22px;">
+              <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">Sender IDs</div>
+              <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between;"><span style="font-family:'IBM Plex Mono'; font-weight:600; font-size:14px;">EKUSI2027</span><span style="background:#E7F0EA; color:#0E5A3B; border-radius:6px; padding:3px 9px; font-family:'IBM Plex Mono'; font-size:10px; font-weight:600;">APPROVED</span></div>
+                <div style="display:flex; align-items:center; justify-content:space-between;"><span style="font-family:'IBM Plex Mono'; font-weight:600; font-size:14px;">EKUSILORE</span><span style="background:#FBF2DD; color:#9A6A12; border-radius:6px; padding:3px 9px; font-family:'IBM Plex Mono'; font-size:10px; font-weight:600;">PENDING CA</span></div>
+              </div>
+              <div style="font-size:11px; color:#857C6B; margin-top:13px; line-height:1.45;">Sender IDs are approved by the Communications Authority of Kenya — allow 3–5 working days.</div>
+            </div>
+          </div>
+
+          <div style="font-family:'Spectral',serif; font-weight:600; font-size:18px; margin-bottom:14px;">Delivery gateways</div>
+          <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden;">
+            <sc-for list="{{ gateways }}" as="g" hint-placeholder-count="2">
+              <div style="display:flex; align-items:center; gap:14px; padding:15px 18px; border-bottom:1px solid #F4EFE3;">
+                <div style="width:38px;height:38px;border-radius:10px;background:{{ g.bg }};color:{{ g.fg }};display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">{{ g.icon }}</div>
+                <div style="flex:1;"><div style="font-size:14px; font-weight:600;">{{ g.name }}</div><div style="font-family:'IBM Plex Mono'; font-size:11px; color:#857C6B; margin-top:2px;">{{ g.detail }}</div></div>
+                <span style="{{ g.badge }}">{{ g.status }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- COMPLIANCE -->
+        <sc-if value="{{ isCompliance }}" hint-placeholder-val="{{ false }}">
+          <h1 style="font-family:'Spectral',serif; font-weight:700; font-size:25px; margin:0 0 7px;">Compliance &amp; Data</h1>
+          <div style="font-size:13px; color:#756B5C; margin-bottom:22px;">Kenya Data Protection Act (2019) controls for this workspace.</div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <sc-for list="{{ compliance }}" as="c" hint-placeholder-count="4">
+              <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:13px; padding:16px 18px; display:flex; align-items:center; gap:14px;">
+                <div style="flex:1;"><div style="font-size:14px; font-weight:600;">{{ c.title }}</div><div style="font-size:12px; color:#857C6B; margin-top:3px; line-height:1.45;">{{ c.desc }}</div></div>
+                <div class="ssc-side" onClick="{{ c.onToggle }}" style="{{ c.toggle }}"><div style="{{ c.knob }}"></div></div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex; gap:11px; margin-top:20px;">
+            <button class="ssc-btn" style="border:1px solid #0A3F2A; background:#FFFFFF; color:#0A3F2A; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:11px 18px; border-radius:9px; cursor:pointer;">Export audit log</button>
+            <button class="ssc-btn" style="border:1px solid #F0CFC7; background:#FCF1EE; color:#A23A2E; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:11px 18px; border-radius:9px; cursor:pointer;">Process erasure requests (2)</button>
+          </div>
+        </sc-if>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ====================== CREATE CAMPAIGN WIZARD ====================== -->
+  <sc-if value="{{ modalCampaign }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onClose }}" style="position:fixed; inset:0; background:rgba(20,17,13,.44); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:64; padding:24px;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; border-radius:18px; width:620px; max-width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,.3);">
+      <div style="padding:20px 26px 16px; border-bottom:1px solid #E8E3D6;">
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:21px; margin-bottom:13px;">New campaign workspace</div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <sc-for list="{{ wizSteps }}" as="st" hint-placeholder-count="3">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="{{ st.dot }}">{{ st.num }}</span>
+              <span style="font-size:11.5px; color:{{ st.color }}; white-space:nowrap;">{{ st.label }}</span>
+            </div>
+            <span style="{{ st.bar }}"></span>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="padding:22px 26px; min-height:280px;">
+        <!-- STEP 1: position -->
+        <sc-if value="{{ wizIs1 }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size:13px; color:#5E5647; margin-bottom:16px;">Which seat is this campaign for? This sets the geographic scope of every feature.</div>
+          <div style="display:flex; flex-direction:column; gap:9px;">
+            <sc-for list="{{ positions }}" as="p" hint-placeholder-count="5">
+              <div class="ssc-side" onClick="{{ p.onClick }}" style="{{ p.style }}">
+                <div style="display:flex; align-items:center; gap:13px;">
+                  <div style="width:40px; height:40px; border-radius:10px; background:{{ p.iconBg }}; color:{{ p.iconFg }}; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:13px; flex-shrink:0;">{{ p.abbr }}</div>
+                  <div style="flex:1;">
+                    <div style="font-size:14px; font-weight:600;">{{ p.title }}</div>
+                    <div style="font-size:11.5px; color:#857C6B; margin-top:2px;">{{ p.desc }}</div>
+                  </div>
+                  <span style="{{ p.scopeBadge }}">{{ p.scope }}</span>
+                  <span style="{{ p.radio }}">{{ p.radioDot }}</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- STEP 2: geographic unit -->
+        <sc-if value="{{ wizIs2 }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; align-items:flex-start; gap:9px; background:#E7F0EA; border:1px solid #CDE3D5; border-radius:11px; padding:12px 14px; margin-bottom:18px;">
+            <span style="font-size:14px;">🗺</span>
+            <div style="font-size:12px; color:#0E5A3B; line-height:1.5;">{{ wizScopeNote }}</div>
+          </div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:9px;">{{ wizUnitLabel }}</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <sc-for list="{{ wizUnits }}" as="u" hint-placeholder-count="8">
+              <span class="ssc-side" onClick="{{ u.onClick }}" style="{{ u.style }}">{{ u.name }}</span>
+            </sc-for>
+          </div>
+          <div style="margin-top:20px; font-family:'IBM Plex Mono'; font-size:11px; color:#857C6B; line-height:1.6;">{{ wizUnitCount }}</div>
+        </sc-if>
+
+        <!-- STEP 3: name + confirm -->
+        <sc-if value="{{ wizIs3 }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-bottom:16px;">
+            <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">Candidate / campaign name</div>
+            <input onInput="{{ wizOnName }}" value="{{ wizName }}" placeholder="e.g. Nasike for Kalokol MCA" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'Public Sans'; background:#FCFBF7; color:#1C1B18;">
+          </div>
+          <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:13px; overflow:hidden;">
+            <div style="display:flex; justify-content:space-between; padding:13px 16px; border-bottom:1px solid #F4EFE3; font-size:13px;"><span style="color:#857C6B;">Position</span><span style="font-weight:600;">{{ wizSummaryPosition }}</span></div>
+            <div style="display:flex; justify-content:space-between; padding:13px 16px; border-bottom:1px solid #F4EFE3; font-size:13px;"><span style="color:#857C6B;">Scope</span><span style="font-weight:600;">{{ wizSummaryScope }}</span></div>
+            <div style="display:flex; justify-content:space-between; padding:13px 16px; border-bottom:1px solid #F4EFE3; font-size:13px;"><span style="color:#857C6B;">Area</span><span style="font-weight:600;">{{ wizSummaryArea }}</span></div>
+            <div style="display:flex; justify-content:space-between; padding:13px 16px; font-size:13px;"><span style="color:#857C6B;">IEBC units loaded</span><span style="font-weight:600; font-family:'IBM Plex Mono'; font-size:12px;">{{ wizSummaryUnits }}</span></div>
+          </div>
+          <div style="display:flex; align-items:flex-start; gap:9px; margin-top:16px; background:#FCF7EC; border:1px solid #EAD9AE; border-radius:11px; padding:12px 14px;">
+            <span style="font-size:14px;">🔒</span>
+            <div style="font-size:11.5px; color:#9A6A12; line-height:1.5;">This workspace is isolated — its supporters, donors and field data never mix with your other campaigns. Geo-Intelligence, audiences, events and agents will all be scoped to {{ wizSummaryArea }}.</div>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="display:flex; gap:11px; padding:16px 26px 22px; border-top:1px solid #E8E3D6;">
+        <button class="ssc-btn" onClick="{{ wizOnBack }}" style="flex:1; border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; font-family:'Public Sans'; font-weight:600; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">{{ wizBackLabel }}</button>
+        <button class="ssc-btn" onClick="{{ wizOnNext }}" style="{{ wizNextStyle }}">{{ wizNextLabel }}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ====================== INVITE MEMBER MODAL ====================== -->
+  <sc-if value="{{ modalInvite }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onClose }}" style="position:fixed; inset:0; background:rgba(20,17,13,.42); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:60; padding:24px;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; border-radius:18px; width:520px; max-width:100%; box-shadow:0 24px 60px rgba(0,0,0,.3);">
+      <div style="padding:22px 26px 16px; border-bottom:1px solid #E8E3D6;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#A23A2E; margin-bottom:6px;">New member</div>
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:22px;">Invite to workspace</div>
+      </div>
+      <div style="padding:20px 26px; display:flex; flex-direction:column; gap:16px;">
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">Email or phone</div>
+          <input onInput="{{ inviteForm.onContact }}" value="{{ inviteForm.contact }}" placeholder="name@campaign.co.ke" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'Public Sans'; background:#FCFBF7; color:#1C1B18;">
+        </div>
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:8px;">Role</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <sc-for list="{{ inviteForm.roles }}" as="r" hint-placeholder-count="4">
+              <div class="ssc-side" onClick="{{ r.onClick }}" style="{{ r.style }}">
+                <div style="display:flex; align-items:center; justify-content:space-between;"><span style="font-size:13.5px; font-weight:600;">{{ r.label }}</span><span style="{{ r.radio }}">{{ r.dot }}</span></div>
+                <div style="font-size:11.5px; color:#857C6B; margin-top:3px;">{{ r.desc }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:11px; padding:16px 26px 22px;">
+        <button class="ssc-btn" onClick="{{ onClose }}" style="flex:1; border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; font-family:'Public Sans'; font-weight:600; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">Cancel</button>
+        <button class="ssc-btn" onClick="{{ inviteForm.onSave }}" style="{{ inviteForm.saveStyle }}">{{ inviteForm.saveLabel }}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1000}}">
+class Component extends DCLogic {
+  state = {
+    section: 'team',
+    modal: null,
+    invite: { contact:'', role:'Manager' },
+    added: [],
+    compliance: { 0:true, 1:true, 2:false, 3:true },
+    toppedUp: false,
+    // create-campaign wizard
+    wizStep: 1,
+    wiz: { position:null, area:null, name:'' },
+  };
+  set(p){ this.setState(p); }
+  setInvite(patch){ this.setState(s => ({ invite: { ...s.invite, ...patch } })); }
+  setWiz(patch){ this.setState(s => ({ wiz: { ...s.wiz, ...patch } })); }
+
+  // Kenya elective positions mapped to the IEBC geographic hierarchy
+  positionCatalog = [
+    { key:'governor',  abbr:'GOV', title:'Governor',           desc:'County chief executive',              scope:'County',        unit:'county' },
+    { key:'senator',   abbr:'SEN', title:'Senator',            desc:'Represents the county in the Senate',  scope:'County',        unit:'county' },
+    { key:'womanrep',  abbr:'WR',  title:'Woman Representative',desc:'County woman rep, National Assembly', scope:'County',        unit:'county' },
+    { key:'mp',        abbr:'MP',  title:'Member of Parliament',desc:'Represents a constituency',            scope:'Constituency',  unit:'constituency' },
+    { key:'mca',       abbr:'MCA', title:'Member of County Assembly', desc:'Represents a single ward',      scope:'Ward',          unit:'ward' },
+  ];
+
+  // sample IEBC units (Turkana) to pick from per scope
+  iebcUnits = {
+    county: ['Turkana'],
+    constituency: ['Turkana North','Turkana West','Turkana Central','Loima','Turkana South','Turkana East'],
+    ward: ['Kalokol','Kanamkemer','Lodwar Township','Kerio Delta',"Kang'atotha",'Turkwel','Lokichar','Katilu'],
+  };
+
+  baseMembers = [
+    { initials:'AL', avBg:'#FBEDE9', avFg:'#A23A2E', name:'Akiru Lokol', email:'akiru@ekusi2027.co.ke', role:'Owner', lastActive:'now' },
+    { initials:'JM', avBg:'#E7F0EA', avFg:'#0E5A3B', name:'Joyce Madara', email:'joyce@ekusi2027.co.ke', role:'Manager', lastActive:'12m ago' },
+    { initials:'DK', avBg:'#E6EEF5', avFg:'#2A6F9E', name:'David Kiptoo', email:'david@ekusi2027.co.ke', role:'Finance', lastActive:'1h ago' },
+    { initials:'CN', avBg:'#F6EFD9', avFg:'#C98A2E', name:'Caroline Nasike', email:'caroline@ekusi2027.co.ke', role:'Coordinator', lastActive:'3h ago' },
+    { initials:'ST', avBg:'#EDE8F3', avFg:'#6B4FA0', name:'Samuel Tioko', email:'samuel@ekusi2027.co.ke', role:'Viewer', lastActive:'2d ago' },
+  ];
+
+  wizardNext() {
+    const w = this.state.wiz, step = this.state.wizStep;
+    if (step === 1 && !w.position) return;
+    if (step === 2 && !w.area) return;
+    if (step < 3) { this.setState({ wizStep: step + 1 }); return; }
+    // step 3 -> create
+    this.setState({ modal:null, wizStep:1, wiz:{ position:null, area:null, name:'' } });
+  }
+  wizardBack() {
+    if (this.state.wizStep > 1) this.setState({ wizStep: this.state.wizStep - 1 });
+    else this.setState({ modal:null });
+  }
+
+  wizardVals() {
+    const s = this.state, w = s.wiz;
+    const pos = this.positionCatalog.find(p => p.key === w.position);
+
+    // stepper
+    const labels = ['Position','Scope','Confirm'];
+    const wizSteps = labels.map((label, i) => {
+      const n = i + 1, done = n < s.wizStep, cur = n === s.wizStep;
+      return {
+        num: done ? '✓' : String(n), label,
+        color: cur ? '#0A3F2A' : '#9A8F7D',
+        dot: `width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-size:11px;font-weight:600;color:#fff;background:${done||cur ? '#0E5A3B' : '#D8D0BF'};flex-shrink:0;`,
+        bar: n < 3 ? `flex:1;height:2px;min-width:20px;background:${done ? '#0E5A3B' : '#E8E0CF'};` : 'display:none;',
+      };
+    });
+
+    // step 1 — positions
+    const scopeColor = { County:'#0A3F2A', Constituency:'#2A6F9E', Ward:'#A23A2E' };
+    const positions = this.positionCatalog.map(p => {
+      const on = w.position === p.key;
+      const sc = scopeColor[p.scope];
+      return {
+        abbr:p.abbr, title:p.title, desc:p.desc, scope:p.scope,
+        iconBg: on ? sc : '#F4EFE3', iconFg: on ? '#F2EBDC' : '#5E5647',
+        onClick: () => this.setWiz({ position:p.key, area:null }),
+        style: `border:1px solid ${on?'#0A3F2A':'#E8E3D6'}; border-radius:12px; padding:13px 15px; cursor:pointer; ${on?'background:#F0F6F2;':'background:#FFFFFF;'}`,
+        scopeBadge: `font-family:'IBM Plex Mono'; font-size:9.5px; font-weight:600; border-radius:5px; padding:3px 8px; background:${sc}1A; color:${sc};`,
+        radio: `display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; flex-shrink:0; ${on?'background:#0E5A3B; color:#fff;':'border:1.5px solid #CFC7B5;'} font-size:10px; font-weight:700;`,
+        radioDot: on ? '✓' : '',
+      };
+    });
+
+    // step 2 — units for the chosen scope
+    const unitKind = pos ? pos.unit : 'ward';
+    const unitList = this.iebcUnits[unitKind] || [];
+    const unitLabelMap = { county:'Select county', constituency:'Select constituency', ward:'Select ward' };
+    const wizUnits = unitList.map(name => {
+      const on = w.area === name;
+      return { name, onClick: () => this.setWiz({ area:name }),
+        style: `cursor:pointer; border-radius:8px; padding:9px 14px; font-size:13px; ${on?'background:#0A3F2A; color:#F2EBDC; font-weight:600;':'background:#FFFFFF; color:#5E5647; border:1px solid #E1D7C4;'}` };
+    });
+    const scopeNotes = {
+      county: 'County seats (Governor, Senator, Woman Rep) cover the whole county — Geo-Intelligence keeps all three zoom levels: County → Constituency → Ward.',
+      constituency: 'An MP campaign is scoped to one constituency. Geo-Intelligence opens at the constituency and drills down to its wards — no county-wide view.',
+      ward: 'An MCA campaign is scoped to a single ward. Geo-Intelligence opens at the ward and drills into polling stations. Audiences, events and agents are all ward-local.',
+    };
+    const unitCountNote = {
+      county: 'Loads all 6 constituencies and 30 wards of the county.',
+      constituency: w.area ? `Loads the ~5 wards within ${w.area}.` : 'Loads the wards within the chosen constituency.',
+      ward: w.area ? `Loads the polling stations and sub-locations within ${w.area} ward.` : 'Loads the polling stations within the chosen ward.',
+    };
+
+    // step 3 — summary
+    const unitsLoaded = { county:'6 constituencies · 30 wards', constituency:'~5 wards', ward:'polling stations · sub-locations' };
+
+    const canNext = (s.wizStep === 1 && w.position) || (s.wizStep === 2 && w.area) || (s.wizStep === 3 && w.name.trim());
+    const nextLabel = s.wizStep < 3 ? 'Continue' : 'Create workspace';
+
+    return {
+      modalCampaign: s.modal === 'campaign',
+      wizSteps,
+      wizIs1: s.wizStep===1, wizIs2: s.wizStep===2, wizIs3: s.wizStep===3,
+      positions,
+      wizScopeNote: pos ? scopeNotes[pos.unit] : '',
+      wizUnitLabel: pos ? unitLabelMap[pos.unit] : 'Select area',
+      wizUnits, wizUnitCount: pos ? unitCountNote[pos.unit] : '',
+      wizName: w.name,
+      wizOnName: (e) => this.setWiz({ name: e.target.value }),
+      wizSummaryPosition: pos ? pos.title : '—',
+      wizSummaryScope: pos ? pos.scope : '—',
+      wizSummaryArea: w.area || '—',
+      wizSummaryUnits: pos ? unitsLoaded[pos.unit] : '—',
+      wizOnNext: () => this.wizardNext(),
+      wizOnBack: () => this.wizardBack(),
+      wizBackLabel: s.wizStep === 1 ? 'Cancel' : 'Back',
+      wizNextLabel: nextLabel,
+      wizNextStyle: `flex:1.4; border:none; font-family:'Public Sans'; font-weight:700; font-size:14px; padding:13px; border-radius:11px; ${canNext ? 'background:#0E5A3B; color:#F2EBDC; cursor:pointer;' : 'background:#C9C0AE; color:#FBFAF6; cursor:not-allowed;'}`,
+    };
+  }
+
+  roleBadge(role) {
+    const map = { Owner:['#FBEDE9','#A23A2E'], Manager:['#E7F0EA','#0E5A3B'], Finance:['#E6EEF5','#2A6F9E'], Coordinator:['#F6EFD9','#C98A2E'], Viewer:['#F1ECE2','#857C6B'] };
+    const [bg,fg] = map[role] || map.Viewer;
+    return `display:inline-block; background:${bg}; color:${fg}; border-radius:6px; padding:3px 10px; font-family:'IBM Plex Mono'; font-size:10px; font-weight:600;`;
+  }
+
+  renderVals() {
+    const s = this.state;
+    const navMk = (active, round, href) => ({
+      href,
+      style: `text-decoration:none; width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;${active ? 'background:#0A3F2A;' : ''}`,
+      dot: `width:9px; height:9px; border-radius:${round ? '50%' : '2px'}; ${active ? 'background:#A23A2E;' : 'border:1.5px solid #B5AC99;'}`
+    });
+    const navIcons = [
+      { label:'Overview', ...navMk(false,false,'Sauti Dashboard.dc.html') },
+      { label:'Supporters', ...navMk(false,true,'Sauti Supporters.dc.html') },
+      { label:'Messages', ...navMk(false,false,'Sauti Messages.dc.html') },
+      { label:'Field Ops', ...navMk(false,false,'Sauti Field Ops.dc.html') },
+      { label:'Events', ...navMk(false,false,'Sauti Events.dc.html') },
+      { label:'Agents', ...navMk(false,true,'Sauti Volunteers.dc.html') },
+      { label:'Geo-Intelligence', ...navMk(false,true,'Sauti Geo-Intelligence.dc.html') },
+      { label:'Donors', ...navMk(false,false,'Sauti Donors.dc.html') },
+    ];
+
+    // settings sub-nav
+    const secDefs = [['team','Team & Roles'],['campaign','Campaigns'],['messaging','Messaging & Gateways'],['compliance','Compliance & Data']];
+    const sideOn = 'padding:10px 13px; border-radius:8px; font-size:13.5px; font-weight:600; background:#F4EFE3; color:#0A3F2A;';
+    const sideOff = 'padding:10px 13px; border-radius:8px; font-size:13.5px; color:#5E5647;';
+    const sections = secDefs.map(([key,label]) => ({ label, onClick: () => this.set({ section:key }), style: s.section===key ? sideOn : sideOff }));
+
+    // ---- members ----
+    const members = this.baseMembers.concat(s.added).map(m => ({ ...m, roleBadge: this.roleBadge(m.role) }));
+
+    // ---- role matrix ----
+    const roleCols = ['Owner','Manager','Finance','Viewer'];
+    const yes = 'display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:6px; background:#E7F0EA; color:#0E5A3B; font-size:12px; font-weight:700;';
+    const no = 'display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:6px; background:#F4EFE3; color:#C9BFA8; font-size:12px;';
+    const capDefs = [
+      ['Send broadcasts', [1,1,0,0]],
+      ['Manage supporters', [1,1,0,0]],
+      ['View donor ledger', [1,0,1,0]],
+      ['Log donations', [1,1,1,0]],
+      ['Manage team & roles', [1,0,0,0]],
+      ['View dashboards', [1,1,1,1]],
+    ];
+    const matrix = capDefs.map(([cap, cells]) => ({
+      cap,
+      cells: cells.map(v => ({ style: v ? yes : no, mark: v ? '✓' : '·' })),
+    }));
+
+    // ---- tenants ----
+    const tntDefs = [
+      { mark:'EL', bg:'#0A3F2A', fg:'#F2EBDC', name:'Ekusi Lore — Senate', detail:'Turkana County · 2027', contacts:'12,400', team:'5', status:'CURRENT', current:true },
+      { mark:'NA', bg:'#A23A2E', fg:'#F2EBDC', name:'Nasike MCA Run', detail:'Kalokol Ward · 2027', contacts:'2,180', team:'2', status:'ACTIVE', current:false },
+      { mark:'TC', bg:'#C98A2E', fg:'#FFFFFF', name:'Turkana Caucus', detail:'County coalition · archived', contacts:'8,910', team:'3', status:'ARCHIVED', current:false },
+    ];
+    const tenants = tntDefs.map(t => ({
+      mark:t.mark, bg:t.bg, fg:t.fg, name:t.name, detail:t.detail, contacts:t.contacts, team:t.team,
+      status: t.status,
+      statusBadge: `font-family:'IBM Plex Mono'; font-size:9px; font-weight:600; border-radius:5px; padding:3px 8px; ${t.status==='CURRENT'?'background:#E7F0EA; color:#0E5A3B;':t.status==='ACTIVE'?'background:#FBF2DD; color:#9A6A12;':'background:#F1ECE2; color:#857C6B;'}`,
+      style: `border:1px solid ${t.current?'#0A3F2A':'#E8E3D6'}; border-radius:13px; padding:18px; background:#FFFFFF; ${t.current?'box-shadow:0 0 0 2px rgba(10,63,42,.1);':''}`,
+      current: t.current ? 'margin-top:13px; font-family:\'IBM Plex Mono\'; font-size:10.5px; color:#0E5A3B; font-weight:600;' : 'margin-top:13px; font-family:\'IBM Plex Mono\'; font-size:10.5px; color:#0E5A3B; font-weight:600; cursor:pointer;',
+      currentLabel: t.current ? '● Active workspace' : 'Switch to this →',
+    }));
+
+    // ---- gateways ----
+    const gateways = [
+      { icon:'📡', bg:'#E7F0EA', fg:'#0E5A3B', name:"Africa's Talking", detail:'Primary · p95 142ms · KES 0.40/SMS', status:'PRIMARY', badge:'background:#E7F0EA; color:#0E5A3B; border-radius:6px; padding:4px 10px; font-family:\'IBM Plex Mono\'; font-size:10px; font-weight:600;' },
+      { icon:'☎', bg:'#E6EEF5', fg:'#2A6F9E', name:'Twilio', detail:'Failover · armed · KES 0.95/SMS', status:'STANDBY', badge:'background:#F1ECE2; color:#857C6B; border-radius:6px; padding:4px 10px; font-family:\'IBM Plex Mono\'; font-size:10px; font-weight:600;' },
+    ];
+
+    // ---- compliance toggles ----
+    const compDefs = [
+      ['Double opt-in for new contacts', 'Imported and form contacts must confirm via SMS before any broadcast reaches them.'],
+      ['Auto-append STOP instructions', 'Every SMS includes "Reply STOP to opt out" as required by the DPA.'],
+      ['Anonymise field logs after 12 months', 'Strip personally-identifiable data from old canvassing logs automatically.'],
+      ['Honour erasure requests within 24h', 'Hard-delete a contact and all message history on a verified data-subject request.'],
+    ];
+    const compliance = compDefs.map(([title, desc], i) => {
+      const on = !!s.compliance[i];
+      return { title, desc,
+        onToggle: () => this.setState(st => ({ compliance: { ...st.compliance, [i]: !st.compliance[i] } })),
+        toggle: `width:42px; height:24px; border-radius:13px; padding:3px; display:flex; ${on?'background:#0E5A3B; justify-content:flex-end;':'background:#D8D0BF; justify-content:flex-start;'}`,
+        knob: 'width:18px; height:18px; border-radius:50%; background:#fff;' };
+    });
+
+    // ---- invite form ----
+    const stop = (e) => e.stopPropagation();
+    const iv = s.invite;
+    const roleInfo = [
+      ['Manager','Full access except billing & team management'],
+      ['Finance','Donor ledger, M-Pesa reconciliation, exports'],
+      ['Coordinator','Field ops, agents, events — no messaging spend'],
+      ['Viewer','Read-only dashboards and reports'],
+    ];
+    const canInvite = iv.contact.length > 3;
+    const inviteForm = {
+      contact: iv.contact,
+      onContact: (e) => this.setInvite({ contact: e.target.value }),
+      roles: roleInfo.map(([label, desc]) => {
+        const on = iv.role === label;
+        return { label, desc, onClick: () => this.setInvite({ role: label }),
+          style: `border:1px solid ${on?'#0A3F2A':'#E8E3D6'}; border-radius:11px; padding:12px 14px; cursor:pointer; ${on?'background:#F0F6F2;':'background:#FFFFFF;'}`,
+          radio: `display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; ${on?'background:#0E5A3B; color:#fff;':'border:1.5px solid #CFC7B5;'} font-size:10px; font-weight:700;`,
+          dot: on ? '✓' : '' };
+      }),
+      onSave: () => {
+        if (!canInvite) return;
+        const c = iv.contact.trim();
+        const nm = c.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g, m=>m.toUpperCase()) || 'New Member';
+        const member = { initials: nm.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(), avBg:'#F6EFD9', avFg:'#C98A2E', name:nm, email:c, role:iv.role, lastActive:'invited' };
+        this.setState(st => ({ added:[...st.added, member], modal:null, invite:{ contact:'', role:'Manager' } }));
+      },
+      saveLabel: canInvite ? 'Send invite' : 'Enter an email',
+      saveStyle: `flex:1.4; border:none; font-family:'Public Sans'; font-weight:700; font-size:14px; padding:13px; border-radius:11px; ${canInvite ? 'background:#0E5A3B; color:#F2EBDC; cursor:pointer;' : 'background:#C9C0AE; color:#FBFAF6; cursor:not-allowed;'}`,
+    };
+
+    return {
+      navIcons, sections,
+      isTeam: s.section==='team', isCampaign: s.section==='campaign', isMessaging: s.section==='messaging', isCompliance: s.section==='compliance',
+      members, roleCols, matrix, tenants, gateways, compliance,
+      stop,
+      modalInvite: s.modal==='invite',
+      onInvite: () => this.set({ modal:'invite' }),
+      onClose: () => this.set({ modal:null, wizStep:1, wiz:{ position:null, area:null, name:'' } }),
+      onNewTenant: () => this.set({ modal:'campaign', wizStep:1, wiz:{ position:null, area:null, name:'' } }),
+      onTopUp: () => this.set({ toppedUp: true }),
+      topUpLabel: s.toppedUp ? '✓ Top-up requested' : 'Top up via M-Pesa',
+      inviteForm,
+      ...this.wizardVals(),
+    };
+  }
+}
+</script>
+<template id="__bundler_thumbnail" data-bg-color="#0A3F2A">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#0A3F2A"/>
+    <text x="600" y="430" font-family="Georgia, serif" font-size="320" font-weight="700" fill="#F2EBDC" text-anchor="middle">S</text>
+    <rect x="430" y="500" width="340" height="20" rx="10" fill="#A23A2E"/>
+  </svg>
+</template>
+</body>
+</html>

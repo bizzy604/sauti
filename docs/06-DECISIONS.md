@@ -1,0 +1,106 @@
+# Sauti — Decisions Log
+
+> Conflicts found between PRD v1.0, the design handoff and Amoni's engineering rules, each with a default so work is not blocked. **Open** items need Amoni's call by the date noted (also listed in 05). Changing a default is cheap until then.
+
+| ID | Topic | Status | Needed by |
+|---|---|---|---|
+| D-01 | Who can view the donor ledger | **OPEN** | Sprint 3 |
+| D-02 | Delete semantics and erasure SLA | **OPEN** (default set) | Sprint 3 |
+| D-03 | Tenancy: account → isolated campaign/office workspaces | **OPEN** (default set) | Sprint 3 |
+| D-04 | LLM provider and model in production | **OPEN** | BE-2 (dev uses local Claude Code) |
+| D-05 | Hosting split and data residency | **OPEN** | Before BE-0 deploys real personal data |
+| D-06 | Candidate mobile as PWA, not native | Resolved | — |
+| D-07 | Accessibility colour adjustments to tokens | **OPEN** (default set) | Sprint 3 |
+| D-08 | Hex cartogram now, boundary map later | Resolved | — |
+| D-09 | Real icons in the nav rail | **OPEN** (default set) | Sprint 1 |
+| D-10 | Legal compliance toggles locked on | Resolved | — |
+| D-11 | Backend service split | Resolved | — |
+| D-12 | M-Pesa STK push for donations | **OPEN** (default: no) | Sprint 8 |
+| D-13 | Rate limits per user + workspace | **OPEN** (default set) | Sprint 3 |
+| D-14 | Parallel backend track | **OPEN** (default: serial) | End of Sprint 2 |
+
+---
+
+### D-01 Donor ledger visibility — OPEN
+The design contradicts itself and the PRD:
+- **PRD v1.0 F-11:** OWNER and CAMPAIGN_MANAGER only.
+- **Donors prototype header:** "🔒 OWNER & MANAGER ONLY" (agrees with the PRD).
+- **Settings prototype matrix:** View ledger = Owner + Finance; Log donations = Owner + Manager + Finance (Manager logs but cannot view).
+
+Options:
+1. *Settings matrix (default)*: separation of duties; Finance owns money; Manager logs cash collected at events and sees only their own entries.
+2. *PRD + Donors header*: Manager sees the full ledger; Finance also sees it.
+3. *Configurable per workspace* by OWNER (doubles the role test matrix).
+
+Recommendation: 1, but 2 is defensible because two of three sources agree on it. Either is a one-line change in `rbac.v1.json` plus tests. The Donors header badge is generated from the matrix, so it can never disagree again.
+
+### D-02 Delete semantics and erasure SLA — OPEN (default set)
+- **PRD F-03:** soft delete by default; hard delete for DPA requests within 24 h. **PRD §7.5:** deletion within 30 days. **Design:** "Delete is a DPA hard-delete with 24h erasure"; Settings toggle "Honour erasure requests within 24h".
+- **Default:** two actions. *Remove* = soft delete (30-day restore). *Erase (DPA request)* = hard delete with a 24 h SLA (stricter than statute, consistent with design and F-03). The 24 h toggle is shown locked on.
+- **Ask:** confirm 24 h is operationally acceptable (erasure job + on-call alarm at 20 h).
+
+### D-03 Tenancy model — OPEN (default set)
+The first draft of these docs made contacts workspace-level with several campaigns per workspace. The design says otherwise: "Each campaign is an isolated workspace… data never crosses between them", the wizard button is *Create workspace*, and the PRD's resume flow copies opted-in contacts into the new campaign.
+
+**Default now:** an **account** (the candidate or organisation) holds several **workspaces**: one `CAMPAIGN` workspace per seat per cycle, plus an `OFFICE` workspace for casework. The workspace is the tenant and RLS boundary. Resume copies the contacts still opted in. An **account-wide suppression list** makes a STOP in any workspace binding in all of the account's workspaces (R-2) without copying consent rows that could drift. Casework constituents live in the office workspace, which keeps casework consent separate from campaign consent (DPA purpose limitation).
+
+Alternative: one workspace per candidate, with campaigns as cycles inside it (contacts shared across cycles). It is simpler for resume, but contradicts the design's isolation copy and mixes casework and campaign consent.
+
+**Ask:** confirm the default.
+
+### D-04 LLM provider and model — OPEN
+- **PRD F-15 / §8:** Anthropic Claude API, model `claude-sonnet-4-6`.
+- **Amoni's standing rule:** no hosted LLM API unless explicitly instructed; route through local Claude Code; use the best available model.
+- **Conflict:** a multi-tenant cloud SaaS cannot depend on a developer's local CLI in production.
+- **Default:** `services/llm` ships with the local Claude Code adapter for development and evals. The API adapter exists behind the same contract, disabled. The model is the best available Claude model (the PRD's model ID is outdated). AI buttons stay hidden in production until this is decided.
+- **Ask:** approve a hosted provider for production (and which one), or keep AI dev-only for now.
+
+### D-05 Hosting and data residency — OPEN
+- **Handoff:** a single React app deployed to Vercel. **PRD:** GCP (Cloud SQL, Memorystore, GKE) and Cloudflare.
+- **Concern:** Kenya's DPA 2019 restricts cross-border transfer of personal data without safeguards, and its regulations require some processing in Kenya. GCP's nearest region is Johannesburg; Vercel functions run outside Kenya.
+- **Default:** web on Vercel serves UI only. BFF auth routes handle tokens but store and cache no personal data. All personal data stays in one GCP region, and the browser calls the api origin directly.
+- **Ask:** commission the legal review (05 long-lead list) and choose the region before BE-0 deploys real personal data. A Kenyan cloud or colocation option may be required.
+
+### D-06 Candidate mobile is a PWA — Resolved
+PRD non-goal: no native app at MVP. The design's iOS frames are a review scaffold. `/m` ships as an installable PWA with the two designed screens.
+
+### D-07 Accessibility token adjustments — OPEN (default set)
+Measured contrast (full table and audit script in 03 §3.4). Failures in the handoff:
+- `#857C6B` labels: 3.95:1.
+- `#9A8F7D` timestamps: 3.05:1.
+- Amber text: 2.93:1.
+- White or cream on amber and bronze pills: 2.47–3.77:1.
+- Pending badge and note text: 4.24 and 4.42:1.
+- Rally eyebrow: 3.77:1.
+- Briefing meta: 3.54:1.
+- Cream labels on patchy hexes: 2.47:1.
+
+**Default:** darkened text variants and ink text on amber/bronze fills; decorative uses keep the original colours. The visual change is subtle.
+
+**Ask:** approve deviating from "pixel-perfect" for these pairs.
+
+### D-08 Cartogram now, boundary map later — Resolved
+PRD F-08 describes a choropleth on ward polygons with event pins. The final design is a hex cartogram. Decision: ship the cartogram (design-final, no tile infrastructure, and equal-sized hexes keep sparse rural wards readable). Event attendance becomes a layer plus ward-panel badges instead of pins. A MapLibre boundary view is a Phase 3 option.
+
+### D-09 Nav rail icons — OPEN (default set)
+The rail uses 9 px dots with hover titles only, so items cannot be identified without hovering and are not accessible. **Default:** 20 px line icons (Lucide-style, 1.5 stroke) in the design colours, keeping the brick dot as the active marker. **Ask:** approve, or supply icon designs.
+
+### D-10 Legal toggles locked — Resolved
+The design lets users switch off double opt-in, auto STOP and 24 h erasure. These enforce R-2, R-3 and DPA obligations, so they render locked on with an explanation. *Anonymise after 12 months* stays switchable and defaults on (the prototype showed it off).
+
+### D-11 Backend service split — Resolved
+PRD implies one NestJS backend; Amoni's architecture rules want independent services. Decision: `api` (NestJS modular monolith for CRUD domains, module boundaries enforced) plus separate `messaging`, `field`, `geo`, `payments`, `analytics`, `llm` services where load profile, failure isolation or compliance weight justify a separate deploy (02 §4).
+
+### D-12 M-Pesa STK push — OPEN (default: no)
+The Donors prototype mentions "Daraja STK". STK push sends a payment prompt to a donor's phone. It is still not Sauti holding money, but it is initiating a collection, which edges toward the PRD non-goal ("reconciliation only"). **Default:** C2B confirmations only. **Ask:** whether donor-initiated STK prompts (e.g. from the public page) are wanted later.
+
+### D-13 Rate limits — OPEN (default set)
+PRD v1.0 sets 100 reads/min and 50 writes/min per tenant. The designed live UI (SSE fallback polling, infinite scroll, estimates, multi-person teams) would hit that during normal use. **Default:**
+- Reads: 300/min per user and 1,200/min per workspace.
+- Writes: 60/min per user and 300/min per workspace.
+- Auth: 10/min per IP.
+
+The frontend also never sends a request per keystroke (03 §6.3). **Ask:** approve.
+
+### D-14 Parallel backend track — OPEN (default: serial)
+`.claude/rules/delivery-phasing.md` requires one phase at a time. Running BE-0 alongside FE-1 (separate session and service) would save about 5 weeks against the 2027 timeline, but breaks that rule. **Default:** serial. **Ask:** approve the parallel track as an explicit exception, or keep it serial.

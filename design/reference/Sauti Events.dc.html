@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  .ssc-nav { transition: background .14s ease; }
+  .ssc-nav:hover { background: #F4EFE3; }
+  .ssc-btn { transition: filter .14s ease, transform .08s ease; }
+  .ssc-btn:hover { filter: brightness(1.06); }
+  .ssc-btn:active { transform: translateY(1px); }
+  .ssc-cell { transition: background .12s ease; cursor: pointer; }
+  .ssc-cell:hover { background: #F4EFE3; }
+  .ssc-ev { transition: transform .1s ease; cursor: pointer; }
+  .ssc-ev:hover { transform: translateY(-1px); }
+  .ssc-chip { cursor: pointer; transition: all .12s ease; }
+</style>
+</helmet>
+
+<div style="min-height:100vh; background:#FBFAF6; font-family:'Public Sans',sans-serif; color:#1C1B18; display:flex;">
+
+  <aside style="width:76px; flex-shrink:0; background:#FFFFFF; border-right:1px solid #E8E3D6; display:flex; flex-direction:column; align-items:center; padding:18px 0; gap:7px; position:sticky; top:0; height:100vh;">
+    <a href="Sauti Dashboard.dc.html" style="text-decoration:none; width:42px; height:42px; border-radius:10px; background:#0A3F2A; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:23px; color:#F2EBDC; margin-bottom:16px;">S</a>
+    <sc-for list="{{ navIcons }}" as="item" hint-placeholder-count="8">
+      <a class="ssc-nav" href="{{ item.href }}" title="{{ item.label }}" style="{{ item.style }}"><span style="{{ item.dot }}"></span></a>
+    </sc-for>
+    <div style="flex:1;"></div>
+    <a class="ssc-nav" href="Sauti Settings.dc.html" title="Settings" style="text-decoration:none; width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;"><span style="width:9px;height:9px;border-radius:50%;border:1.5px solid #B5AC99;"></span></a>
+    <div style="width:36px; height:36px; border-radius:9px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:#F2EBDC; cursor:pointer;">AL</div>
+  </aside>
+
+  <main style="flex:1; display:flex; flex-direction:column; min-width:0;">
+    <header style="display:flex; align-items:center; gap:16px; padding:16px 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; position:sticky; top:0; z-index:5;">
+      <div style="display:flex; align-items:center; gap:11px; cursor:pointer;">
+        <div style="width:9px; height:9px; border-radius:50%; background:#5BBF8A; box-shadow:0 0 0 3px rgba(91,191,138,.18);"></div>
+        <div>
+          <div style="font-family:'Spectral',serif; font-weight:700; font-size:17px; line-height:1;">Ekusi Lore — Senate 2027</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; color:#857C6B; margin-top:3px;">TURKANA COUNTY · ACTIVE · 412 DAYS TO POLL</div>
+        </div>
+        <span style="color:#B5AC99; margin-left:4px;">⌄</span>
+      </div>
+      <div style="flex:1;"></div>
+      <button class="ssc-btn" onClick="{{ onCreate }}" style="border:none; background:#A23A2E; color:#F2EBDC; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:10px 16px; border-radius:7px; cursor:pointer;">＋ Plan Event</button>
+    </header>
+
+    <div style="display:flex; gap:28px; padding:0 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; font-size:13.5px;">
+      <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="8">
+        <a href="{{ tab.href }}" style="{{ tab.style }}">{{ tab.label }}</a>
+      </sc-for>
+    </div>
+
+    <!-- page header + stats -->
+    <div style="padding:24px 32px 0; display:flex; align-items:flex-end; justify-content:space-between; max-width:1680px;">
+      <div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#A23A2E; margin-bottom:6px;">Rally &amp; Event Manager</div>
+        <h1 style="font-family:'Spectral',serif; font-weight:700; font-size:27px; margin:0; letter-spacing:-.01em;">July 2026</h1>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3,auto); gap:26px;">
+        <div><div style="font-weight:700; font-size:23px;">7</div><div style="font-family:'IBM Plex Mono'; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B;">Planned</div></div>
+        <div><div style="font-weight:700; font-size:23px; color:#0E5A3B;">9,840</div><div style="font-family:'IBM Plex Mono'; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B;">Expected RSVPs</div></div>
+        <div><div style="font-weight:700; font-size:23px;">22</div><div style="font-family:'IBM Plex Mono'; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B;">Wards covered</div></div>
+      </div>
+    </div>
+
+    <div style="padding:20px 32px 40px; display:grid; grid-template-columns:1fr 360px; gap:22px; align-items:start; max-width:1680px; width:100%;">
+
+      <!-- CALENDAR -->
+      <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden;">
+        <div style="display:grid; grid-template-columns:repeat(7,1fr); border-bottom:1px solid #EEE8DA; background:#FCFBF7;">
+          <sc-for list="{{ dows }}" as="d" hint-placeholder-count="7">
+            <div style="padding:11px 0; text-align:center; font-family:'IBM Plex Mono'; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B;">{{ d }}</div>
+          </sc-for>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(7,1fr);">
+          <sc-for list="{{ cells }}" as="c" hint-placeholder-count="35">
+            <div class="ssc-cell" onClick="{{ c.onClick }}" style="{{ c.style }}">
+              <div style="{{ c.dateStyle }}">{{ c.date }}</div>
+              <sc-for list="{{ c.events }}" as="e" hint-placeholder-count="1">
+                <div class="ssc-ev" onClick="{{ e.onClick }}" style="{{ e.style }}">{{ e.title }}</div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- UPCOMING LIST -->
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden;">
+          <div style="padding:15px 18px 12px; font-family:'Spectral',serif; font-weight:600; font-size:16px; border-bottom:1px solid #EEE8DA;">Upcoming Events</div>
+          <sc-for list="{{ upcoming }}" as="ev" hint-placeholder-count="5">
+            <div class="ssc-ev" onClick="{{ ev.onClick }}" style="display:flex; gap:13px; padding:14px 18px; border-bottom:1px solid #F4EFE3;">
+              <div style="width:46px; text-align:center; flex-shrink:0;"><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#A23A2E;">{{ ev.mon }}</div><div style="font-family:'Spectral',serif; font-weight:700; font-size:23px; line-height:1;">{{ ev.day }}</div></div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:13.5px; font-weight:600;">{{ ev.title }}</div>
+                <div style="font-size:11.5px; color:#857C6B; margin-top:3px;">{{ ev.meta }}</div>
+                <div style="display:flex; align-items:center; gap:7px; margin-top:8px;">
+                  <div style="flex:1; height:6px; background:#F1ECE2; border-radius:4px; overflow:hidden;"><div style="width:{{ ev.pct }}; height:100%; background:{{ ev.barColor }}; border-radius:4px;"></div></div>
+                  <span style="font-family:'IBM Plex Mono'; font-size:10px; color:#5E5647;">{{ ev.rsvp }}</span>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ====================== EVENT DETAIL DRAWER ====================== -->
+  <sc-if value="{{ modalDetail }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onClose }}" style="position:fixed; inset:0; background:rgba(20,17,13,.42); backdrop-filter:blur(2px); display:flex; align-items:stretch; justify-content:flex-end; z-index:60;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; width:430px; max-width:100%; height:100%; overflow-y:auto; box-shadow:-12px 0 40px rgba(0,0,0,.22);">
+      <div style="background:#0A3F2A; padding:24px; color:#F2EBDC;">
+        <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:#7FA890;">{{ detail.type }}</div>
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:23px; margin-top:6px; line-height:1.2;">{{ detail.title }}</div>
+        <div style="display:flex; gap:18px; margin-top:16px;">
+          <div><div style="font-family:'IBM Plex Mono'; font-size:9px; color:#9DB3A4;">DATE</div><div style="font-weight:600; font-size:14px; margin-top:3px;">{{ detail.date }}</div></div>
+          <div><div style="font-family:'IBM Plex Mono'; font-size:9px; color:#9DB3A4;">TIME</div><div style="font-weight:600; font-size:14px; margin-top:3px;">{{ detail.time }}</div></div>
+          <div><div style="font-family:'IBM Plex Mono'; font-size:9px; color:#9DB3A4;">WARD</div><div style="font-weight:600; font-size:14px; margin-top:3px;">{{ detail.ward }}</div></div>
+        </div>
+      </div>
+      <div style="padding:20px 24px;">
+        <!-- RSVP progress -->
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:13px; padding:16px 18px; margin-bottom:18px;">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px;"><div style="font-family:'Spectral',serif; font-weight:600; font-size:16px;">RSVPs</div><div style="font-family:'IBM Plex Mono'; font-size:12px; color:#5E5647;">{{ detail.rsvpCount }} / {{ detail.expected }}</div></div>
+          <div style="height:9px; background:#F1ECE2; border-radius:5px; overflow:hidden;"><div style="width:{{ detail.rsvpPct }}; height:100%; background:#0E5A3B; border-radius:5px;"></div></div>
+          <div style="display:flex; gap:9px; margin-top:14px;">
+            <button class="ssc-btn" onClick="{{ detail.onInvite }}" style="flex:1; border:none; background:#A23A2E; color:#F2EBDC; font-family:'Public Sans'; font-weight:600; font-size:12.5px; padding:10px; border-radius:9px; cursor:pointer;">{{ detail.inviteLabel }}</button>
+            <a href="Sauti Geo-Intelligence.dc.html" class="ssc-btn" style="border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; text-decoration:none; font-family:'Public Sans'; font-weight:600; font-size:12.5px; padding:10px 14px; border-radius:9px; cursor:pointer;">Map</a>
+          </div>
+        </div>
+        <!-- logistics checklist -->
+        <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin-bottom:11px;">Logistics</div>
+        <sc-for list="{{ detail.logistics }}" as="lg" hint-placeholder-count="4">
+          <div class="ssc-chip" onClick="{{ lg.onClick }}" style="display:flex; align-items:center; gap:11px; padding:10px 0; border-bottom:1px solid #F4EFE3;">
+            <span style="{{ lg.box }}">{{ lg.check }}</span>
+            <span style="flex:1; font-size:13px; {{ lg.textStyle }}">{{ lg.label }}</span>
+            <span style="font-family:'IBM Plex Mono'; font-size:10.5px; color:#9A8F7D;">{{ lg.owner }}</span>
+          </div>
+        </sc-for>
+        <!-- organiser -->
+        <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin:20px 0 11px;">Organiser</div>
+        <div style="display:flex; align-items:center; gap:11px;">
+          <div style="width:38px;height:38px;border-radius:10px;background:#E7F0EA;color:#0E5A3B;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">{{ detail.orgInitials }}</div>
+          <div><div style="font-size:13.5px; font-weight:600;">{{ detail.organiser }}</div><div style="font-family:'IBM Plex Mono'; font-size:11px; color:#857C6B;">{{ detail.orgPhone }}</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ====================== CREATE EVENT MODAL ====================== -->
+  <sc-if value="{{ modalCreate }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onClose }}" style="position:fixed; inset:0; background:rgba(20,17,13,.42); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:62; padding:24px;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; border-radius:18px; width:560px; max-width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,.3);">
+      <div style="padding:22px 26px 16px; border-bottom:1px solid #E8E3D6;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#A23A2E; margin-bottom:6px;">New event</div>
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:22px;">Plan an event</div>
+      </div>
+      <div style="padding:20px 26px; display:flex; flex-direction:column; gap:16px;">
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:8px;">Type</div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <sc-for list="{{ createForm.types }}" as="t" hint-placeholder-count="4">
+              <span class="ssc-chip" onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</span>
+            </sc-for>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">Event name</div>
+          <input onInput="{{ createForm.onTitle }}" value="{{ createForm.title }}" placeholder="e.g. Lodwar Stadium Rally" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'Public Sans'; background:#FCFBF7; color:#1C1B18;" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+          <div>
+            <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">Date</div>
+            <input onInput="{{ createForm.onDate }}" value="{{ createForm.date }}" placeholder="Jul 12" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'IBM Plex Mono'; background:#FCFBF7; color:#1C1B18;" />
+          </div>
+          <div>
+            <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">Time</div>
+            <input onInput="{{ createForm.onTime }}" value="{{ createForm.time }}" placeholder="10:00am" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'IBM Plex Mono'; background:#FCFBF7; color:#1C1B18;" />
+          </div>
+          <div>
+            <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">Expected</div>
+            <input onInput="{{ createForm.onExpected }}" value="{{ createForm.expected }}" placeholder="2000" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'IBM Plex Mono'; background:#FCFBF7; color:#1C1B18;" />
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:8px;">Ward</div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <sc-for list="{{ createForm.wards }}" as="w" hint-placeholder-count="6">
+              <span class="ssc-chip" onClick="{{ w.onClick }}" style="{{ w.style }}">{{ w.name }}</span>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex; align-items:flex-start; gap:9px; background:#E7F0EA; border:1px solid #CDE3D5; border-radius:10px; padding:11px 13px;">
+          <span style="font-size:14px;">📣</span>
+          <div style="font-size:11.5px; color:#0E5A3B; line-height:1.45;">An RSVP invite SMS will be offered to opted-in supporters in this ward after you create the event.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:11px; padding:16px 26px 22px;">
+        <button class="ssc-btn" onClick="{{ onClose }}" style="flex:1; border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; font-family:'Public Sans'; font-weight:600; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">Cancel</button>
+        <button class="ssc-btn" onClick="{{ createForm.onSave }}" style="{{ createForm.saveStyle }}">{{ createForm.saveLabel }}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1000}}">
+class Component extends DCLogic {
+  state = {
+    modal: null,            // null | detail | create
+    selected: 0,
+    invited: {},            // event idx -> invited
+    createForm: { type:'Rally', title:'', date:'', time:'', expected:'', ward:'Lodwar Township' },
+    logDone: { 0:true, 1:false, 2:false, 3:false },
+  };
+  set(p){ this.setState(p); }
+  setCreate(patch){ this.setState(s => ({ createForm: { ...s.createForm, ...patch } })); }
+
+  // events keyed by day-of-month (July 2026)
+  events = [
+    { day:2, mon:'JUL', type:'Rally', title:'Lodwar Stadium Rally', ward:'Turkana Central', time:'10:00am', expected:2000, rsvp:1240, organiser:'Joseph Ngikatap', orgPhone:'+254 701 920 334', color:'#A23A2E' },
+    { day:6, mon:'JUL', type:'Baraza', title:'Kalokol Community Baraza', ward:'Kalokol', time:'2:00pm', expected:600, rsvp:410, organiser:'Ekitela Emaniman', orgPhone:'+254 720 551 902', color:'#0E5A3B' },
+    { day:9, mon:'JUL', type:'Door-to-door', title:'Kerio Delta Canvass Drive', ward:'Kerio Delta', time:'8:00am', expected:300, rsvp:88, organiser:'Asha Akolong', orgPhone:'+254 740 663 215', color:'#C98A2E' },
+    { day:14, mon:'JUL', type:'Rally', title:'Turkwel Grounds Rally', ward:'Turkwel', time:'11:00am', expected:1500, rsvp:520, organiser:'Joseph Ngikatap', orgPhone:'+254 701 920 334', color:'#A23A2E' },
+    { day:18, mon:'JUL', type:'Fundraiser', title:'Business Forum Dinner', ward:'Lodwar Township', time:'7:00pm', expected:120, rsvp:96, organiser:'Akiru Lokol', orgPhone:'+254 712 004 118', color:'#6B4FA0' },
+    { day:23, mon:'JUL', type:'Baraza', title:"Kang'atotha Elders Meeting", ward:"Kang'atotha", time:'3:00pm', expected:200, rsvp:54, organiser:'Grace Ewoi', orgPhone:'+254 706 771 200', color:'#0E5A3B' },
+    { day:27, mon:'JUL', type:'Rally', title:'Lokichar Market Rally', ward:'Lokichar', time:'10:30am', expected:900, rsvp:210, organiser:'Peter Lokwawi', orgPhone:'+254 729 305 661', color:'#A23A2E' },
+  ];
+
+  renderVals() {
+    const s = this.state;
+    const navMk = (active, round, href) => ({
+      href,
+      style: `text-decoration:none; width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;${active ? 'background:#0A3F2A;' : ''}`,
+      dot: `width:9px; height:9px; border-radius:${round ? '50%' : '2px'}; ${active ? 'background:#A23A2E;' : 'border:1.5px solid #B5AC99;'}`
+    });
+    const navIcons = [
+      { label:'Overview', ...navMk(false,false,'Sauti Dashboard.dc.html') },
+      { label:'Supporters', ...navMk(false,true,'Sauti Supporters.dc.html') },
+      { label:'Messages', ...navMk(false,false,'Sauti Messages.dc.html') },
+      { label:'Field Ops', ...navMk(false,false,'Sauti Field Ops.dc.html') },
+      { label:'Events', ...navMk(true,false,'Sauti Events.dc.html') },
+      { label:'Agents', ...navMk(false,true,'Sauti Volunteers.dc.html') },
+      { label:'Geo-Intelligence', ...navMk(false,true,'Sauti Geo-Intelligence.dc.html') },
+      { label:'Donors', ...navMk(false,false,'Sauti Donors.dc.html') },
+    ];
+    const tabBase = 'text-decoration:none; color:#857C6B; padding:14px 0; cursor:pointer;';
+    const tabActive = 'text-decoration:none; color:#0A3F2A; padding:14px 0; border-bottom:2px solid #0A3F2A; font-weight:600; cursor:pointer;';
+    const tabDefs = [['Overview','Sauti Dashboard.dc.html'],['Supporters','Sauti Supporters.dc.html'],['Messages','Sauti Messages.dc.html'],['Field Ops','Sauti Field Ops.dc.html'],['Events','Sauti Events.dc.html'],['Agents','Sauti Volunteers.dc.html'],['Geo-Intelligence','Sauti Geo-Intelligence.dc.html'],['Donors','Sauti Donors.dc.html']];
+    const tabs = tabDefs.map(([label,href]) => ({ label, href, style: label==='Events'?tabActive:tabBase }));
+
+    const dows = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    // July 2026 starts on Wednesday (offset 3); 31 days
+    const startOffset = 3, daysInMonth = 31;
+    const evByDay = {};
+    this.events.forEach((e, i) => { (evByDay[e.day] = evByDay[e.day] || []).push({ ...e, idx: i }); });
+    const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+    const cells = [];
+    for (let i = 0; i < totalCells; i++) {
+      const dayNum = i - startOffset + 1;
+      const inMonth = dayNum >= 1 && dayNum <= daysInMonth;
+      const dayEvents = (inMonth && evByDay[dayNum]) ? evByDay[dayNum] : [];
+      const isToday = dayNum === 9;
+      cells.push({
+        date: inMonth ? String(dayNum) : '',
+        onClick: () => { if (dayEvents.length) this.setState({ modal:'detail', selected: dayEvents[0].idx }); },
+        style: `min-height:96px; border-right:1px solid #F4EFE3; border-bottom:1px solid #F4EFE3; padding:7px 8px; ${inMonth ? '' : 'background:#FCFBF7;'}`,
+        dateStyle: `font-family:'IBM Plex Mono'; font-size:11px; margin-bottom:5px; ${isToday ? 'display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:#A23A2E; color:#fff; font-weight:600;' : 'color:#857C6B;'}`,
+        events: dayEvents.map(e => ({
+          title: e.title.split(' ')[0] + (e.type==='Rally'?' ▸':''),
+          onClick: (ev) => { ev.stopPropagation(); this.setState({ modal:'detail', selected: e.idx }); },
+          style: `background:${e.color}; color:#F7EFE3; border-radius:5px; padding:3px 6px; font-size:10px; font-weight:600; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;`,
+        })),
+      });
+    }
+
+    const upcoming = this.events.map((e, i) => {
+      const pct = Math.round(e.rsvp / e.expected * 100);
+      return {
+        mon: e.mon, day: String(e.day).padStart(2,'0'), title: e.title,
+        meta: `${e.ward} · ${e.time} · ${e.type}`,
+        pct: pct + '%', rsvp: `${(e.rsvp/1000).toFixed(e.rsvp>=1000?1:0).replace('.0','')}${e.rsvp>=1000?'k':''}/${e.expected>=1000?(e.expected/1000)+'k':e.expected}`,
+        barColor: pct >= 60 ? '#0E5A3B' : pct >= 30 ? '#C98A2E' : '#A23A2E',
+        onClick: () => this.setState({ modal:'detail', selected: i }),
+      };
+    });
+
+    // detail drawer
+    const stop = (e) => e.stopPropagation();
+    const d = this.events[s.selected] || this.events[0];
+    const invited = !!s.invited[s.selected];
+    const logiDefs = [
+      { key:0, label:'Venue booked & permit secured', owner:'Ops' },
+      { key:1, label:'PA system + stage', owner:'Logistics' },
+      { key:2, label:'Transport for 3 wards', owner:'Joseph N.' },
+      { key:3, label:'Security & first aid', owner:'County' },
+    ];
+    const logistics = logiDefs.map(l => {
+      const done = !!s.logDone[l.key];
+      return { label: l.label, owner: l.owner,
+        onClick: () => this.setState(st => ({ logDone: { ...st.logDone, [l.key]: !st.logDone[l.key] } })),
+        box: `width:18px;height:18px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;${done?'background:#0E5A3B;':'background:#fff;border:1.5px solid #CFC7B5;'}`,
+        check: done ? '✓' : '',
+        textStyle: done ? 'color:#9A8F7D; text-decoration:line-through;' : 'color:#1C1B18;' };
+    });
+    const detail = {
+      type: d.type, title: d.title, date: `${d.mon} ${d.day}`, time: d.time, ward: d.ward,
+      rsvpCount: d.rsvp.toLocaleString('en-KE'), expected: d.expected.toLocaleString('en-KE'),
+      rsvpPct: Math.round(d.rsvp/d.expected*100) + '%',
+      onInvite: () => this.setState(st => ({ invited: { ...st.invited, [st.selected]: true } })),
+      inviteLabel: invited ? '✓ Invite sent' : '📣 Send RSVP invite',
+      logistics, organiser: d.organiser, orgPhone: d.orgPhone,
+      orgInitials: d.organiser.split(' ').map(w=>w[0]).slice(0,2).join(''),
+    };
+
+    // create form
+    const cf = s.createForm;
+    const chipOn = 'background:#0A3F2A; color:#F2EBDC; border:1px solid #0A3F2A; border-radius:7px; padding:7px 12px; font-size:12px; font-weight:600;';
+    const chipOff = 'background:#FFFFFF; color:#5E5647; border:1px solid #E1D7C4; border-radius:7px; padding:7px 12px; font-size:12px; font-weight:500;';
+    const canSave = cf.title && cf.date;
+    const createForm = {
+      title: cf.title, date: cf.date, time: cf.time, expected: cf.expected,
+      onTitle: (e) => this.setCreate({ title: e.target.value }),
+      onDate: (e) => this.setCreate({ date: e.target.value }),
+      onTime: (e) => this.setCreate({ time: e.target.value }),
+      onExpected: (e) => this.setCreate({ expected: e.target.value.replace(/[^\d]/g,'') }),
+      types: ['Rally','Baraza','Door-to-door','Fundraiser'].map(t => ({ label:t, onClick: () => this.setCreate({ type:t }), style: cf.type===t?chipOn:chipOff })),
+      wards: ['Lodwar Township','Kalokol','Turkwel','Kerio Delta',"Kang'atotha",'Lokichar'].map(w => ({ name:w, onClick: () => this.setCreate({ ward:w }), style: cf.ward===w?chipOn:chipOff })),
+      onSave: () => { if (canSave) this.setState({ modal:null, createForm:{ type:'Rally', title:'', date:'', time:'', expected:'', ward:'Lodwar Township' } }); },
+      saveLabel: canSave ? 'Create event' : 'Add name & date',
+      saveStyle: `flex:1.4; border:none; font-family:'Public Sans'; font-weight:700; font-size:14px; padding:13px; border-radius:11px; ${canSave ? 'background:#0E5A3B; color:#F2EBDC; cursor:pointer;' : 'background:#C9C0AE; color:#FBFAF6; cursor:not-allowed;'}`,
+    };
+
+    return {
+      navIcons, tabs, dows, cells, upcoming,
+      stop,
+      modalDetail: s.modal==='detail', modalCreate: s.modal==='create',
+      onCreate: () => this.set({ modal:'create' }),
+      onClose: () => this.set({ modal:null }),
+      detail, createForm,
+    };
+  }
+}
+</script>
+</body>
+</html>

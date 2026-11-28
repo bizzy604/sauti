@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  .ssc-nav { transition: background .14s ease; }
+  .ssc-nav:hover { background: #F4EFE3; }
+  .ssc-btn { transition: filter .14s ease, transform .08s ease; }
+  .ssc-btn:hover { filter: brightness(1.06); }
+  .ssc-btn:active { transform: translateY(1px); }
+  .ssc-row { transition: background .1s ease; cursor: pointer; }
+  .ssc-row:hover { background: #FBF8F1; }
+  .ssc-fil { transition: all .12s ease; cursor: pointer; }
+</style>
+</helmet>
+
+<div style="min-height:100vh; background:#FBFAF6; font-family:'Public Sans',sans-serif; color:#1C1B18; display:flex;">
+
+  <!-- ICON RAIL -->
+  <aside style="width:76px; flex-shrink:0; background:#FFFFFF; border-right:1px solid #E8E3D6; display:flex; flex-direction:column; align-items:center; padding:18px 0; gap:7px; position:sticky; top:0; height:100vh;">
+    <a href="Sauti Dashboard.dc.html" style="text-decoration:none; width:42px; height:42px; border-radius:10px; background:#0A3F2A; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:23px; color:#F2EBDC; margin-bottom:16px;">S</a>
+    <sc-for list="{{ navIcons }}" as="item" hint-placeholder-count="6">
+      <a class="ssc-nav" href="{{ item.href }}" title="{{ item.label }}" style="{{ item.style }}"><span style="{{ item.dot }}"></span></a>
+    </sc-for>
+    <div style="flex:1;"></div>
+    <div class="ssc-nav" title="Settings" style="width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;"><span style="width:9px;height:9px;border-radius:50%;border:1.5px solid #B5AC99;"></span></div>
+    <div style="width:36px; height:36px; border-radius:9px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:#F2EBDC; cursor:pointer;">AL</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main style="flex:1; display:flex; flex-direction:column; min-width:0;">
+    <header style="display:flex; align-items:center; gap:16px; padding:16px 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; position:sticky; top:0; z-index:5;">
+      <div style="display:flex; align-items:center; gap:11px; cursor:pointer;">
+        <div style="width:9px; height:9px; border-radius:50%; background:#5BBF8A; box-shadow:0 0 0 3px rgba(91,191,138,.18);"></div>
+        <div>
+          <div style="font-family:'Spectral',serif; font-weight:700; font-size:17px; line-height:1;">Ekusi Lore — Senate 2027</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; color:#857C6B; margin-top:3px;">TURKANA COUNTY · ACTIVE · 412 DAYS TO POLL</div>
+        </div>
+        <span style="color:#B5AC99; margin-left:4px;">⌄</span>
+      </div>
+      <div style="flex:1;"></div>
+      <div style="display:flex; align-items:center; gap:8px; background:#F4EFE3; border-radius:7px; padding:9px 13px; width:260px; color:#9A8F7D; font-size:13px;"><span>⌕</span>Search supporters by name or phone…</div>
+      <button class="ssc-btn" onClick="{{ onOpenImport }}" style="border:1px solid #0A3F2A; background:#FFFFFF; color:#0A3F2A; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:9px 15px; border-radius:7px; cursor:pointer;">↑ Import CSV</button>
+      <button class="ssc-btn" onClick="{{ onOpenAdd }}" style="border:none; background:#A23A2E; color:#F2EBDC; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:10px 16px; border-radius:7px; cursor:pointer;">＋ Add Contact</button>
+    </header>
+
+    <div style="display:flex; gap:28px; padding:0 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; font-size:13.5px;">
+      <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="6">
+        <a href="{{ tab.href }}" style="{{ tab.style }}">{{ tab.label }}</a>
+      </sc-for>
+    </div>
+
+    <!-- stat band -->
+    <div style="padding:22px 32px 0; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; max-width:1620px;">
+      <sc-for list="{{ stats }}" as="st" hint-placeholder-count="4">
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:12px; padding:15px 17px;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">{{ st.label }}</div>
+          <div style="font-weight:700; font-size:24px; margin:6px 0 3px; letter-spacing:-.02em; color:{{ st.color }};">{{ st.value }}</div>
+          <div style="font-size:11px; color:#857C6B;">{{ st.sub }}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- master / detail -->
+    <div style="padding:20px 32px 40px; display:grid; grid-template-columns:1.7fr 1fr; gap:22px; align-items:start; max-width:1620px; width:100%;">
+
+      <!-- LIST -->
+      <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden;">
+        <!-- filter bar -->
+        <div style="display:flex; align-items:center; gap:8px; padding:14px 18px; border-bottom:1px solid #EEE8DA; flex-wrap:wrap;">
+          <span style="font-family:'IBM Plex Mono'; font-size:10px; color:#857C6B; letter-spacing:.06em; margin-right:2px;">CONSENT</span>
+          <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+            <span class="ssc-fil" onClick="{{ f.onClick }}" style="{{ f.style }}">{{ f.label }} <span style="opacity:.55; font-family:'IBM Plex Mono'; font-size:10px;">{{ f.count }}</span></span>
+          </sc-for>
+          <div style="flex:1;"></div>
+          <span style="font-family:'IBM Plex Mono'; font-size:11px; color:#857C6B;">{{ visibleCount }} shown</span>
+        </div>
+
+        <!-- selection bar -->
+        <sc-if value="{{ hasSelection }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex; align-items:center; gap:10px; padding:11px 18px; border-bottom:1px solid #EEE8DA; background:#0A3F2A; color:#F2EBDC;">
+          <span style="font-family:'IBM Plex Mono'; font-size:12px; font-weight:600;">{{ selCount }} selected</span>
+          <div style="width:1px; height:18px; background:rgba(255,255,255,.18);"></div>
+          <span class="ssc-fil" onClick="{{ onBulkMessage }}" style="background:rgba(242,235,220,.12); color:#F2EBDC; border-radius:7px; padding:6px 11px; font-size:12px; font-weight:600;">✉ Message</span>
+          <span class="ssc-fil" onClick="{{ onBulkTag }}" style="background:rgba(242,235,220,.12); color:#F2EBDC; border-radius:7px; padding:6px 11px; font-size:12px; font-weight:600;">＋ Tag</span>
+          <span class="ssc-fil" onClick="{{ onBulkExport }}" style="background:rgba(242,235,220,.12); color:#F2EBDC; border-radius:7px; padding:6px 11px; font-size:12px; font-weight:600;">↓ Export CSV</span>
+          <span class="ssc-fil" onClick="{{ onBulkDelete }}" style="background:rgba(224,90,72,.2); color:#F4C4BB; border:1px solid rgba(224,90,72,.4); border-radius:7px; padding:6px 11px; font-size:12px; font-weight:600;">🗑 Delete</span>
+          <div style="flex:1;"></div>
+          <span onClick="{{ onClearSel }}" style="cursor:pointer; font-size:12px; color:#9DB3A4;">Clear</span>
+        </div>
+        </sc-if>
+
+        <!-- header -->
+        <div style="display:grid; grid-template-columns:40px 2fr 1.4fr 1.2fr 1fr; align-items:center; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; padding:11px 18px; border-bottom:1px solid #EEE8DA; background:#FCFBF7;">
+          <div onClick="{{ onSelectAll }}" style="cursor:pointer;"><span style="{{ selectAllBox }}">{{ selectAllCheck }}</span></div>
+          <div>Contact</div><div>Phone</div><div>Ward</div><div>Consent</div>
+        </div>
+
+        <!-- rows -->
+        <sc-for list="{{ rows }}" as="c" hint-placeholder-count="8">
+          <div class="ssc-row" onClick="{{ c.onClick }}" style="{{ c.rowStyle }}">
+            <div onClick="{{ c.onToggle }}" style="display:flex; align-items:center; cursor:pointer;"><span style="{{ c.checkbox }}">{{ c.check }}</span></div>
+            <div style="display:flex; align-items:center; gap:11px; min-width:0;">
+              <div style="width:32px;height:32px;border-radius:8px;background:{{ c.avBg }};color:{{ c.avFg }};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;">{{ c.initials }}</div>
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ c.name }}</div>
+                <div style="font-size:10.5px; color:#9A8F7D; font-family:'IBM Plex Mono';">{{ c.tagline }}</div>
+              </div>
+            </div>
+            <div style="font-family:'IBM Plex Mono'; font-size:12px; color:#5E5647; align-self:center;">{{ c.phone }}</div>
+            <div style="font-size:12.5px; color:#5E5647; align-self:center;">{{ c.ward }}</div>
+            <div style="align-self:center;"><span style="{{ c.badge }}">{{ c.consent }}</span></div>
+          </div>
+        </sc-for>
+      </div>
+
+      <!-- DETAIL -->
+      <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden; position:sticky; top:96px;">
+        <div style="background:#0A3F2A; padding:22px 22px 18px; color:#F2EBDC;">
+          <div style="display:flex; align-items:center; gap:13px;">
+            <div style="width:52px;height:52px;border-radius:13px;background:#A23A2E;color:#F2EBDC;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;">{{ sel.initials }}</div>
+            <div>
+              <div style="font-family:'Spectral',serif; font-weight:700; font-size:20px; line-height:1.1;">{{ sel.name }}</div>
+              <div style="font-family:'IBM Plex Mono'; font-size:11px; color:#9DB3A4; margin-top:4px;">{{ sel.phone }} · {{ sel.ward }}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:7px; margin-top:15px;">
+            <a href="Sauti Messages.dc.html" class="ssc-btn" style="flex:1; text-align:center; text-decoration:none; border:none; background:#F2EBDC; color:#0A3F2A; font-family:'Public Sans'; font-weight:600; font-size:12.5px; padding:9px; border-radius:8px; cursor:pointer;">✉ Message</a>
+            <button class="ssc-btn" onClick="{{ onOpenEdit }}" style="flex:1; border:1px solid rgba(242,235,220,.3); background:transparent; color:#F2EBDC; font-family:'Public Sans'; font-weight:600; font-size:12.5px; padding:9px; border-radius:8px; cursor:pointer;">Edit</button>
+          </div>
+        </div>
+
+        <!-- consent profile -->
+        <div style="padding:18px 22px;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin-bottom:11px;">DPA Consent Profile</div>
+          <div style="border:1px solid {{ sel.consentBorder }}; background:{{ sel.consentBg }}; border-radius:11px; padding:14px 15px;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-weight:700; font-size:15px; color:{{ sel.consentFg }};">{{ sel.consentStatus }}</span>
+              <span style="font-size:18px;">{{ sel.consentIcon }}</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:7px; margin-top:12px; font-size:12px;">
+              <div style="display:flex; justify-content:space-between;"><span style="color:#857C6B;">Channel</span><span style="font-weight:600;">{{ sel.consentChannel }}</span></div>
+              <div style="display:flex; justify-content:space-between;"><span style="color:#857C6B;">Date</span><span style="font-weight:600; font-family:'IBM Plex Mono'; font-size:11px;">{{ sel.consentDate }}</span></div>
+              <div style="display:flex; justify-content:space-between;"><span style="color:#857C6B;">Source</span><span style="font-weight:600;">{{ sel.source }}</span></div>
+            </div>
+          </div>
+
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin:18px 0 10px;">Tags</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <sc-for list="{{ sel.tags }}" as="t" hint-placeholder-count="3">
+              <span style="background:#F4EFE3; color:#5E5647; border:1px solid #E8E0CF; border-radius:6px; padding:5px 10px; font-family:'IBM Plex Mono'; font-size:11px;">{{ t }}</span>
+            </sc-for>
+          </div>
+
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin:18px 0 10px;">Activity</div>
+          <div style="display:flex; flex-direction:column; gap:0;">
+            <sc-for list="{{ sel.activity }}" as="a" hint-placeholder-count="3">
+              <div style="display:flex; gap:11px; padding:9px 0; border-bottom:1px solid #F4EFE3;">
+                <div style="width:7px;height:7px;border-radius:50%;background:{{ a.dot }};margin-top:5px;flex-shrink:0;"></div>
+                <div style="flex:1;"><div style="font-size:12.5px;">{{ a.text }}</div><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D; margin-top:1px;">{{ a.when }}</div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ====================== ADD / EDIT CONTACT MODAL ====================== -->
+  <sc-if value="{{ modalAdd }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onCloseModal }}" style="position:fixed; inset:0; background:rgba(20,17,13,.42); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:50; padding:24px;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; border-radius:18px; width:540px; max-width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,.3);">
+      <div style="padding:22px 26px 16px; border-bottom:1px solid #E8E3D6;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#A23A2E; margin-bottom:6px;">{{ addForm.eyebrow }}</div>
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:22px;">{{ addForm.title }}</div>
+      </div>
+      <div style="padding:20px 26px; display:flex; flex-direction:column; gap:16px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">First name</div>
+            <input onInput="{{ addForm.onFirst }}" value="{{ addForm.first }}" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'Public Sans'; background:#FCFBF7; color:#1C1B18;" />
+          </div>
+          <div>
+            <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">Last name</div>
+            <input onInput="{{ addForm.onLast }}" value="{{ addForm.last }}" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'Public Sans'; background:#FCFBF7; color:#1C1B18;" />
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">Phone (+254)</div>
+          <input onInput="{{ addForm.onPhone }}" value="{{ addForm.phone }}" placeholder="+254 7XX XXX XXX" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'IBM Plex Mono'; background:#FCFBF7; color:#1C1B18;" />
+          <div style="font-size:11px; color:{{ addForm.phoneHintColor }}; margin-top:5px;">{{ addForm.phoneHint }}</div>
+        </div>
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:8px;">Ward</div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <sc-for list="{{ addForm.wards }}" as="w" hint-placeholder-count="6">
+              <span class="ssc-fil" onClick="{{ w.onClick }}" style="{{ w.style }}">{{ w.name }}</span>
+            </sc-for>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:8px;">DPA Consent basis</div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <sc-for list="{{ addForm.consents }}" as="cn" hint-placeholder-count="3">
+              <span class="ssc-fil" onClick="{{ cn.onClick }}" style="{{ cn.style }}">{{ cn.label }}</span>
+            </sc-for>
+          </div>
+          <div style="display:flex; align-items:flex-start; gap:9px; margin-top:13px; background:{{ addForm.consentNoteBg }}; border:1px solid {{ addForm.consentNoteBorder }}; border-radius:10px; padding:11px 13px;">
+            <span style="font-size:14px;">{{ addForm.consentNoteIcon }}</span>
+            <div style="font-size:11.5px; color:{{ addForm.consentNoteFg }}; line-height:1.45;">{{ addForm.consentNote }}</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:11px; padding:16px 26px 22px;">
+        <button class="ssc-btn" onClick="{{ onCloseModal }}" style="flex:1; border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; font-family:'Public Sans'; font-weight:600; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">Cancel</button>
+        <button class="ssc-btn" onClick="{{ addForm.onSave }}" style="flex:1.4; border:none; background:#0E5A3B; color:#F2EBDC; font-family:'Public Sans'; font-weight:700; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">{{ addForm.saveLabel }}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ====================== IMPORT CSV WIZARD ====================== -->
+  <sc-if value="{{ modalImport }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onCloseModal }}" style="position:fixed; inset:0; background:rgba(20,17,13,.42); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:52; padding:24px;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; border-radius:18px; width:600px; max-width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,.3);">
+      <div style="padding:20px 26px 16px; border-bottom:1px solid #E8E3D6;">
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:21px; margin-bottom:13px;">Import contacts from CSV</div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <sc-for list="{{ importSteps }}" as="st" hint-placeholder-count="5">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="{{ st.dot }}">{{ st.num }}</span>
+              <span style="font-size:11px; color:{{ st.color }}; white-space:nowrap;">{{ st.label }}</span>
+            </div>
+            <span style="{{ st.bar }}"></span>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="padding:22px 26px; min-height:240px;">
+        <sc-if value="{{ importIs1 }}" hint-placeholder-val="{{ true }}">
+          <div onClick="{{ onPickFile }}" style="border:2px dashed #C9BFA8; border-radius:14px; padding:38px 20px; text-align:center; cursor:pointer; background:#FCFBF7;">
+            <div style="font-size:30px; margin-bottom:10px;">⬆</div>
+            <div style="font-size:14px; font-weight:600;">{{ importFileName }}</div>
+            <div style="font-size:12px; color:#857C6B; margin-top:5px;">{{ importFileHint }}</div>
+          </div>
+          <div style="font-family:'IBM Plex Mono'; font-size:11px; color:#857C6B; margin-top:14px; line-height:1.6;">Required column: <span style="color:#0E5A3B;">phone</span>. Optional: first_name, last_name, ward, tags. Max 50,000 rows.</div>
+        </sc-if>
+        <sc-if value="{{ importIs2 }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:13px; color:#5E5647; margin-bottom:14px;">Detected <strong>{{ importDetected }}</strong> columns — map them to Sauti fields:</div>
+          <sc-for list="{{ importMaps }}" as="m" hint-placeholder-count="4">
+            <div style="display:flex; align-items:center; gap:12px; padding:11px 14px; border:1px solid #E8E3D6; border-radius:11px; margin-bottom:9px; background:#FFFFFF;">
+              <span style="font-family:'IBM Plex Mono'; font-size:12px; color:#5E5647; flex:1;">{{ m.csvCol }}</span>
+              <span style="color:#B5AC99;">→</span>
+              <span style="font-size:12.5px; font-weight:600; color:{{ m.fieldColor }}; flex:1; text-align:right;">{{ m.field }}</span>
+            </div>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{ importIs3 }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#FCF7EC; border:1px solid #EAD9AE; border-radius:13px; padding:18px 20px; margin-bottom:16px;">
+            <div style="font-family:'Spectral',serif; font-weight:600; font-size:16px; color:#9A6A12; margin-bottom:8px;">⚖ Data Protection Act attestation</div>
+            <div style="font-size:12.5px; color:#7A5A14; line-height:1.55;">Under Kenya's DPA (2019) you may only message contacts who have given consent. Imported contacts are set to <strong>PENDING</strong> until they confirm — no broadcast reaches them until consent_status = OPTED_IN.</div>
+          </div>
+          <div onClick="{{ onToggleAttest }}" style="display:flex; align-items:flex-start; gap:11px; cursor:pointer; padding:6px 2px;">
+            <span style="{{ attestBox }}">{{ attestCheck }}</span>
+            <div style="font-size:13px; color:#1C1B18; line-height:1.45;">I confirm these contacts were collected lawfully and I have a legitimate basis to seek their consent to be contacted by this campaign.</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ importIs4 }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:11px; margin-bottom:16px;">
+            <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:11px; padding:13px 14px;"><div style="font-weight:700; font-size:22px; color:#0E5A3B;">{{ importValid }}</div><div style="font-family:'IBM Plex Mono'; font-size:9px; text-transform:uppercase; letter-spacing:.06em; color:#857C6B; margin-top:3px;">Ready</div></div>
+            <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:11px; padding:13px 14px;"><div style="font-weight:700; font-size:22px; color:#C98A2E;">{{ importDupes }}</div><div style="font-family:'IBM Plex Mono'; font-size:9px; text-transform:uppercase; letter-spacing:.06em; color:#857C6B; margin-top:3px;">Duplicates</div></div>
+            <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:11px; padding:13px 14px;"><div style="font-weight:700; font-size:22px; color:#A23A2E;">{{ importInvalid }}</div><div style="font-family:'IBM Plex Mono'; font-size:9px; text-transform:uppercase; letter-spacing:.06em; color:#857C6B; margin-top:3px;">Invalid phone</div></div>
+          </div>
+          <div style="border:1px solid #E8E3D6; border-radius:11px; overflow:hidden;">
+            <div style="display:grid; grid-template-columns:1.4fr 1.3fr 1fr; font-family:'IBM Plex Mono'; font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:#857C6B; padding:9px 14px; background:#FCFBF7; border-bottom:1px solid #EEE8DA;"><div>Name</div><div>Phone</div><div>Ward</div></div>
+            <sc-for list="{{ importPreview }}" as="p" hint-placeholder-count="3">
+              <div style="display:grid; grid-template-columns:1.4fr 1.3fr 1fr; padding:10px 14px; border-bottom:1px solid #F4EFE3; font-size:12px;"><div style="font-weight:600;">{{ p.name }}</div><div style="font-family:'IBM Plex Mono'; font-size:11px; color:#5E5647;">{{ p.phone }}</div><div style="color:#5E5647;">{{ p.ward }}</div></div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ importIs5 }}" hint-placeholder-val="{{ false }}">
+          <div style="text-align:center; padding:24px 10px;">
+            <div style="width:60px; height:60px; border-radius:50%; background:#E7F0EA; color:#0E5A3B; display:flex; align-items:center; justify-content:center; font-size:30px; margin:0 auto 16px;">✓</div>
+            <div style="font-family:'Spectral',serif; font-weight:700; font-size:22px;">{{ importValid }} contacts imported</div>
+            <div style="font-size:13px; color:#756B5C; margin-top:8px; line-height:1.5;">All set to <strong>PENDING</strong> consent. A double opt-in SMS has been queued — contacts become messageable once they reply YES.</div>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="display:flex; gap:11px; padding:16px 26px 22px; border-top:1px solid #E8E3D6;">
+        <button class="ssc-btn" onClick="{{ onImportBack }}" style="flex:1; border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; font-family:'Public Sans'; font-weight:600; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">{{ importBackLabel }}</button>
+        <button class="ssc-btn" onClick="{{ onImportNext }}" style="flex:1.4; border:none; background:{{ importNextBg }}; color:#F2EBDC; font-family:'Public Sans'; font-weight:700; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">{{ importNextLabel }}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ====================== DPA DELETE CONFIRM ====================== -->
+  <sc-if value="{{ modalDelete }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onCloseModal }}" style="position:fixed; inset:0; background:rgba(20,17,13,.46); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:54; padding:24px;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; border-radius:18px; width:460px; max-width:100%; box-shadow:0 24px 60px rgba(0,0,0,.3);">
+      <div style="padding:22px 26px 16px;">
+        <div style="width:44px; height:44px; border-radius:11px; background:#FBEDE9; color:#A23A2E; display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:13px;">🗑</div>
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:21px;">{{ deleteTitle }}</div>
+        <div style="font-size:13px; color:#756B5C; margin-top:8px; line-height:1.5;">{{ deleteBody }}</div>
+      </div>
+      <div style="margin:0 26px; background:#FCF1EE; border:1px solid #F0CFC7; border-radius:11px; padding:13px 15px; font-size:12px; color:#8A2D22; line-height:1.5;">⚖ This is a <strong>DPA hard-delete</strong> (data subject request). The record and all message history are erased within 24 hours and cannot be recovered.</div>
+      <div style="display:flex; gap:11px; padding:18px 26px 22px;">
+        <button class="ssc-btn" onClick="{{ onCloseModal }}" style="flex:1; border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; font-family:'Public Sans'; font-weight:600; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">Keep</button>
+        <button class="ssc-btn" onClick="{{ onConfirmDelete }}" style="flex:1.4; border:none; background:#A23A2E; color:#F7EFE3; font-family:'Public Sans'; font-weight:700; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">{{ deleteConfirmLabel }}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1000}}">
+class Component extends DCLogic {
+  state = {
+    filter: 'all', selected: 0,
+    modal: null,            // null | add | import | delete
+    editingPhone: null,
+    sel: {},                // phone -> bool (bulk selection)
+    form: { first:'', last:'', phone:'', ward:'Lodwar Township', consent:'PENDING' },
+    added: [], overrides: {}, removed: {},
+    importStep: 1, importFile: null, attest: false,
+    deleteMode: null,       // 'bulk' | phone
+  };
+
+  contacts = [
+    { initials:'AL', avBg:'#E7F0EA', avFg:'#0E5A3B', first:'Akiru', last:'Lokol', name:'Akiru Lokol', tagline:'activist · youth', phone:'+254 712 004 118', ward:'Kalokol Central', consent:'OPTED_IN', channel:'IN_PERSON', date:'2026-03-12', source:'MANUAL', tags:['activist','youth','women_leader'],
+      activity:[{dot:'#0E5A3B',text:'Received "Lodwar Stadium rally invite"',when:'2 days ago'},{dot:'#0E5A3B',text:'Replied YES to attendance poll',when:'2 days ago'},{dot:'#C98A2E',text:'Added to segment: activist',when:'Mar 12'}] },
+    { initials:'EM', avBg:'#E7F0EA', avFg:'#0E5A3B', first:'Ekitela', last:'Emaniman', name:'Ekitela Emaniman', tagline:'canvasser', phone:'+254 720 551 902', ward:'Kalokol Central', consent:'OPTED_IN', channel:'SMS', date:'2026-02-28', source:'USSD', tags:['canvasser','elder'],
+      activity:[{dot:'#0E5A3B',text:'Logged canvassing · 47 reached',when:'2 min ago'},{dot:'#0E5A3B',text:'Received voter registration reminder',when:'6 days ago'}] },
+    { initials:'NL', avBg:'#FBEDE9', avFg:'#A23A2E', first:'Nakwawi', last:'Lochoro', name:'Nakwawi Lochoro', tagline:'rally organiser', phone:'+254 733 118 740', ward:'Lodwar Township', consent:'PENDING', channel:'FORM', date:'2026-06-20', source:'FORM', tags:['organiser'],
+      activity:[{dot:'#C98A2E',text:'Consent request sent · awaiting reply',when:'8 days ago'},{dot:'#857C6B',text:'Added via sign-up form',when:'Jun 20'}] },
+    { initials:'JN', avBg:'#E7F0EA', avFg:'#0E5A3B', first:'Joseph', last:'Ngikatap', name:'Joseph Ngikatap', tagline:'rally organiser', phone:'+254 701 920 334', ward:'Turkwel', consent:'OPTED_IN', channel:'WHATSAPP', date:'2026-01-15', source:'IMPORT', tags:['organiser','driver'],
+      activity:[{dot:'#0E5A3B',text:'Logged rally headcount · 1,240',when:'23 min ago'},{dot:'#0E5A3B',text:'Organised Turkwel baraza',when:'Jun 18'}] },
+    { initials:'AA', avBg:'#F6EFD9', avFg:'#C98A2E', first:'Asha', last:'Akolong', name:'Asha Akolong', tagline:'canvasser · women_leader', phone:'+254 740 663 215', ward:'Kerio Delta', consent:'OPTED_IN', channel:'IN_PERSON', date:'2026-04-02', source:'MANUAL', tags:['canvasser','women_leader'],
+      activity:[{dot:'#C98A2E',text:'Logged canvassing · 31 reached · Neutral',when:'41 min ago'}] },
+    { initials:'MK', avBg:'#FBEDE9', avFg:'#A23A2E', first:'Mary', last:'Ekomwa', name:'Mary Ekomwa', tagline:'former supporter', phone:'+254 711 482 097', ward:'Lodwar Township', consent:'REVOKED', channel:'SMS', date:'2026-05-30', source:'IMPORT', tags:['inactive'],
+      activity:[{dot:'#A23A2E',text:'Withdrew consent · permanently blocked',when:'May 30'},{dot:'#857C6B',text:'Replied STOP to broadcast',when:'May 30'}] },
+    { initials:'PL', avBg:'#E7F0EA', avFg:'#0E5A3B', first:'Peter', last:'Lokwawi', name:'Peter Lokwawi', tagline:'youth', phone:'+254 729 305 661', ward:'Lokichar', consent:'OPTED_IN', channel:'WHATSAPP', date:'2026-03-22', source:'FORM', tags:['youth'],
+      activity:[{dot:'#0E5A3B',text:'Joined youth WhatsApp broadcast list',when:'Mar 22'}] },
+    { initials:'GE', avBg:'#F6EFD9', avFg:'#C98A2E', first:'Grace', last:'Ewoi', name:'Grace Ewoi', tagline:'pending review', phone:'+254 706 771 200', ward:"Kang'atotha", consent:'PENDING', channel:'FORM', date:'2026-06-25', source:'FORM', tags:['new'],
+      activity:[{dot:'#C98A2E',text:'Consent request queued',when:'3 days ago'}] },
+  ];
+
+  set(p){ this.setState(p); }
+
+  allContacts() {
+    const ov = this.state.overrides || {}, rm = this.state.removed || {};
+    const base = this.contacts.map(c => ov[c.phone] ? { ...c, ...ov[c.phone] } : c).filter(c => !rm[c.phone]);
+    return base.concat(this.state.added || []);
+  }
+
+  openAdd() {
+    this.setState({ modal:'add', editingPhone:null, form:{ first:'', last:'', phone:'', ward:'Lodwar Township', consent:'PENDING' } });
+  }
+  openEdit(c) {
+    this.setState({ modal:'add', editingPhone:c.phone, form:{ first:c.first||'', last:c.last||'', phone:c.phone||'', ward:c.ward||'Lodwar Township', consent:c.consent||'PENDING' } });
+  }
+  setForm(patch) { this.setState(s => ({ form: { ...s.form, ...patch } })); }
+
+  saveContact() {
+    const f = this.state.form;
+    if (this.state.editingPhone) {
+      const upd = { first:f.first, last:f.last, name:((f.first||'')+' '+(f.last||'')).trim(), phone:f.phone, ward:f.ward, consent:f.consent };
+      this.setState(st => ({ overrides: { ...st.overrides, [st.editingPhone]: upd }, modal:null }));
+    } else {
+      const name = ((f.first||'') + ' ' + (f.last||'')).trim() || 'New Contact';
+      const initials = (((f.first||'?')[0]||'?') + ((f.last||'')[0]||'')).toUpperCase();
+      const pal = f.consent==='OPTED_IN' ? ['#E7F0EA','#0E5A3B'] : f.consent==='REVOKED' ? ['#FBEDE9','#A23A2E'] : ['#F6EFD9','#C98A2E'];
+      const c = { initials, avBg:pal[0], avFg:pal[1], first:f.first, last:f.last, name, tagline:'new contact',
+        phone:f.phone||'+254 7—', ward:f.ward||'Lodwar Township', consent:f.consent||'PENDING',
+        channel:'MANUAL', date:'2026-06-28', source:'MANUAL', tags:['new'],
+        activity:[{dot:'#857C6B', text:'Contact added manually', when:'just now'}] };
+      this.setState(st => ({ added: [c, ...(st.added||[])], modal:null, selected:0, filter:'all' }));
+    }
+  }
+
+  pickFile() { this.setState({ importFile: 'turkana_voters_2026.csv' }); }
+  importNext() {
+    const st = this.state;
+    if (st.importStep < 5) {
+      if (st.importStep === 1 && !st.importFile) { this.pickFile(); return; }
+      if (st.importStep === 3 && !st.attest) return;
+      this.setState({ importStep: st.importStep + 1 });
+    } else {
+      this.setState({ modal:null, importStep:1, importFile:null, attest:false });
+    }
+  }
+  importBack() {
+    const st = this.state;
+    if (st.importStep > 1) this.setState({ importStep: st.importStep - 1 });
+    else this.setState({ modal:null });
+  }
+
+  confirmDelete() {
+    const st = this.state;
+    if (st.deleteMode === 'bulk') {
+      const rm = { ...st.removed };
+      Object.keys(st.sel||{}).forEach(ph => { if (st.sel[ph]) rm[ph] = true; });
+      this.setState({ removed: rm, sel:{}, modal:null, selected:0 });
+    } else {
+      this.setState(s => ({ removed: { ...s.removed, [st.deleteMode]: true }, modal:null, selected:0 }));
+    }
+  }
+
+  badgeFor(c) {
+    const map = {
+      OPTED_IN:  'background:#E7F0EA; color:#0E5A3B; border:1px solid #CDE3D5;',
+      PENDING:   'background:#FBF2DD; color:#9A6A12; border:1px solid #EAD9AE;',
+      OPTED_OUT: 'background:#F1ECE2; color:#857C6B; border:1px solid #E1D7C4;',
+      REVOKED:   'background:#FBEDE9; color:#A23A2E; border:1px solid #F0CFC7;',
+    };
+    return 'display:inline-block; white-space:nowrap; border-radius:6px; padding:3px 9px; font-family:\'IBM Plex Mono\'; font-size:10px; font-weight:600; letter-spacing:.04em; ' + (map[c.consent] || map.PENDING);
+  }
+
+  renderVals() {
+    const s = this.state;
+    const navMk = (active, round, href) => ({
+      href,
+      style: `text-decoration:none; width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;${active ? 'background:#0A3F2A;' : ''}`,
+      dot: `width:9px; height:9px; border-radius:${round ? '50%' : '2px'}; ${active ? 'background:#A23A2E;' : 'border:1.5px solid #B5AC99;'}`
+    });
+    const navIcons = [
+      { label:'Overview', ...navMk(false,false,'Sauti Dashboard.dc.html') },
+      { label:'Supporters', ...navMk(true,true,'Sauti Supporters.dc.html') },
+      { label:'Messages', ...navMk(false,false,'Sauti Messages.dc.html') },
+      { label:'Field Ops', ...navMk(false,false,'Sauti Field Ops.dc.html') },
+      { label:'Events', ...navMk(false,false,'Sauti Events.dc.html') },
+      { label:'Agents', ...navMk(false,true,'Sauti Volunteers.dc.html') },
+      { label:'Geo-Intelligence', ...navMk(false,true,'Sauti Geo-Intelligence.dc.html') },
+      { label:'Donors', ...navMk(false,false,'Sauti Donors.dc.html') },
+    ];
+    const tabBase = 'text-decoration:none; color:#857C6B; padding:14px 0; cursor:pointer;';
+    const tabActive = 'text-decoration:none; color:#0A3F2A; padding:14px 0; border-bottom:2px solid #0A3F2A; font-weight:600; cursor:pointer;';
+    const tabDefs = [['Overview','Sauti Dashboard.dc.html'],['Supporters','Sauti Supporters.dc.html'],['Messages','Sauti Messages.dc.html'],['Field Ops','Sauti Field Ops.dc.html'],['Events','Sauti Events.dc.html'],['Agents','Sauti Volunteers.dc.html'],['Geo-Intelligence','Sauti Geo-Intelligence.dc.html'],['Donors','Sauti Donors.dc.html']];
+    const tabs = tabDefs.map(([label,href]) => ({ label, href, style: label==='Supporters'?tabActive:tabBase }));
+
+    const stats = [
+      { label:'Total Supporters', value:'12,400', sub:'+318 this week', color:'#1C1B18' },
+      { label:'Opted-in', value:'11,210', sub:'90.4% consented', color:'#0E5A3B' },
+      { label:'Pending consent', value:'960', sub:'awaiting reply', color:'#C98A2E' },
+      { label:'Revoked', value:'230', sub:'blocked from messaging', color:'#A23A2E' },
+    ];
+
+    const list = this.allContacts();
+    const counts = { all:list.length, OPTED_IN:0, PENDING:0, REVOKED:0 };
+    list.forEach(c => { counts[c.consent] = (counts[c.consent]||0)+1; });
+    const filDefs = [['all','All'],['OPTED_IN','Opted-in'],['PENDING','Pending'],['REVOKED','Revoked']];
+    const filOn = 'white-space:nowrap; display:inline-flex; align-items:center; gap:5px; background:#0A3F2A; color:#F2EBDC; border:1px solid #0A3F2A; border-radius:7px; padding:6px 11px; font-size:12px; font-weight:600;';
+    const filOff = 'white-space:nowrap; display:inline-flex; align-items:center; gap:5px; background:#FFFFFF; color:#5E5647; border:1px solid #E1D7C4; border-radius:7px; padding:6px 11px; font-size:12px; font-weight:500;';
+    const filters = filDefs.map(([key,label]) => ({ label, count: counts[key]||0, onClick: () => this.set({ filter:key }), style: s.filter===key?filOn:filOff }));
+
+    const visible = list.filter(c => s.filter==='all' || c.consent===s.filter);
+    const selMap = s.sel || {};
+    const cbox = (on) => `width:17px;height:17px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;${on?'background:#0E5A3B;border:1px solid #0E5A3B;':'background:#fff;border:1.5px solid #CFC7B5;'}`;
+    const selectedIdx = Math.min(s.selected, Math.max(0, visible.length - 1));
+    const rows = visible.map((c, i) => {
+      const active = i === selectedIdx;
+      const on = !!selMap[c.phone];
+      return {
+        ...c,
+        onClick: () => this.set({ selected: i }),
+        onToggle: (e) => { e.stopPropagation(); this.setState(st => ({ sel: { ...st.sel, [c.phone]: !st.sel[c.phone] } })); },
+        checkbox: cbox(on), check: on ? '✓' : '',
+        badge: this.badgeFor(c),
+        rowStyle: `display:grid; grid-template-columns:40px 2fr 1.4fr 1.2fr 1fr; align-items:center; padding:12px 18px; border-bottom:1px solid #F4EFE3; ${active ? 'background:#F4EFE3; box-shadow:inset 3px 0 0 #A23A2E;' : ''}`,
+      };
+    });
+
+    const selCount = visible.filter(c => selMap[c.phone]).length;
+    const allOn = visible.length > 0 && visible.every(c => selMap[c.phone]);
+    const onSelectAll = () => {
+      const next = { ...selMap };
+      const target = !allOn;
+      visible.forEach(c => { next[c.phone] = target; });
+      this.set({ sel: next });
+    };
+
+    const c = visible[selectedIdx] || list[0] || this.contacts[0];
+    const consentMap = {
+      OPTED_IN:  { fg:'#0E5A3B', bg:'#F0F6F2', border:'#CDE3D5', icon:'✓', status:'OPTED IN' },
+      PENDING:   { fg:'#9A6A12', bg:'#FCF7EC', border:'#EAD9AE', icon:'◷', status:'PENDING' },
+      OPTED_OUT: { fg:'#857C6B', bg:'#F6F3EC', border:'#E1D7C4', icon:'—', status:'OPTED OUT' },
+      REVOKED:   { fg:'#A23A2E', bg:'#FCF1EE', border:'#F0CFC7', icon:'⊘', status:'REVOKED' },
+    };
+    const cm = consentMap[c.consent] || consentMap.PENDING;
+    const sel = {
+      initials:c.initials, name:c.name, phone:c.phone, ward:c.ward,
+      consentStatus:cm.status, consentFg:cm.fg, consentBg:cm.bg, consentBorder:cm.border, consentIcon:cm.icon,
+      consentChannel:c.channel, consentDate:c.date, source:c.source, tags:c.tags, activity:c.activity,
+    };
+
+    // ===================== MODALS =====================
+    const stop = (e) => e.stopPropagation();
+    const f = s.form || {};
+    const chipOn = 'white-space:nowrap; cursor:pointer; background:#0A3F2A; color:#F2EBDC; border:1px solid #0A3F2A; border-radius:7px; padding:7px 12px; font-size:12px; font-weight:600;';
+    const chipOff = 'white-space:nowrap; cursor:pointer; background:#FFFFFF; color:#5E5647; border:1px solid #E1D7C4; border-radius:7px; padding:7px 12px; font-size:12px; font-weight:500;';
+
+    // add / edit form
+    const phoneStripped = (f.phone || '').replace(/[^\d+]/g, '');
+    const phoneOk = /^(\+?254\d{9}|0\d{9})$/.test(phoneStripped);
+    const phoneEmpty = !f.phone;
+    const wardOpts = ['Kalokol Central','Lodwar Township','Turkwel','Kerio Delta',"Kang'atotha",'Lokichar'];
+    const consentOpts = [['OPTED_IN','Opted-in (in person)'],['PENDING','Send opt-in SMS']];
+    const consentNoteMap = {
+      OPTED_IN: { bg:'#F0F6F2', border:'#CDE3D5', fg:'#0E5A3B', icon:'🔒', note:'Verbal/written consent on record — this contact can be messaged immediately.' },
+      PENDING:  { bg:'#FCF7EC', border:'#EAD9AE', fg:'#9A6A12', icon:'◷', note:'A double opt-in SMS will be sent. The contact stays unmessageable until they reply YES.' },
+    };
+    const cnote = consentNoteMap[f.consent] || consentNoteMap.PENDING;
+    const isEdit = !!s.editingPhone;
+    const addForm = {
+      eyebrow: isEdit ? 'Edit contact' : 'New contact',
+      title: isEdit ? 'Update contact details' : 'Add a supporter',
+      saveLabel: isEdit ? 'Save changes' : 'Add contact',
+      first: f.first, last: f.last, phone: f.phone,
+      onFirst: (e) => this.setForm({ first: e.target.value }),
+      onLast: (e) => this.setForm({ last: e.target.value }),
+      onPhone: (e) => this.setForm({ phone: e.target.value }),
+      phoneHint: phoneEmpty ? 'E.164 format, e.g. +254712004118' : (phoneOk ? '✓ Valid Kenyan number' : '⚠ Doesn\'t look like a valid +254 number'),
+      phoneHintColor: phoneEmpty ? '#857C6B' : (phoneOk ? '#0E5A3B' : '#C98A2E'),
+      wards: wardOpts.map(w => ({ name: w, onClick: () => this.setForm({ ward: w }), style: f.ward === w ? chipOn : chipOff })),
+      consents: consentOpts.map(([key, label]) => ({ label, onClick: () => this.setForm({ consent: key }), style: f.consent === key ? chipOn : chipOff })),
+      consentNoteBg: cnote.bg, consentNoteBorder: cnote.border, consentNoteFg: cnote.fg, consentNoteIcon: cnote.icon, consentNote: cnote.note,
+      onSave: () => this.saveContact(),
+    };
+
+    // import wizard
+    const stepLabels = ['Upload','Map','Consent','Preview','Done'];
+    const importSteps = stepLabels.map((label, idx) => {
+      const n = idx + 1;
+      const done = n < s.importStep, cur = n === s.importStep;
+      const fill = done || cur ? '#0E5A3B' : '#E1D7C4';
+      return {
+        num: done ? '✓' : String(n),
+        label,
+        color: cur ? '#0A3F2A' : '#9A8F7D',
+        dot: `width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-size:11px;font-weight:600;color:#fff;background:${fill};flex-shrink:0;`,
+        bar: n < 5 ? `flex:1;height:2px;min-width:14px;background:${done ? '#0E5A3B' : '#E8E0CF'};` : 'display:none;',
+      };
+    });
+    const importMaps = [
+      { csvCol: 'Full Name', field: 'first_name + last_name', fieldColor:'#0E5A3B' },
+      { csvCol: 'Mobile',    field: 'phone', fieldColor:'#0E5A3B' },
+      { csvCol: 'Location',  field: 'ward', fieldColor:'#0E5A3B' },
+      { csvCol: 'Notes',     field: 'tags', fieldColor:'#857C6B' },
+    ];
+    const importPreview = [
+      { name:'Lokïru Ekal', phone:'+254 712 887 220', ward:'Kalokol Central' },
+      { name:'Esinyen Apolot', phone:'+254 733 091 884', ward:'Turkwel' },
+      { name:'Lochodo Aëmun', phone:'+254 720 445 109', ward:'Lokichar' },
+    ];
+    const attestOk = s.attest;
+    const importNextDisabled = (s.importStep === 3 && !attestOk);
+    const importNextLabels = { 1:'Upload & continue', 2:'Continue', 3:'Continue', 4:'Import 820 contacts', 5:'Done' };
+
+    // delete
+    let deleteTitle, deleteBody, deleteConfirmLabel;
+    if (s.deleteMode === 'bulk') {
+      deleteTitle = `Delete ${selCount} contact${selCount===1?'':'s'}?`;
+      deleteBody = `You're about to permanently remove ${selCount} selected supporter${selCount===1?'':'s'} from this campaign.`;
+      deleteConfirmLabel = `Delete ${selCount}`;
+    } else {
+      const dc = list.find(x => x.phone === s.deleteMode);
+      deleteTitle = `Delete ${dc ? dc.name : 'contact'}?`;
+      deleteBody = `You're about to permanently remove ${dc ? dc.name : 'this contact'} from this campaign.`;
+      deleteConfirmLabel = 'Delete contact';
+    }
+
+    return {
+      navIcons, tabs, stats, filters, rows, sel, visibleCount: visible.length,
+      hasSelection: selCount > 0, selCount,
+      selectAllBox: cbox(allOn), selectAllCheck: allOn ? '✓' : '',
+      onSelectAll,
+      onClearSel: () => this.set({ sel: {} }),
+      onBulkMessage: () => {}, onBulkTag: () => {}, onBulkExport: () => {},
+      onBulkDelete: () => this.set({ modal:'delete', deleteMode:'bulk' }),
+      // modal flags + actions
+      stop,
+      modalAdd: s.modal === 'add',
+      modalImport: s.modal === 'import',
+      modalDelete: s.modal === 'delete',
+      onOpenAdd: () => this.openAdd(),
+      onOpenEdit: () => this.openEdit(c),
+      onOpenImport: () => this.setState({ modal:'import', importStep:1, importFile:null, attest:false }),
+      onCloseModal: () => this.set({ modal: null }),
+      addForm,
+      // import
+      importSteps,
+      importIs1: s.importStep === 1, importIs2: s.importStep === 2, importIs3: s.importStep === 3, importIs4: s.importStep === 4, importIs5: s.importStep === 5,
+      importFileName: s.importFile || 'Drop a CSV here or click to choose',
+      importFileHint: s.importFile ? 'Ready — 866 rows detected' : 'UTF-8 CSV, comma-separated',
+      onPickFile: () => this.pickFile(),
+      importDetected: '4', importMaps,
+      attestBox: cbox(attestOk), attestCheck: attestOk ? '✓' : '',
+      onToggleAttest: () => this.setState(st => ({ attest: !st.attest })),
+      importValid: '820', importDupes: '34', importInvalid: '12', importPreview,
+      onImportNext: () => this.importNext(),
+      onImportBack: () => this.importBack(),
+      importNextLabel: importNextLabels[s.importStep],
+      importBackLabel: s.importStep === 1 ? 'Cancel' : 'Back',
+      importNextBg: importNextDisabled ? '#A9BBAF' : '#0E5A3B',
+      // delete
+      deleteTitle, deleteBody, deleteConfirmLabel,
+      onConfirmDelete: () => this.confirmDelete(),
+    };
+  }
+}
+</script>
+</body>
+</html>

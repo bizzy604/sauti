@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  .ssc-nav { transition: background .14s ease; }
+  .ssc-nav:hover { background: #F4EFE3; }
+  .ssc-btn { transition: filter .14s ease, transform .08s ease; }
+  .ssc-btn:hover { filter: brightness(1.06); }
+  .ssc-btn:active { transform: translateY(1px); }
+  .ssc-key { transition: background .1s ease, transform .06s ease; cursor: pointer; user-select: none; }
+  .ssc-key:hover { background: #3A3A3A; }
+  .ssc-key:active { transform: translateY(1px); background: #4A4A4A; }
+  .ssc-row:hover { background: #FBF8F1; }
+</style>
+</helmet>
+
+<div style="min-height:100vh; background:#FBFAF6; font-family:'Public Sans',sans-serif; color:#1C1B18; display:flex;">
+
+  <!-- ICON RAIL -->
+  <aside style="width:76px; flex-shrink:0; background:#FFFFFF; border-right:1px solid #E8E3D6; display:flex; flex-direction:column; align-items:center; padding:18px 0; gap:7px; position:sticky; top:0; height:100vh;">
+    <a href="Sauti Dashboard.dc.html" style="text-decoration:none; width:42px; height:42px; border-radius:10px; background:#0A3F2A; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:23px; color:#F2EBDC; margin-bottom:16px;">S</a>
+    <sc-for list="{{ navIcons }}" as="item" hint-placeholder-count="6">
+      <a class="ssc-nav" href="{{ item.href }}" title="{{ item.label }}" style="{{ item.style }}"><span style="{{ item.dot }}"></span></a>
+    </sc-for>
+    <div style="flex:1;"></div>
+    <div class="ssc-nav" title="Settings" style="width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;"><span style="width:9px;height:9px;border-radius:50%;border:1.5px solid #B5AC99;"></span></div>
+    <div style="width:36px; height:36px; border-radius:9px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:#F2EBDC; cursor:pointer;">AL</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main style="flex:1; display:flex; flex-direction:column; min-width:0;">
+    <header style="display:flex; align-items:center; gap:16px; padding:16px 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; position:sticky; top:0; z-index:5;">
+      <div style="display:flex; align-items:center; gap:11px; cursor:pointer;">
+        <div style="width:9px; height:9px; border-radius:50%; background:#5BBF8A; box-shadow:0 0 0 3px rgba(91,191,138,.18);"></div>
+        <div>
+          <div style="font-family:'Spectral',serif; font-weight:700; font-size:17px; line-height:1;">Ekusi Lore — Senate 2027</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; color:#857C6B; margin-top:3px;">TURKANA COUNTY · ACTIVE · 412 DAYS TO POLL</div>
+        </div>
+        <span style="color:#B5AC99; margin-left:4px;">⌄</span>
+      </div>
+      <div style="flex:1;"></div>
+      <div style="display:flex; align-items:center; gap:7px; background:#E7F0EA; border:1px solid #CDE3D5; border-radius:20px; padding:6px 13px; font-size:11px; color:#0E5A3B; font-weight:600;"><span style="width:7px;height:7px;border-radius:50%;background:#5BBF8A;"></span>USSD *384# LIVE</div>
+      <div style="width:34px; height:34px; border-radius:8px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; color:#F2EBDC;">AL</div>
+    </header>
+
+    <div style="display:flex; gap:28px; padding:0 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; font-size:13.5px;">
+      <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="6">
+        <a href="{{ tab.href }}" style="{{ tab.style }}">{{ tab.label }}</a>
+      </sc-for>
+    </div>
+
+    <div style="padding:24px 32px 40px; display:grid; grid-template-columns:380px 1fr; gap:28px; align-items:start; max-width:1620px; width:100%;">
+
+      <!-- LEFT: agent interface -->
+      <div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#A23A2E; margin-bottom:5px;">Field Agent Interface</div>
+        <h1 style="font-family:'Spectral',serif; font-weight:700; font-size:24px; margin:0 0 14px;">{{ chanTitle }}</h1>
+
+        <!-- channel toggle -->
+        <div style="display:flex; gap:4px; background:#F4EFE3; padding:4px; border-radius:9px; margin-bottom:18px; width:fit-content;">
+          <span class="ssc-key" onClick="{{ onUssd }}" style="{{ tabUssd }}">📟 USSD</span>
+          <span class="ssc-key" onClick="{{ onWa }}" style="{{ tabWa }}">💬 WhatsApp bot</span>
+        </div>
+
+        <!-- USSD PHONE -->
+        <sc-if value="{{ isUssd }}" hint-placeholder-val="{{ true }}">
+        <div style="width:280px; margin:0 auto; background:#1C1C1C; border-radius:30px; padding:16px 16px 22px; box-shadow:0 18px 40px rgba(0,0,0,.28); border:1px solid #2A2A2A;">
+          <div style="text-align:center; color:#6A6A6A; font-family:'IBM Plex Mono'; font-size:9px; letter-spacing:.2em; margin-bottom:10px;">SAUTI · NOKIA</div>
+          <!-- LCD -->
+          <div style="background:#C3D9C0; border-radius:6px; padding:14px 13px; min-height:178px; display:flex; flex-direction:column; box-shadow:inset 0 2px 6px rgba(0,0,0,.25);">
+            <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono'; font-size:8.5px; color:#3C5238; margin-bottom:9px;"><span>▮▮▮ Safaricom</span><span>{{ clock }}</span></div>
+            <div style="flex:1; font-family:'IBM Plex Mono'; font-size:12px; line-height:1.5; color:#1E3019; white-space:pre-wrap;">{{ screenText }}</div>
+            <div style="font-family:'IBM Plex Mono'; font-size:12px; color:#1E3019; border-top:1px dashed #8FA98B; padding-top:7px; margin-top:7px; min-height:20px;">{{ inputLine }}</div>
+            <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono'; font-size:9px; color:#3C5238; margin-top:8px;"><span>{{ softLeft }}</span><span>{{ softRight }}</span></div>
+          </div>
+          <!-- keypad -->
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:14px;">
+            <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+              <div class="ssc-key" onClick="{{ k.onClick }}" style="background:#2E2E2E; border-radius:9px; padding:9px 0; text-align:center; color:#EDEDED;">
+                <div style="font-size:16px; font-weight:600; line-height:1;">{{ k.main }}</div>
+                <div style="font-size:7.5px; color:#8A8A8A; letter-spacing:.08em; height:9px;">{{ k.sub }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <!-- soft keys -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:11px;">
+            <div class="ssc-key" onClick="{{ onCall }}" style="background:#1E7A45; border-radius:9px; padding:11px 0; text-align:center; color:#EAFBEF; font-size:12px; font-weight:600;">{{ callLabel }}</div>
+            <div class="ssc-key" onClick="{{ onEnd }}" style="background:#A23A2E; border-radius:9px; padding:11px 0; text-align:center; color:#FBEAE6; font-size:12px; font-weight:600;">{{ endLabel }}</div>
+          </div>
+        </div>
+        <div style="text-align:center; margin-top:14px; font-family:'IBM Plex Mono'; font-size:10.5px; color:#9A8F7D;">{{ stepHint }}</div>
+        </sc-if>
+
+        <!-- WHATSAPP BOT -->
+        <sc-if value="{{ isWa }}" hint-placeholder-val="{{ false }}">
+        <div style="width:280px; margin:0 auto; background:#0B141A; border-radius:30px; padding:14px 12px 18px; box-shadow:0 18px 40px rgba(0,0,0,.28); border:1px solid #20303A;">
+          <!-- wa header -->
+          <div style="display:flex; align-items:center; gap:9px; padding:6px 8px 12px; border-bottom:1px solid #20303A;">
+            <div style="width:32px; height:32px; border-radius:50%; background:#0E5A3B; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:15px; color:#F2EBDC;">S</div>
+            <div style="flex:1;"><div style="font-size:13px; font-weight:600; color:#E9EDEF;">Sauti Field Bot</div><div style="font-family:'IBM Plex Mono'; font-size:9px; color:#5BBF8A;">online</div></div>
+            <span style="color:#8696A0; font-size:15px;">⋮</span>
+          </div>
+          <!-- chat -->
+          <div style="min-height:300px; max-height:300px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:12px 6px; background:#0B141A;">
+            <sc-for list="{{ chat }}" as="m" hint-placeholder-count="4">
+              <div style="{{ m.wrap }}"><div style="{{ m.bubble }}">{{ m.text }}<span style="display:block; font-family:'IBM Plex Mono'; font-size:8px; text-align:right; margin-top:3px; opacity:.6;">{{ m.time }}</span></div></div>
+            </sc-for>
+          </div>
+          <!-- quick replies -->
+          <div style="display:flex; gap:6px; flex-wrap:wrap; padding:8px 6px 4px;">
+            <sc-for list="{{ waReplies }}" as="q" hint-placeholder-count="3">
+              <span class="ssc-key" onClick="{{ q.onClick }}" style="background:#1F2C33; color:#8BD0F0; border:1px solid #2A3942; border-radius:16px; padding:7px 12px; font-size:11.5px; font-weight:500;">{{ q.label }}</span>
+            </sc-for>
+          </div>
+        </div>
+        <div style="text-align:center; margin-top:14px; font-family:'IBM Plex Mono'; font-size:10.5px; color:#9A8F7D;">{{ waHint }}</div>
+        </sc-if>
+      </div>
+
+      <!-- RIGHT: manager view -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <!-- stat band -->
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px;">
+          <sc-for list="{{ stats }}" as="st" hint-placeholder-count="4">
+            <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:12px; padding:15px 17px;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">{{ st.label }}</div>
+              <div style="font-weight:700; font-size:24px; margin:6px 0 3px; letter-spacing:-.02em; color:{{ st.color }};">{{ st.value }}</div>
+              <div style="font-size:11px; color:#857C6B;">{{ st.sub }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:20px; align-items:start;">
+          <!-- live logs -->
+          <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden;">
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:15px 20px 12px; border-bottom:1px solid #EEE8DA;">
+              <div style="font-family:'Spectral',serif; font-weight:600; font-size:16px;">Incoming Field Logs</div>
+              <span style="display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:#0E5A3B;"><span style="width:7px;height:7px;border-radius:50%;background:#5BBF8A;"></span>LIVE</span>
+            </div>
+            <sc-for list="{{ logs }}" as="l" hint-placeholder-count="6">
+              <div class="ssc-row" onClick="{{ l.onClick }}" style="display:flex; gap:12px; padding:13px 20px; border-bottom:1px solid #F4EFE3; cursor:pointer;">
+                <div style="width:30px;height:30px;border-radius:7px;background:{{ l.avBg }};color:{{ l.avFg }};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;">{{ l.initials }}</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:13px;"><strong>{{ l.name }}</strong> · {{ l.type }}</div>
+                  <div style="font-size:11.5px; color:#857C6B; margin-top:2px;">{{ l.detail }}</div>
+                </div>
+                <div style="text-align:right; flex-shrink:0;">
+                  <div style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D;">{{ l.time }}</div>
+                  <span style="{{ l.chip }}">{{ l.chipLabel }}</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <!-- agent roster + whatsapp -->
+          <div style="display:flex; flex-direction:column; gap:20px;">
+            <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden;">
+              <div style="padding:15px 20px 12px; font-family:'Spectral',serif; font-weight:600; font-size:16px; border-bottom:1px solid #EEE8DA; display:flex; justify-content:space-between; align-items:center;">Agent Roster <span style="font-family:'IBM Plex Mono'; font-size:10px; color:#857C6B; font-weight:400;">45 ACTIVE</span></div>
+              <sc-for list="{{ roster }}" as="r" hint-placeholder-count="4">
+                <div class="ssc-row" onClick="{{ r.onClick }}" style="display:flex; align-items:center; gap:11px; padding:11px 20px; border-bottom:1px solid #F4EFE3; cursor:pointer;">
+                  <span style="width:8px;height:8px;border-radius:50%;background:{{ r.dot }};flex-shrink:0;"></span>
+                  <div style="flex:1; min-width:0;"><div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ r.name }}</div><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D;">{{ r.ward }} · {{ r.role }}</div></div>
+                  <div style="text-align:right;"><div style="font-weight:700; font-size:14px;">{{ r.logs }}</div><div style="font-family:'IBM Plex Mono'; font-size:9px; color:#857C6B;">LOGS</div></div>
+                </div>
+              </sc-for>
+            </div>
+
+            <!-- whatsapp bot alt -->
+            <div style="background:#0A3F2A; border-radius:14px; padding:18px 20px; color:#F2EBDC;">
+              <div style="display:flex; align-items:center; gap:8px; font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#7FA890; margin-bottom:9px;"><span style="width:7px;height:7px;border-radius:50%;background:#5BBF8A;"></span>Alternative · Smartphone</div>
+              <div style="font-family:'Spectral',serif; font-weight:700; font-size:18px;">WhatsApp Bot</div>
+              <div style="font-size:12.5px; color:#C7D2C9; margin-top:5px; line-height:1.45;">Agents with smartphones log the same reports — plus GPS location share to auto-resolve their ward.</div>
+              <div style="display:flex; gap:10px; margin-top:13px; font-family:'IBM Plex Mono'; font-size:11px;">
+                <span style="background:rgba(255,255,255,.08); border-radius:6px; padding:6px 10px;">22 via USSD</span>
+                <span style="background:rgba(255,255,255,.08); border-radius:6px; padding:6px 10px;">23 via WhatsApp</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ====================== AGENT DETAIL DRAWER ====================== -->
+  <sc-if value="{{ modalAgent }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onClose }}" style="position:fixed; inset:0; background:rgba(20,17,13,.42); backdrop-filter:blur(2px); display:flex; align-items:stretch; justify-content:flex-end; z-index:62;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; width:400px; max-width:100%; height:100%; overflow-y:auto; box-shadow:-12px 0 40px rgba(0,0,0,.22);">
+      <div style="background:#0A3F2A; padding:24px 24px 20px; color:#F2EBDC;">
+        <div style="display:flex; align-items:center; gap:13px;">
+          <div style="width:50px;height:50px;border-radius:13px;background:#A23A2E;color:#F2EBDC;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;">{{ agent.initials }}</div>
+          <div>
+            <div style="font-family:'Spectral',serif; font-weight:700; font-size:20px; line-height:1.1;">{{ agent.name }}</div>
+            <div style="font-family:'IBM Plex Mono'; font-size:11px; color:#9DB3A4; margin-top:4px;">{{ agent.role }} · {{ agent.ward }}</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:7px; margin-top:15px; font-family:'IBM Plex Mono'; font-size:11px; color:#9DB3A4;"><span style="width:8px;height:8px;border-radius:50%;background:{{ agent.dot }};"></span>{{ agent.statusText }}</div>
+      </div>
+      <div style="padding:20px 24px;">
+        <div style="display:flex; gap:11px; margin-bottom:20px;">
+          <div style="flex:1; background:#FFFFFF; border:1px solid #E8E3D6; border-radius:11px; padding:13px 14px;"><div style="font-family:'IBM Plex Mono'; font-size:9px; letter-spacing:.06em; color:#857C6B;">LOGS · 30D</div><div style="font-weight:700; font-size:21px; margin-top:4px;">{{ agent.logs }}</div></div>
+          <div style="flex:1; background:#FFFFFF; border:1px solid #E8E3D6; border-radius:11px; padding:13px 14px;"><div style="font-family:'IBM Plex Mono'; font-size:9px; letter-spacing:.06em; color:#857C6B;">REACHED</div><div style="font-weight:700; font-size:21px; margin-top:4px;">{{ agent.reached }}</div></div>
+        </div>
+        <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin-bottom:12px;">Recent activity</div>
+        <sc-for list="{{ agent.activity }}" as="a" hint-placeholder-count="3">
+          <div style="display:flex; gap:11px; padding:10px 0; border-bottom:1px solid #F4EFE3;">
+            <div style="width:7px;height:7px;border-radius:50%;background:{{ a.dot }};margin-top:5px;flex-shrink:0;"></div>
+            <div style="flex:1;"><div style="font-size:12.5px;">{{ a.text }}</div><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D; margin-top:1px;">{{ a.when }}</div></div>
+          </div>
+        </sc-for>
+        <div style="display:flex; gap:9px; margin-top:18px;">
+          <a href="Sauti Messages.dc.html" class="ssc-btn" style="flex:1; text-align:center; text-decoration:none; border:none; background:#0E5A3B; color:#F2EBDC; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:11px; border-radius:9px; cursor:pointer;">Message agent →</a>
+          <button class="ssc-btn" onClick="{{ onClose }}" style="border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:11px 16px; border-radius:9px; cursor:pointer;">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ====================== INCIDENT ESCALATION MODAL ====================== -->
+  <sc-if value="{{ modalIncident }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onClose }}" style="position:fixed; inset:0; background:rgba(20,17,13,.46); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:64; padding:24px;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; border-radius:18px; width:520px; max-width:100%; box-shadow:0 24px 60px rgba(0,0,0,.3);">
+      <div style="padding:22px 26px 16px; border-bottom:1px solid #E8E3D6;">
+        <div style="display:flex; align-items:center; gap:9px; margin-bottom:8px;">
+          <span style="{{ incident.sevBadge }}">{{ incident.sevLabel }}</span>
+          <span style="font-family:'IBM Plex Mono'; font-size:10px; color:#857C6B;">{{ incident.channel }} · {{ incident.time }}</span>
+        </div>
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:20px;">{{ incident.title }}</div>
+        <div style="font-size:12.5px; color:#756B5C; margin-top:6px;">Reported by {{ incident.agent }} · {{ incident.ward }}</div>
+      </div>
+      <div style="padding:18px 26px;">
+        <div style="background:#FCF1EE; border:1px solid #F0CFC7; border-radius:11px; padding:13px 15px; font-size:12.5px; color:#8A2D22; line-height:1.5; margin-bottom:18px;">"{{ incident.detail }}"</div>
+        <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin-bottom:10px;">Escalate to</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <sc-for list="{{ incident.routes }}" as="r" hint-placeholder-count="3">
+            <div class="ssc-row" onClick="{{ r.onClick }}" style="{{ r.style }}">
+              <div style="width:32px;height:32px;border-radius:8px;background:{{ r.bg }};color:{{ r.fg }};display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;">{{ r.icon }}</div>
+              <div style="flex:1;"><div style="font-size:13px; font-weight:600;">{{ r.name }}</div><div style="font-family:'IBM Plex Mono'; font-size:10.5px; color:#9A8F7D;">{{ r.desc }}</div></div>
+              <span style="{{ r.check }}">{{ r.checkMark }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex; gap:11px; padding:16px 26px 22px;">
+        <button class="ssc-btn" onClick="{{ onClose }}" style="flex:1; border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; font-family:'Public Sans'; font-weight:600; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">Cancel</button>
+        <button class="ssc-btn" onClick="{{ incident.onEscalate }}" style="{{ incident.escalateStyle }}">{{ incident.escalateLabel }}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:960}}">
+class Component extends DCLogic {
+  state = {
+    step: 0, buffer: '', pin: '', contacts: '', logType: '', sentiment: '',
+    channel: 'ussd',            // ussd | wa
+    waStep: 0, waLog: {},       // WhatsApp bot progress
+    modal: null,                // null | agent | incident
+    selAgent: 0, selIncident: 1,
+    routes: {},                 // escalation route -> selected
+  };
+
+  set(p){ this.setState(p); }
+
+  // ---- WhatsApp bot flow ----
+  waPick(value) {
+    const st = this.state;
+    if (st.waStep === 0) this.setState({ waStep: 1, waLog: { type: value } });
+    else if (st.waStep === 1) this.setState({ waStep: 2, waLog: { ...st.waLog, count: value } });
+    else if (st.waStep === 2) this.setState({ waStep: 3, waLog: { ...st.waLog, sentiment: value } });
+    else this.setState({ waStep: 0, waLog: {} });
+  }
+  toggleRoute(key) {
+    this.setState(s => ({ routes: { ...s.routes, [key]: !s.routes[key] } }));
+  }
+
+  press(key) {
+    const s = this.state;
+    if (s.step === 0) {
+      // dialing
+      this.setState(st => ({ buffer: st.buffer + key }));
+    } else if (s.step === 1) {
+      // PIN entry (max 6)
+      if (s.buffer.length < 6) this.setState(st => ({ buffer: st.buffer + key }));
+    } else if (s.step === 2) {
+      // campaign menu — '1' selects
+      if (key === '1') this.setState({ step: 3, buffer: '' });
+    } else if (s.step === 3) {
+      // log type menu 1-4
+      const types = { '1':'Canvassing', '2':'Rally', '3':'Incident', '4':'Other' };
+      if (types[key]) this.setState({ step: 4, logType: types[key], buffer: '' });
+    } else if (s.step === 4) {
+      // numeric contacts
+      this.setState(st => ({ buffer: st.buffer + key }));
+    } else if (s.step === 5) {
+      const sent = { '1':'Positive', '2':'Neutral', '3':'Negative' };
+      if (sent[key]) this.setState({ step: 6, sentiment: sent[key], buffer: '' });
+    }
+  }
+
+  call() {
+    const s = this.state;
+    if (s.step === 0) {
+      this.setState({ step: 1, buffer: '' });
+    } else if (s.step === 1 && s.buffer.length >= 4) {
+      this.setState({ step: 2, pin: s.buffer, buffer: '' });
+    } else if (s.step === 4 && s.buffer.length >= 1) {
+      this.setState({ step: 5, contacts: s.buffer, buffer: '' });
+    }
+  }
+
+  end() {
+    this.setState({ step: 0, buffer: '', pin: '', contacts: '', logType: '', sentiment: '' });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const navMk = (active, round, href) => ({
+      href,
+      style: `text-decoration:none; width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;${active ? 'background:#0A3F2A;' : ''}`,
+      dot: `width:9px; height:9px; border-radius:${round ? '50%' : '2px'}; ${active ? 'background:#A23A2E;' : 'border:1.5px solid #B5AC99;'}`
+    });
+    const navIcons = [
+      { label:'Overview', ...navMk(false,false,'Sauti Dashboard.dc.html') },
+      { label:'Supporters', ...navMk(false,true,'Sauti Supporters.dc.html') },
+      { label:'Messages', ...navMk(false,false,'Sauti Messages.dc.html') },
+      { label:'Field Ops', ...navMk(true,false,'Sauti Field Ops.dc.html') },
+      { label:'Events', ...navMk(false,false,'Sauti Events.dc.html') },
+      { label:'Agents', ...navMk(false,true,'Sauti Volunteers.dc.html') },
+      { label:'Geo-Intelligence', ...navMk(false,true,'Sauti Geo-Intelligence.dc.html') },
+      { label:'Donors', ...navMk(false,false,'Sauti Donors.dc.html') },
+    ];
+    const tabBase = 'text-decoration:none; color:#857C6B; padding:14px 0; cursor:pointer;';
+    const tabActive = 'text-decoration:none; color:#0A3F2A; padding:14px 0; border-bottom:2px solid #0A3F2A; font-weight:600; cursor:pointer;';
+    const tabDefs = [['Overview','Sauti Dashboard.dc.html'],['Supporters','Sauti Supporters.dc.html'],['Messages','Sauti Messages.dc.html'],['Field Ops','Sauti Field Ops.dc.html'],['Events','Sauti Events.dc.html'],['Agents','Sauti Volunteers.dc.html'],['Geo-Intelligence','Sauti Geo-Intelligence.dc.html'],['Donors','Sauti Donors.dc.html']];
+    const tabs = tabDefs.map(([label,href]) => ({ label, href, style: label==='Field Ops'?tabActive:tabBase }));
+
+    // ----- USSD screen state machine -----
+    let screenText = '', inputLine = '', softLeft = '', softRight = '', stepHint = '', callLabel = 'Call', endLabel = 'End';
+    if (s.step === 0) {
+      screenText = 'Enter number to dial the Sauti field shortcode.';
+      inputLine = s.buffer || '*384#';
+      softLeft = 'Clear'; softRight = 'Call';
+      callLabel = 'Call'; stepHint = 'Type *384# then press Call';
+    } else if (s.step === 1) {
+      screenText = 'Sauti Campaign Tools.\nEnter your 6-digit PIN:';
+      inputLine = '•'.repeat(s.buffer.length) || '_';
+      softLeft = 'Back'; softRight = 'OK';
+      callLabel = 'OK'; stepHint = 'Tap digits, then OK';
+    } else if (s.step === 2) {
+      screenText = 'Select Campaign:\n1. Ekusi Lore Senate 2027';
+      inputLine = 'Press 1';
+      softLeft = 'Back'; softRight = 'Select';
+      callLabel = 'OK'; stepHint = 'Press 1 to choose the campaign';
+    } else if (s.step === 3) {
+      screenText = 'Log Type:\n1=Canvassing  2=Rally\n3=Incident    4=Other';
+      inputLine = 'Press 1–4';
+      softLeft = 'Back'; softRight = 'Select';
+      callLabel = 'OK'; stepHint = 'Pick a log type (1–4)';
+    } else if (s.step === 4) {
+      screenText = 'Contacts reached today?\n(Enter a number)';
+      inputLine = s.buffer || '_';
+      softLeft = 'Clear'; softRight = 'OK';
+      callLabel = 'OK'; stepHint = 'Type a number, then OK';
+    } else if (s.step === 5) {
+      screenText = 'Sentiment in the area?\n1=Positive 2=Neutral\n3=Negative';
+      inputLine = 'Press 1–3';
+      softLeft = 'Back'; softRight = 'Select';
+      callLabel = 'OK'; stepHint = 'Choose sentiment (1–3)';
+    } else if (s.step === 6) {
+      screenText = `Logged!\n${s.logType}: ${s.contacts} contacts,\n${s.sentiment}.\nWard: Kalokol Central.`;
+      inputLine = 'Session ended';
+      softLeft = ''; softRight = 'Exit';
+      callLabel = 'Replay'; endLabel = 'Done';
+      stepHint = '✓ Manager sees this within 5 seconds';
+    }
+    // step6 Replay
+    const onCall = s.step === 6 ? () => this.end() : () => this.call();
+
+    const keyDefs = [
+      ['1',''],['2','ABC'],['3','DEF'],
+      ['4','GHI'],['5','JKL'],['6','MNO'],
+      ['7','PQRS'],['8','TUV'],['9','WXYZ'],
+      ['*',''],['0','+'],['#',''],
+    ];
+    const keys = keyDefs.map(([main, sub]) => ({ main, sub, onClick: () => this.press(main) }));
+
+    const clock = '14:32';
+
+    // ----- manager view -----
+    const stats = [
+      { label:'Logs today', value:'214', sub:'+38 last hour', color:'#1C1B18' },
+      { label:'Active agents', value:'45', sub:'22 wards', color:'#1C1B18' },
+      { label:'Avg log time', value:'1:48', sub:'under 2 min target', color:'#0E5A3B' },
+      { label:'Open incidents', value:'3', sub:'1 needs review', color:'#A23A2E' },
+    ];
+
+    const chip = (ch) => 'font-family:\'IBM Plex Mono\'; font-size:9px; font-weight:600; border-radius:4px; padding:1px 5px; ' + (ch==='USSD' ? 'background:#E7F0EA; color:#0E5A3B;' : 'background:#E6EEF5; color:#2A6F9E;');
+    const logsRaw = [
+      { initials:'EM', avBg:'#E7F0EA', avFg:'#0E5A3B', name:'Ekitela Emaniman', type:'Canvassing', detail:'Kalokol Central · 47 reached · Positive', time:'2m', channel:'USSD', incident:false },
+      { initials:'NL', avBg:'#FBEDE9', avFg:'#A23A2E', name:'Nakwawi Lochoro', type:'Incident', detail:'Lodwar Township · water shortage at rally site', time:'9m', channel:'WHATSAPP', incident:true },
+      { initials:'JN', avBg:'#E7F0EA', avFg:'#0E5A3B', name:'Joseph Ngikatap', type:'Rally', detail:'Turkwel · 1,240 attended · Positive', time:'23m', channel:'WHATSAPP', incident:false },
+      { initials:'AA', avBg:'#F6EFD9', avFg:'#C98A2E', name:'Asha Akolong', type:'Canvassing', detail:'Kerio Delta · 31 reached · Neutral', time:'41m', channel:'USSD', incident:false },
+      { initials:'PL', avBg:'#E7F0EA', avFg:'#0E5A3B', name:'Peter Lokwawi', type:'Canvassing', detail:'Lokichar · 52 reached · Positive', time:'58m', channel:'USSD', incident:false },
+      { initials:'GE', avBg:'#F6EFD9', avFg:'#C98A2E', name:'Grace Ewoi', type:'Other', detail:"Kang'atotha · requested more posters", time:'1h', channel:'WHATSAPP', incident:false },
+    ];
+    const logs = logsRaw.map((l, i) => ({
+      ...l, chip: chip(l.channel), chipLabel: l.channel === 'USSD' ? 'USSD' : 'WA',
+      onClick: () => { if (l.incident) this.setState({ modal:'incident', selIncident:i }); },
+    }));
+
+    const rosterRaw = [
+      { dot:'#5BBF8A', name:'Joseph Ngikatap', ward:'Turkwel', role:'ORGANISER', logs:'18', reached:'412', statusText:'Active · last seen 23m ago',
+        activity:[{dot:'#0E5A3B',text:'Rally headcount · 1,240',when:'23m ago'},{dot:'#0E5A3B',text:'Canvassing · 64 reached',when:'Yesterday'},{dot:'#C98A2E',text:'Requested 200 more flyers',when:'2 days ago'}] },
+      { dot:'#5BBF8A', name:'Ekitela Emaniman', ward:'Kalokol', role:'CANVASSER', logs:'14', reached:'389', statusText:'Active · last seen 2m ago',
+        activity:[{dot:'#0E5A3B',text:'Canvassing · 47 reached · Positive',when:'2m ago'},{dot:'#0E5A3B',text:'Voter reg drive · 30 signed',when:'6 days ago'}] },
+      { dot:'#C98A2E', name:'Asha Akolong', ward:'Kerio Delta', role:'CANVASSER', logs:'7', reached:'168', statusText:'Idle · last seen 41m ago',
+        activity:[{dot:'#C98A2E',text:'Canvassing · 31 reached · Neutral',when:'41m ago'},{dot:'#0E5A3B',text:'Door-to-door · 22 reached',when:'3 days ago'}] },
+      { dot:'#B5AC99', name:'Grace Ewoi', ward:"Kang'atotha", role:'CANVASSER', logs:'2', reached:'48', statusText:'Quiet · last seen 1h ago',
+        activity:[{dot:'#857C6B',text:'Requested more posters',when:'1h ago'},{dot:'#857C6B',text:'Onboarded to USSD',when:'5 days ago'}] },
+    ];
+    const roster = rosterRaw.map((r, i) => ({ ...r, onClick: () => this.setState({ modal:'agent', selAgent:i }) }));
+
+    // ---- channel toggle ----
+    const tabOn = 'border-radius:7px; padding:8px 13px; font-size:12.5px; font-weight:600; background:#FFFFFF; color:#0A3F2A; box-shadow:0 1px 2px rgba(0,0,0,.08);';
+    const tabOff = 'border-radius:7px; padding:8px 13px; font-size:12.5px; font-weight:600; color:#857C6B;';
+    const isUssd = s.channel === 'ussd';
+    const chanTitle = isUssd ? 'USSD Logger' : 'WhatsApp Field Bot';
+
+    // ---- WhatsApp bot chat ----
+    const meWrap = 'display:flex; justify-content:flex-end;';
+    const botWrap = 'display:flex; justify-content:flex-start;';
+    const meBubble = 'max-width:80%; background:#005C4B; color:#E9EDEF; border-radius:10px 10px 2px 10px; padding:8px 11px; font-size:12.5px; line-height:1.4;';
+    const botBubble = 'max-width:82%; background:#1F2C33; color:#E9EDEF; border-radius:10px 10px 10px 2px; padding:8px 11px; font-size:12.5px; line-height:1.4;';
+    const chat = [{ wrap:botWrap, bubble:botBubble, text:'Habari! I\'m the Sauti field bot. What are you logging today?', time:'14:30' }];
+    let waReplies = [];
+    const wl = s.waLog;
+    if (s.waStep >= 1) chat.push({ wrap:meWrap, bubble:meBubble, text: wl.type, time:'14:30' });
+    if (s.waStep === 1) { chat.push({ wrap:botWrap, bubble:botBubble, text:'Got it. How many people did you reach?', time:'14:30' }); waReplies = [{label:'Under 25',value:'18 reached'},{label:'25–50',value:'42 reached'},{label:'50+',value:'63 reached'}]; }
+    if (s.waStep >= 2) chat.push({ wrap:meWrap, bubble:meBubble, text: wl.count, time:'14:31' });
+    if (s.waStep === 2) { chat.push({ wrap:botWrap, bubble:botBubble, text:'And the mood on the ground?', time:'14:31' }); waReplies = [{label:'😀 Positive',value:'Positive'},{label:'😐 Neutral',value:'Neutral'},{label:'☹ Negative',value:'Negative'}]; }
+    if (s.waStep >= 3) {
+      chat.push({ wrap:meWrap, bubble:meBubble, text: wl.sentiment, time:'14:31' });
+      chat.push({ wrap:botWrap, bubble:botBubble, text:`✓ Logged: ${wl.type}, ${wl.count}, ${wl.sentiment}. Ward auto-set to Turkwel from your GPS. Asante!`, time:'14:31' });
+      waReplies = [{label:'Log another',value:'reset'}];
+    }
+    if (s.waStep === 0) waReplies = [{label:'📋 Canvassing',value:'Canvassing'},{label:'🎤 Rally',value:'Rally'},{label:'⚠ Incident',value:'Incident'}];
+    const waRepliesOut = waReplies.map(q => ({ label: q.label, onClick: () => this.waPick(q.value) }));
+    const waHint = s.waStep >= 3 ? '✓ Same log, richer data — GPS sets the ward automatically' : 'Tap a reply — the bot guides the agent, no typing needed';
+
+    // ---- agent detail ----
+    const ag = rosterRaw[s.selAgent] || rosterRaw[0];
+    const agent = { initials: ag.name.split(' ').map(w=>w[0]).slice(0,2).join(''), name: ag.name, role: ag.role, ward: ag.ward, dot: ag.dot, statusText: ag.statusText, logs: ag.logs, reached: ag.reached, activity: ag.activity };
+
+    // ---- incident escalation ----
+    const inc = logsRaw[s.selIncident] || logsRaw[1];
+    const routeDefs = [
+      { key:'security', icon:'🛡', name:'County Security Desk', desc:'Police liaison · 24/7', bg:'#FBEDE9', fg:'#A23A2E' },
+      { key:'ops', icon:'📋', name:'Campaign Ops Lead', desc:'Akiru Lokol · Manager', bg:'#E7F0EA', fg:'#0E5A3B' },
+      { key:'legal', icon:'⚖', name:'Legal / IEBC Agent', desc:'For electoral violations', bg:'#EDE8F3', fg:'#6B4FA0' },
+    ];
+    const anyRoute = routeDefs.some(r => s.routes[r.key]);
+    const routes = routeDefs.map(r => {
+      const on = !!s.routes[r.key];
+      return { ...r, onClick: () => this.toggleRoute(r.key),
+        style: `display:flex; align-items:center; gap:12px; padding:11px 13px; border:1px solid ${on?'#0A3F2A':'#E8E3D6'}; border-radius:11px; cursor:pointer; ${on?'background:#F0F6F2;':'background:#FFFFFF;'}`,
+        check: `width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;${on?'background:#0E5A3B;':'background:#fff;border:1.5px solid #CFC7B5;'}`,
+        checkMark: on ? '✓' : '' };
+    });
+    const incident = {
+      sevLabel: 'HIGH SEVERITY', sevBadge: 'display:inline-block; border-radius:6px; padding:3px 9px; font-family:\'IBM Plex Mono\'; font-size:10px; font-weight:600; background:#FBEDE9; color:#A23A2E;',
+      channel: inc.channel, time: inc.time + ' ago', title: 'Water shortage at rally site', agent: inc.name, ward: 'Lodwar Township',
+      detail: inc.detail, routes,
+      onEscalate: () => { if (anyRoute) this.setState({ modal:null, routes:{} }); },
+      escalateLabel: anyRoute ? 'Escalate & notify' : 'Select a route',
+      escalateStyle: `flex:1.4; border:none; font-family:'Public Sans'; font-weight:700; font-size:14px; padding:13px; border-radius:11px; ${anyRoute ? 'background:#A23A2E; color:#F7EFE3; cursor:pointer;' : 'background:#C9C0AE; color:#FBFAF6; cursor:not-allowed;'}`,
+    };
+
+    return {
+      navIcons, tabs,
+      screenText, inputLine, softLeft, softRight, stepHint, callLabel, endLabel, clock,
+      keys, onCall, onEnd: () => this.end(),
+      stats, logs, roster,
+      // channel
+      isUssd, isWa: !isUssd, chanTitle,
+      tabUssd: isUssd ? tabOn : tabOff, tabWa: isUssd ? tabOff : tabOn,
+      onUssd: () => this.set({ channel:'ussd' }), onWa: () => this.set({ channel:'wa' }),
+      chat, waReplies: waRepliesOut, waHint,
+      // modals
+      stop: (e) => e.stopPropagation(),
+      modalAgent: s.modal==='agent', modalIncident: s.modal==='incident',
+      onClose: () => this.set({ modal:null }),
+      agent, incident,
+    };
+  }
+}
+</script>
+</body>
+</html>

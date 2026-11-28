@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .ssc-mapgrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+  .ssc-mapgrid > div { aspect-ratio: 1; border-radius: 2px; }
+</style>
+</helmet>
+
+<div data-screen-label="Direction A — Civic Ledger" style="position:absolute; left:0px; top:0px; width:1440px;">
+  <div data-drags-parent="1" style="display:flex; align-items:center; gap:10px; margin-bottom:14px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:#6b6b6b; cursor:grab;">
+    <span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#0E5A3B;"></span>
+    Direction A · Civic Ledger
+  </div>
+
+  <div style="background:#F2EBDC; border-radius:4px; box-shadow:0 1px 3px rgba(0,0,0,.08); overflow:hidden; font-family:'Public Sans',sans-serif; color:#211C16; display:flex; min-height:980px;">
+
+    <!-- SIDEBAR -->
+    <aside style="width:236px; flex-shrink:0; background:#0A3F2A; color:#E7E4D8; padding:22px 0; display:flex; flex-direction:column;">
+      <div style="padding:0 22px 20px; display:flex; align-items:center; gap:11px; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:16px;">
+        <div style="width:34px; height:34px; border-radius:7px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:20px; color:#F2EBDC;">S</div>
+        <div>
+          <div style="font-family:'Spectral',serif; font-weight:700; font-size:19px; letter-spacing:.01em; line-height:1;">Sauti</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.16em; text-transform:uppercase; color:#9DB3A4; margin-top:3px;">Campaign OS</div>
+        </div>
+      </div>
+
+      <div style="padding:0 14px; flex:1;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:#6E8A78; padding:0 8px 8px;">Campaign</div>
+        <div style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:6px; background:rgba(162,58,46,.16); color:#F2EBDC; font-weight:600; font-size:13.5px; margin-bottom:18px; border:1px solid rgba(162,58,46,.35);">
+          <span style="width:8px; height:8px; border-radius:50%; background:#5BBF8A; box-shadow:0 0 0 3px rgba(91,191,138,.18);"></span>
+          <div style="flex:1; line-height:1.25;">Ekusi Lore<div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:#9DB3A4; letter-spacing:.08em;">SENATE · TURKANA</div></div>
+          <span style="color:#9DB3A4;">⌄</span>
+        </div>
+
+        <nav style="display:flex; flex-direction:column; gap:2px; font-size:13.5px;">
+          <a style="display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:6px; background:#F2EBDC; color:#0A3F2A; font-weight:600; text-decoration:none;"><span style="width:7px;height:7px;border-radius:2px;background:#A23A2E;"></span>Overview</a>
+          <a style="display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:6px; color:#C7D2C9; text-decoration:none;"><span style="width:7px;height:7px;border-radius:2px;border:1.5px solid #6E8A78;"></span>Supporters</a>
+          <a style="display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:6px; color:#C7D2C9; text-decoration:none;"><span style="width:7px;height:7px;border-radius:2px;border:1.5px solid #6E8A78;"></span>Messages</a>
+          <a style="display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:6px; color:#C7D2C9; text-decoration:none;"><span style="width:7px;height:7px;border-radius:2px;border:1.5px solid #6E8A78;"></span>Field Ops</a>
+          <a style="display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:6px; color:#C7D2C9; text-decoration:none;"><span style="width:7px;height:7px;border-radius:2px;border:1.5px solid #6E8A78;"></span>Volunteers</a>
+          <a style="display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:6px; color:#C7D2C9; text-decoration:none;"><span style="width:7px;height:7px;border-radius:2px;border:1.5px solid #6E8A78;"></span>Events &amp; Rallies</a>
+          <a style="display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:6px; color:#C7D2C9; text-decoration:none;"><span style="width:7px;height:7px;border-radius:2px;border:1.5px solid #6E8A78;"></span>Donors</a>
+          <a style="display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:6px; color:#C7D2C9; text-decoration:none;"><span style="width:7px;height:7px;border-radius:2px;border:1.5px solid #6E8A78;"></span>Geo-Intelligence</a>
+          <div style="height:1px; background:rgba(255,255,255,.08); margin:10px 12px;"></div>
+          <a style="display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:6px; color:#C7D2C9; text-decoration:none;"><span style="width:7px;height:7px;border-radius:2px;border:1.5px solid #6E8A78;"></span>Constituent CRM</a>
+          <a style="display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:6px; color:#C7D2C9; text-decoration:none;"><span style="width:7px;height:7px;border-radius:2px;border:1.5px solid #6E8A78;"></span>Archive</a>
+        </nav>
+      </div>
+
+      <div style="padding:14px 22px 0; border-top:1px solid rgba(255,255,255,.08); margin-top:10px;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:#6E8A78; margin-bottom:6px;">SMS Balance</div>
+        <div style="display:flex; align-items:baseline; gap:6px;"><span style="font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:18px; color:#F2EBDC;">48,210</span><span style="font-size:11px; color:#9DB3A4;">units</span></div>
+        <div style="height:5px; background:rgba(255,255,255,.1); border-radius:3px; margin-top:8px; overflow:hidden;"><div style="width:62%; height:100%; background:#5BBF8A;"></div></div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main style="flex:1; display:flex; flex-direction:column; min-width:0;">
+      <!-- topbar -->
+      <header style="display:flex; align-items:center; gap:18px; padding:18px 30px; background:#FFFEFB; border-bottom:1px solid #E1D7C4;">
+        <div style="flex:1;">
+          <div style="display:flex; align-items:center; gap:9px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:#756B5C;">Turkana County · 30 Wards · 6 Constituencies</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; background:#F2EBDC; border:1px solid #E1D7C4; border-radius:7px; padding:7px 13px; width:260px; color:#9A8F7D; font-size:13px;"><span>⌕</span>Search supporters, wards, agents…</div>
+        <div style="display:flex; align-items:center; gap:9px; padding:6px 6px 6px 14px; background:#0A3F2A; border-radius:8px; color:#F2EBDC;">
+          <div style="line-height:1.1; text-align:right;"><div style="font-size:12.5px; font-weight:600;">Akiru Lokol</div><div style="font-family:'IBM Plex Mono',monospace; font-size:9px; color:#9DB3A4; letter-spacing:.08em;">CAMPAIGN MANAGER</div></div>
+          <div style="width:32px; height:32px; border-radius:6px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;">AL</div>
+        </div>
+      </header>
+
+      <div style="padding:26px 30px 34px; overflow:hidden;">
+        <!-- page header -->
+        <div style="display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px;">
+          <div>
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#A23A2E; margin-bottom:7px;">Campaign Overview</div>
+            <h1 style="font-family:'Spectral',serif; font-weight:700; font-size:33px; margin:0; letter-spacing:-.01em; line-height:1;">Good morning, Akiru.</h1>
+            <div style="font-size:14px; color:#756B5C; margin-top:9px;">Saturday, 28 June 2026 · Here's where the ground stands today.</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:11px;">
+            <div style="text-align:center; padding:8px 16px; border:1px solid #E1D7C4; border-radius:8px; background:#FFFEFB;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:21px; color:#A23A2E; line-height:1;">412</div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:#756B5C; margin-top:4px;">Days to poll</div>
+            </div>
+            <button style="border:1px solid #0A3F2A; background:#FFFEFB; color:#0A3F2A; font-family:'Public Sans'; font-weight:600; font-size:13.5px; padding:11px 17px; border-radius:8px; cursor:pointer;">Import Contacts</button>
+            <button style="border:none; background:#A23A2E; color:#F2EBDC; font-family:'Public Sans'; font-weight:600; font-size:13.5px; padding:11px 19px; border-radius:8px; cursor:pointer; box-shadow:0 1px 2px rgba(162,58,46,.3);">＋ New Message</button>
+          </div>
+        </div>
+
+        <!-- KPI row -->
+        <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:22px;">
+          <div style="background:#FFFEFB; border:1px solid #E1D7C4; border-radius:10px; padding:16px 17px;">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#756B5C;">Supporters</div>
+            <div style="font-weight:700; font-size:28px; margin:8px 0 4px; letter-spacing:-.02em;">12,400</div>
+            <div style="font-size:11.5px; color:#0E5A3B; font-weight:600;">▲ 318 this week</div>
+          </div>
+          <div style="background:#FFFEFB; border:1px solid #E1D7C4; border-radius:10px; padding:16px 17px;">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#756B5C;">Opted-in</div>
+            <div style="font-weight:700; font-size:28px; margin:8px 0 4px; letter-spacing:-.02em;">11,210</div>
+            <div style="font-size:11.5px; color:#756B5C;">90.4% consented</div>
+          </div>
+          <div style="background:#FFFEFB; border:1px solid #E1D7C4; border-radius:10px; padding:16px 17px;">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#756B5C;">SMS Delivery</div>
+            <div style="font-weight:700; font-size:28px; margin:8px 0 4px; letter-spacing:-.02em;">94.1<span style="font-size:18px;">%</span></div>
+            <div style="font-size:11.5px; color:#0E5A3B; font-weight:600;">▲ 1.2 pts vs last blast</div>
+          </div>
+          <div style="background:#FFFEFB; border:1px solid #E1D7C4; border-radius:10px; padding:16px 17px;">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#756B5C;">Active Agents</div>
+            <div style="font-weight:700; font-size:28px; margin:8px 0 4px; letter-spacing:-.02em;">45</div>
+            <div style="font-size:11.5px; color:#756B5C;">across 22 wards</div>
+          </div>
+          <div style="background:#0A3F2A; border:1px solid #0A3F2A; border-radius:10px; padding:16px 17px; color:#F2EBDC;">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#9DB3A4;">Funds Raised</div>
+            <div style="font-weight:700; font-size:28px; margin:8px 0 4px; letter-spacing:-.02em;">KES 2.4M</div>
+            <div style="font-size:11.5px; color:#5BBF8A; font-weight:600;">M-Pesa reconciled</div>
+          </div>
+        </div>
+
+        <!-- two col: map + field feed -->
+        <div style="display:grid; grid-template-columns:1.55fr 1fr; gap:18px; margin-bottom:22px;">
+          <!-- geo card -->
+          <div style="background:#FFFEFB; border:1px solid #E1D7C4; border-radius:12px; overflow:hidden;">
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 18px 12px;">
+              <div>
+                <div style="font-family:'Spectral',serif; font-weight:600; font-size:17px;">Ward Coverage</div>
+                <div style="font-size:12px; color:#756B5C; margin-top:2px;">Canvassing reach across Turkana · live</div>
+              </div>
+              <div style="display:flex; gap:5px; font-family:'IBM Plex Mono',monospace; font-size:10px;">
+                <span style="padding:4px 8px; border-radius:5px; background:#0E5A3B; color:#fff;">Coverage</span>
+                <span style="padding:4px 8px; border-radius:5px; background:#F2EBDC; color:#756B5C;">SMS</span>
+                <span style="padding:4px 8px; border-radius:5px; background:#F2EBDC; color:#756B5C;">Agents</span>
+              </div>
+            </div>
+            <div style="padding:4px 18px 16px;">
+              <div class="ssc-mapgrid" id="ssc-grid-a"></div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px; font-size:11.5px; color:#756B5C;">
+                <div style="display:flex; align-items:center; gap:14px;">
+                  <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#0E5A3B;"></span>Strong</span>
+                  <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#C98A2E;"></span>Patchy</span>
+                  <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#A23A2E;"></span>Cold</span>
+                </div>
+                <span style="font-family:'IBM Plex Mono',monospace;">14 strong · 9 patchy · 7 cold</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- field feed -->
+          <div style="background:#FFFEFB; border:1px solid #E1D7C4; border-radius:12px; display:flex; flex-direction:column;">
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 18px 12px; border-bottom:1px solid #EEE6D6;">
+              <div style="font-family:'Spectral',serif; font-weight:600; font-size:17px;">Field Logs</div>
+              <span style="display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:#0E5A3B;"><span style="width:7px;height:7px;border-radius:50%;background:#5BBF8A;"></span>USSD LIVE</span>
+            </div>
+            <div style="padding:6px 0; flex:1;">
+              <div style="display:flex; gap:12px; padding:11px 18px; border-bottom:1px solid #F4EEE1;">
+                <div style="width:30px;height:30px;border-radius:6px;background:#E7F0EA;color:#0E5A3B;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;">EM</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:13px;"><strong>Ekitela Emaniman</strong> logged canvassing</div>
+                  <div style="font-size:11.5px; color:#756B5C; margin-top:2px;">Kalokol Central · 47 reached · <span style="color:#0E5A3B;font-weight:600;">Positive</span></div>
+                </div>
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#9A8F7D;">2m</div>
+              </div>
+              <div style="display:flex; gap:12px; padding:11px 18px; border-bottom:1px solid #F4EEE1;">
+                <div style="width:30px;height:30px;border-radius:6px;background:#FBEDE9;color:#A23A2E;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;">NA</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:13px;"><strong>Nakwawi Lochoro</strong> flagged an incident</div>
+                  <div style="font-size:11.5px; color:#756B5C; margin-top:2px;">Lodwar Township · water shortage at rally site</div>
+                </div>
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#9A8F7D;">9m</div>
+              </div>
+              <div style="display:flex; gap:12px; padding:11px 18px; border-bottom:1px solid #F4EEE1;">
+                <div style="width:30px;height:30px;border-radius:6px;background:#E7F0EA;color:#0E5A3B;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;">JK</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:13px;"><strong>Joseph Ngikatap</strong> logged rally headcount</div>
+                  <div style="font-size:11.5px; color:#756B5C; margin-top:2px;">Turkwel · 1,240 attended · <span style="color:#0E5A3B;font-weight:600;">Positive</span></div>
+                </div>
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#9A8F7D;">23m</div>
+              </div>
+              <div style="display:flex; gap:12px; padding:11px 18px;">
+                <div style="width:30px;height:30px;border-radius:6px;background:#F6EFD9;color:#C98A2E;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;">AA</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:13px;"><strong>Asha Akolong</strong> logged canvassing</div>
+                  <div style="font-size:11.5px; color:#756B5C; margin-top:2px;">Kerio Delta · 31 reached · <span style="color:#C98A2E;font-weight:600;">Neutral</span></div>
+                </div>
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#9A8F7D;">41m</div>
+              </div>
+            </div>
+            <a style="text-align:center; padding:12px; border-top:1px solid #EEE6D6; font-size:12.5px; font-weight:600; color:#0E5A3B; text-decoration:none; cursor:pointer;">View all 3,200 field logs →</a>
+          </div>
+        </div>
+
+        <!-- bottom row: SMS perf + events -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+          <div style="background:#FFFEFB; border:1px solid #E1D7C4; border-radius:12px; padding:16px 18px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+              <div style="font-family:'Spectral',serif; font-weight:600; font-size:17px;">Recent Broadcast</div>
+              <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#756B5C;">SENT 2 DAYS AGO</span>
+            </div>
+            <div style="font-size:13px; color:#3a342b; background:#F2EBDC; border-left:3px solid #0E5A3B; padding:10px 13px; border-radius:0 6px 6px 0; line-height:1.45; margin-bottom:14px;">"Hujambo! Join Senator Ekusi Lore this Saturday at Lodwar Stadium, 10am. Pamoja tunaweza. Reply STOP to opt out."</div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+              <div><div style="font-weight:700; font-size:20px;">847</div><div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#756B5C;">Recipients</div></div>
+              <div><div style="font-weight:700; font-size:20px; color:#0E5A3B;">99.3%</div><div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#756B5C;">Delivered</div></div>
+              <div><div style="font-weight:700; font-size:20px;">KES 338</div><div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#756B5C;">Cost</div></div>
+            </div>
+          </div>
+
+          <div style="background:#FFFEFB; border:1px solid #E1D7C4; border-radius:12px; padding:16px 18px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+              <div style="font-family:'Spectral',serif; font-weight:600; font-size:17px;">Upcoming</div>
+              <a style="font-size:12px; font-weight:600; color:#0E5A3B; text-decoration:none; cursor:pointer;">Calendar →</a>
+            </div>
+            <div style="display:flex; gap:13px; padding-bottom:12px; border-bottom:1px solid #F4EEE1; margin-bottom:12px;">
+              <div style="text-align:center; flex-shrink:0; width:44px;"><div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#A23A2E;">JUL</div><div style="font-family:'Spectral',serif; font-weight:700; font-size:23px; line-height:1;">02</div></div>
+              <div style="flex:1;"><div style="font-size:13.5px; font-weight:600;">Lodwar Stadium Rally</div><div style="font-size:11.5px; color:#756B5C; margin-top:2px;">Turkana Central · Org: Joseph Ngikatap · 2,000 expected</div></div>
+            </div>
+            <div style="display:flex; gap:13px;">
+              <div style="text-align:center; flex-shrink:0; width:44px;"><div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#A23A2E;">JUL</div><div style="font-family:'Spectral',serif; font-weight:700; font-size:23px; line-height:1;">06</div></div>
+              <div style="flex:1;"><div style="font-size:13.5px; font-weight:600;">Kalokol Baraza</div><div style="font-size:11.5px; color:#756B5C; margin-top:2px;">Kalokol Central · Org: Ekitela Emaniman · 600 expected</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div data-screen-label="Direction B — Command Bureau" style="position:absolute; left:1560px; top:0px; width:1440px;">
+  <div data-drags-parent="1" style="display:flex; align-items:center; gap:10px; margin-bottom:14px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:#6b6b6b; cursor:grab;">
+    <span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#A23A2E;"></span>
+    Direction B · Command Bureau
+  </div>
+
+  <div style="background:#FBFAF6; border-radius:4px; box-shadow:0 1px 3px rgba(0,0,0,.08); overflow:hidden; font-family:'Public Sans',sans-serif; color:#1C1B18; display:flex; min-height:980px;">
+    <!-- rail -->
+    <aside style="width:72px; flex-shrink:0; background:#FFFFFF; border-right:1px solid #E8E3D6; display:flex; flex-direction:column; align-items:center; padding:18px 0; gap:6px;">
+      <div style="width:40px; height:40px; border-radius:9px; background:#0A3F2A; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:22px; color:#F2EBDC; margin-bottom:14px;">S</div>
+      <div style="width:44px; height:44px; border-radius:10px; background:#0A3F2A; display:flex; align-items:center; justify-content:center;"><span style="width:9px;height:9px;border-radius:2px;background:#A23A2E;"></span></div>
+      <div style="width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center;"><span style="width:9px;height:9px;border-radius:2px;border:1.5px solid #B5AC99;"></span></div>
+      <div style="width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center;"><span style="width:9px;height:9px;border-radius:50%;border:1.5px solid #B5AC99;"></span></div>
+      <div style="width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center;"><span style="width:11px;height:8px;border-radius:2px;border:1.5px solid #B5AC99;"></span></div>
+      <div style="width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center;"><span style="width:9px;height:9px;border-radius:2px;border:1.5px solid #B5AC99;"></span></div>
+      <div style="flex:1;"></div>
+      <div style="width:34px; height:34px; border-radius:8px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; color:#F2EBDC;">AL</div>
+    </aside>
+
+    <main style="flex:1; display:flex; flex-direction:column; min-width:0;">
+      <!-- topbar -->
+      <header style="display:flex; align-items:center; gap:16px; padding:16px 28px; border-bottom:1px solid #E8E3D6; background:#FFFFFF;">
+        <div style="display:flex; align-items:center; gap:11px;">
+          <div style="width:9px; height:9px; border-radius:50%; background:#5BBF8A; box-shadow:0 0 0 3px rgba(91,191,138,.18);"></div>
+          <div>
+            <div style="font-family:'Spectral',serif; font-weight:700; font-size:17px; line-height:1;">Ekusi Lore — Senate 2027</div>
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; color:#857C6B; margin-top:3px;">TURKANA COUNTY · ACTIVE · 412 DAYS TO POLL</div>
+          </div>
+          <span style="color:#B5AC99; margin-left:4px;">⌄</span>
+        </div>
+        <div style="flex:1;"></div>
+        <div style="display:flex; align-items:center; gap:8px; background:#F4EFE3; border-radius:7px; padding:8px 13px; width:230px; color:#9A8F7D; font-size:13px;"><span>⌕</span>Search…</div>
+        <div style="display:flex; align-items:center; gap:7px; background:#E7F0EA; border:1px solid #CDE3D5; border-radius:7px; padding:8px 12px;"><span style="font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px; color:#0E5A3B;">48,210</span><span style="font-size:10.5px; color:#5E7A68; font-family:'IBM Plex Mono';">SMS UNITS</span></div>
+        <button style="border:none; background:#A23A2E; color:#F2EBDC; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:9px 16px; border-radius:7px; cursor:pointer;">＋ Compose</button>
+      </header>
+
+      <!-- tab strip -->
+      <div style="display:flex; gap:26px; padding:0 28px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; font-size:13.5px;">
+        <div style="padding:13px 0; border-bottom:2px solid #0A3F2A; font-weight:600; color:#0A3F2A;">Overview</div>
+        <div style="padding:13px 0; color:#857C6B;">Supporters</div>
+        <div style="padding:13px 0; color:#857C6B;">Messages</div>
+        <div style="padding:13px 0; color:#857C6B;">Field Ops</div>
+        <div style="padding:13px 0; color:#857C6B;">Geo-Intelligence</div>
+        <div style="padding:13px 0; color:#857C6B;">Donors</div>
+      </div>
+
+      <div style="padding:22px 28px 30px; display:grid; grid-template-columns:1.55fr 1fr; gap:20px; align-items:start;">
+        <!-- LEFT column: map hero + strip -->
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div style="background:#0A3F2A; border-radius:14px; padding:20px 22px; color:#F2EBDC; position:relative; overflow:hidden;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px;">
+              <div>
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#7FA890;">Geo-Intelligence</div>
+                <div style="font-family:'Spectral',serif; font-weight:700; font-size:22px; margin-top:5px;">Turkana Coverage Map</div>
+              </div>
+              <div style="display:flex; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:10px;">
+                <span style="padding:5px 10px; border-radius:6px; background:#F2EBDC; color:#0A3F2A; font-weight:600;">Coverage</span>
+                <span style="padding:5px 10px; border-radius:6px; background:rgba(255,255,255,.08); color:#9DB3A4;">SMS rate</span>
+                <span style="padding:5px 10px; border-radius:6px; background:rgba(255,255,255,.08); color:#9DB3A4;">Density</span>
+              </div>
+            </div>
+            <div class="ssc-mapgrid" id="ssc-grid-c" style="margin-bottom:4px;"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; font-size:11.5px; color:#9DB3A4;">
+              <div style="display:flex; gap:16px;">
+                <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#0E5A3B;"></span>Strong</span>
+                <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#C98A2E;"></span>Patchy</span>
+                <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#A23A2E;"></span>Cold</span>
+              </div>
+              <span style="font-family:'IBM Plex Mono',monospace; color:#F2EBDC;">30 wards · 47% strong</span>
+            </div>
+          </div>
+
+          <!-- KPI strip -->
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px;">
+            <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:11px; padding:15px 16px;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">Supporters</div>
+              <div style="font-weight:700; font-size:25px; margin:6px 0 3px;">12,400</div>
+              <div style="font-size:11px; color:#0E5A3B; font-weight:600;">▲ 318 / wk</div>
+            </div>
+            <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:11px; padding:15px 16px;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">SMS Delivery</div>
+              <div style="font-weight:700; font-size:25px; margin:6px 0 3px;">94.1%</div>
+              <div style="font-size:11px; color:#0E5A3B; font-weight:600;">▲ 1.2 pts</div>
+            </div>
+            <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:11px; padding:15px 16px;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">Agents</div>
+              <div style="font-weight:700; font-size:25px; margin:6px 0 3px;">45</div>
+              <div style="font-size:11px; color:#857C6B;">22 wards</div>
+            </div>
+            <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:11px; padding:15px 16px;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">Raised</div>
+              <div style="font-weight:700; font-size:25px; margin:6px 0 3px;">2.4M</div>
+              <div style="font-size:11px; color:#857C6B;">KES · M-Pesa</div>
+            </div>
+          </div>
+
+          <!-- ward table -->
+          <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:12px; overflow:hidden;">
+            <div style="padding:15px 18px 12px; font-family:'Spectral',serif; font-weight:600; font-size:16px; display:flex; justify-content:space-between; align-items:center;">Weakest Wards <span style="font-family:'IBM Plex Mono'; font-size:10px; color:#857C6B; font-weight:400;">NEEDS ATTENTION</span></div>
+            <div style="display:grid; grid-template-columns:1.4fr .8fr .8fr .8fr; gap:0; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; padding:0 18px 8px; border-bottom:1px solid #EEE8DA;"><div>Ward</div><div>Reach</div><div>Agents</div><div>SMS</div></div>
+            <div style="display:grid; grid-template-columns:1.4fr .8fr .8fr .8fr; padding:11px 18px; border-bottom:1px solid #F4EFE3; font-size:13px; align-items:center;"><div style="font-weight:600;">Kerio Delta</div><div><span style="color:#A23A2E; font-weight:600;">18%</span></div><div>1</div><div>71%</div></div>
+            <div style="display:grid; grid-template-columns:1.4fr .8fr .8fr .8fr; padding:11px 18px; border-bottom:1px solid #F4EFE3; font-size:13px; align-items:center;"><div style="font-weight:600;">Kang'atotha</div><div><span style="color:#A23A2E; font-weight:600;">24%</span></div><div>1</div><div>68%</div></div>
+            <div style="display:grid; grid-template-columns:1.4fr .8fr .8fr .8fr; padding:11px 18px; font-size:13px; align-items:center;"><div style="font-weight:600;">Lokichar</div><div><span style="color:#C98A2E; font-weight:600;">41%</span></div><div>2</div><div>83%</div></div>
+          </div>
+        </div>
+
+        <!-- RIGHT column: live feed + broadcast + event -->
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:12px; overflow:hidden;">
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:15px 18px 12px; border-bottom:1px solid #EEE8DA;">
+              <div style="font-family:'Spectral',serif; font-weight:600; font-size:16px;">Live Field Feed</div>
+              <span style="display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:#0E5A3B;"><span style="width:7px;height:7px;border-radius:50%;background:#5BBF8A;"></span>USSD</span>
+            </div>
+            <div>
+              <div style="display:flex; gap:11px; padding:12px 18px; border-bottom:1px solid #F4EFE3;"><div style="width:28px;height:28px;border-radius:6px;background:#E7F0EA;color:#0E5A3B;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10.5px;flex-shrink:0;">EM</div><div style="flex:1;"><div style="font-size:12.5px;"><strong>Ekitela Emaniman</strong> · canvassing</div><div style="font-size:11px; color:#857C6B; margin-top:2px;">Kalokol Central · 47 · <span style="color:#0E5A3B;font-weight:600;">Positive</span></div></div><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D;">2m</div></div>
+              <div style="display:flex; gap:11px; padding:12px 18px; border-bottom:1px solid #F4EFE3;"><div style="width:28px;height:28px;border-radius:6px;background:#FBEDE9;color:#A23A2E;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10.5px;flex-shrink:0;">NL</div><div style="flex:1;"><div style="font-size:12.5px;"><strong>Nakwawi Lochoro</strong> · incident</div><div style="font-size:11px; color:#857C6B; margin-top:2px;">Lodwar Township · water shortage</div></div><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D;">9m</div></div>
+              <div style="display:flex; gap:11px; padding:12px 18px; border-bottom:1px solid #F4EFE3;"><div style="width:28px;height:28px;border-radius:6px;background:#E7F0EA;color:#0E5A3B;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10.5px;flex-shrink:0;">JN</div><div style="flex:1;"><div style="font-size:12.5px;"><strong>Joseph Ngikatap</strong> · rally count</div><div style="font-size:11px; color:#857C6B; margin-top:2px;">Turkwel · 1,240 · <span style="color:#0E5A3B;font-weight:600;">Positive</span></div></div><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D;">23m</div></div>
+              <div style="display:flex; gap:11px; padding:12px 18px;"><div style="width:28px;height:28px;border-radius:6px;background:#F6EFD9;color:#C98A2E;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10.5px;flex-shrink:0;">AA</div><div style="flex:1;"><div style="font-size:12.5px;"><strong>Asha Akolong</strong> · canvassing</div><div style="font-size:11px; color:#857C6B; margin-top:2px;">Kerio Delta · 31 · <span style="color:#C98A2E;font-weight:600;">Neutral</span></div></div><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D;">41m</div></div>
+            </div>
+          </div>
+
+          <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:12px; padding:15px 18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;"><div style="font-family:'Spectral',serif; font-weight:600; font-size:16px;">Last Broadcast</div><span style="font-family:'IBM Plex Mono'; font-size:9.5px; color:#857C6B;">2D AGO</span></div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center;">
+              <div style="background:#F4EFE3; border-radius:8px; padding:11px 6px;"><div style="font-weight:700; font-size:18px;">847</div><div style="font-family:'IBM Plex Mono'; font-size:9px; color:#857C6B; text-transform:uppercase; letter-spacing:.06em;">Sent</div></div>
+              <div style="background:#E7F0EA; border-radius:8px; padding:11px 6px;"><div style="font-weight:700; font-size:18px; color:#0E5A3B;">99.3%</div><div style="font-family:'IBM Plex Mono'; font-size:9px; color:#5E7A68; text-transform:uppercase; letter-spacing:.06em;">Delivered</div></div>
+              <div style="background:#F4EFE3; border-radius:8px; padding:11px 6px;"><div style="font-weight:700; font-size:18px;">338</div><div style="font-family:'IBM Plex Mono'; font-size:9px; color:#857C6B; text-transform:uppercase; letter-spacing:.06em;">KES</div></div>
+            </div>
+          </div>
+
+          <div style="background:#A23A2E; border-radius:12px; padding:16px 18px; color:#F7EFE3;">
+            <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:#E8B9B0; margin-bottom:8px;">Next Rally · Jul 02</div>
+            <div style="font-family:'Spectral',serif; font-weight:700; font-size:19px;">Lodwar Stadium Rally</div>
+            <div style="font-size:12px; color:#EBC9C2; margin-top:4px;">Turkana Central · 2,000 expected · Joseph Ngikatap</div>
+            <button style="margin-top:13px; border:1px solid rgba(247,239,227,.4); background:rgba(255,255,255,.08); color:#F7EFE3; font-family:'Public Sans'; font-weight:600; font-size:12.5px; padding:8px 14px; border-radius:7px; cursor:pointer;">Brief field agents →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div data-screen-label="Direction C — Election-Day Command" style="position:absolute; left:3120px; top:0px; width:1440px;">
+  <div data-drags-parent="1" style="display:flex; align-items:center; gap:10px; margin-bottom:14px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:#6b6b6b; cursor:grab;">
+    <span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#C98A2E;"></span>
+    Direction C · Election-Day Command
+  </div>
+
+  <div style="background:#17130F; border-radius:4px; box-shadow:0 1px 3px rgba(0,0,0,.18); overflow:hidden; font-family:'Public Sans',sans-serif; color:#EDE7DA; min-height:980px;">
+    <header style="display:flex; align-items:center; gap:18px; padding:16px 26px; background:#1F1A14; border-bottom:1px solid #34291E;">
+      <div style="display:flex; align-items:center; gap:11px;">
+        <div style="width:34px; height:34px; border-radius:7px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:19px; color:#F2EBDC;">S</div>
+        <div>
+          <div style="font-family:'Spectral',serif; font-weight:700; font-size:17px; line-height:1; color:#F7F2E7;">Command Center</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.1em; color:#A1937C; margin-top:3px;">EKUSI LORE · SENATE · TURKANA</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:9px; margin-left:6px; padding:6px 13px; border-radius:20px; background:rgba(162,58,46,.18); border:1px solid rgba(162,58,46,.45);">
+        <span style="width:8px; height:8px; border-radius:50%; background:#E05A48; box-shadow:0 0 8px #E05A48;"></span>
+        <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.1em; color:#F0C0B6;">ELECTION DAY · LIVE</span>
+      </div>
+      <div style="flex:1;"></div>
+      <div style="text-align:right;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:20px; color:#F7F2E7; letter-spacing:.04em;">14:32:08</div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:#A1937C; letter-spacing:.08em;">EAT · 09 AUG 2027</div>
+      </div>
+      <div style="width:34px; height:34px; border-radius:7px; background:#0E5A3B; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; color:#EDE7DA;">AL</div>
+    </header>
+
+    <div style="padding:22px 26px 28px;">
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px;">
+        <div style="background:#211C16; border:1px solid #34291E; border-radius:12px; padding:16px 18px;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#A1937C;">SMS Queued · today</div>
+          <div style="font-family:'Public Sans'; font-weight:700; font-size:30px; margin:7px 0 3px; color:#F7F2E7;">38,412</div>
+          <div style="height:5px; background:#34291E; border-radius:3px; overflow:hidden; margin-top:8px;"><div style="width:88%; height:100%; background:linear-gradient(90deg,#0E5A3B,#5BBF8A);"></div></div>
+          <div style="font-size:11px; color:#7FB597; font-weight:600; margin-top:7px;">52,100 / hr throughput</div>
+        </div>
+        <div style="background:#211C16; border:1px solid #34291E; border-radius:12px; padding:16px 18px;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#A1937C;">Delivery Rate · live</div>
+          <div style="font-family:'Public Sans'; font-weight:700; font-size:30px; margin:7px 0 3px; color:#5BBF8A;">96.7%</div>
+          <div style="font-size:11px; color:#A1937C; margin-top:13px;">33,180 delivered · 1,121 failed</div>
+        </div>
+        <div style="background:#211C16; border:1px solid #34291E; border-radius:12px; padding:16px 18px;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#A1937C;">Agents Reporting</div>
+          <div style="font-family:'Public Sans'; font-weight:700; font-size:30px; margin:7px 0 3px; color:#F7F2E7;">41<span style="font-size:18px; color:#A1937C;"> / 45</span></div>
+          <div style="font-size:11px; color:#E0A24B; font-weight:600; margin-top:13px;">4 silent · 2 polling stations dark</div>
+        </div>
+        <div style="background:#211C16; border:1px solid #34291E; border-radius:12px; padding:16px 18px;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#A1937C;">Open Incidents</div>
+          <div style="font-family:'Public Sans'; font-weight:700; font-size:30px; margin:7px 0 3px; color:#E0795F;">3</div>
+          <div style="font-size:11px; color:#A1937C; margin-top:13px;">1 critical · 2 monitoring</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:18px; align-items:start;">
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div style="background:#211C16; border:1px solid #34291E; border-radius:14px; padding:18px 20px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+              <div>
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:#A1937C;">Polling Station Status</div>
+                <div style="font-family:'Spectral',serif; font-weight:700; font-size:20px; color:#F7F2E7; margin-top:5px;">Turkana · Live Returns</div>
+              </div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#7FB597; display:flex; align-items:center; gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:#5BBF8A;box-shadow:0 0 6px #5BBF8A;"></span>STREAMING</div>
+            </div>
+            <div class="ssc-mapgrid" id="ssc-grid-d"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px; font-size:11.5px; color:#A1937C;">
+              <div style="display:flex; gap:15px;">
+                <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#0E5A3B;"></span>Reporting</span>
+                <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#C98A2E;"></span>Partial</span>
+                <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#A23A2E;"></span>Dark</span>
+              </div>
+              <span style="font-family:'IBM Plex Mono',monospace; color:#F7F2E7;">38 / 48 stations in</span>
+            </div>
+          </div>
+
+          <div style="background:#211C16; border:1px solid #34291E; border-radius:14px; padding:16px 20px;">
+            <div style="font-family:'Spectral',serif; font-weight:600; font-size:16px; color:#F7F2E7; margin-bottom:14px;">Gateway Health</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <div style="background:#1A1610; border:1px solid #34291E; border-radius:10px; padding:13px 15px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:600; font-size:13px;">Africa's Talking</span><span style="display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono'; font-size:10px; color:#5BBF8A;"><span style="width:7px;height:7px;border-radius:50%;background:#5BBF8A;"></span>PRIMARY</span></div>
+                <div style="font-family:'IBM Plex Mono'; font-size:10px; color:#A1937C; margin-top:8px;">p95 142ms · 0 errors</div>
+              </div>
+              <div style="background:#1A1610; border:1px solid #34291E; border-radius:10px; padding:13px 15px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:600; font-size:13px;">Twilio</span><span style="display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono'; font-size:10px; color:#A1937C;"><span style="width:7px;height:7px;border-radius:50%;background:#6B5E4A;"></span>STANDBY</span></div>
+                <div style="font-family:'IBM Plex Mono'; font-size:10px; color:#A1937C; margin-top:8px;">Failover armed · 30s</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div style="background:linear-gradient(180deg,rgba(162,58,46,.22),#211C16); border:1px solid rgba(224,90,72,.4); border-radius:14px; padding:16px 18px;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;"><span style="width:8px; height:8px; border-radius:50%; background:#E05A48; box-shadow:0 0 8px #E05A48;"></span><span style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.12em; color:#F0C0B6;">CRITICAL INCIDENT</span></div>
+            <div style="font-family:'Spectral',serif; font-weight:700; font-size:17px; color:#F7F2E7;">Agent access blocked — Kalokol Central</div>
+            <div style="font-size:12.5px; color:#D8B6AC; margin-top:5px; line-height:1.45;">Nakwawi Lochoro reports observers denied entry at Kalokol Primary station. Flagged via USSD 4 min ago.</div>
+            <div style="display:flex; gap:8px; margin-top:13px;">
+              <button style="border:none; background:#A23A2E; color:#F7EFE3; font-family:'Public Sans'; font-weight:600; font-size:12px; padding:8px 14px; border-radius:7px; cursor:pointer;">Escalate</button>
+              <button style="border:1px solid #4A3A2C; background:transparent; color:#D8B6AC; font-family:'Public Sans'; font-weight:600; font-size:12px; padding:8px 14px; border-radius:7px; cursor:pointer;">Acknowledge</button>
+            </div>
+          </div>
+
+          <div style="background:#211C16; border:1px solid #34291E; border-radius:14px; overflow:hidden; flex:1;">
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:15px 18px 12px; border-bottom:1px solid #34291E;">
+              <div style="font-family:'Spectral',serif; font-weight:600; font-size:16px; color:#F7F2E7;">Field Stream</div>
+              <span style="font-family:'IBM Plex Mono'; font-size:10px; color:#7FB597; display:flex; align-items:center; gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:#5BBF8A;"></span>USSD · WHATSAPP</span>
+            </div>
+            <div>
+              <div style="display:flex; gap:11px; padding:12px 18px; border-bottom:1px solid #2A2218;"><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#7E715B; flex-shrink:0; width:30px; padding-top:1px;">14:31</div><div style="flex:1; font-size:12.5px;"><strong style="color:#F7F2E7;">Joseph Ngikatap</strong> <span style="color:#A1937C;">— turnout high, queues moving</span><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#7FB597; margin-top:2px;">TURKWEL · STATION 04</div></div></div>
+              <div style="display:flex; gap:11px; padding:12px 18px; border-bottom:1px solid #2A2218;"><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#7E715B; flex-shrink:0; width:30px; padding-top:1px;">14:28</div><div style="flex:1; font-size:12.5px;"><strong style="color:#F7F2E7;">Asha Akolong</strong> <span style="color:#A1937C;">— ballots delivered, opening confirmed</span><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#7FB597; margin-top:2px;">KERIO DELTA · STATION 11</div></div></div>
+              <div style="display:flex; gap:11px; padding:12px 18px; border-bottom:1px solid #2A2218;"><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#7E715B; flex-shrink:0; width:30px; padding-top:1px;">14:22</div><div style="flex:1; font-size:12.5px;"><strong style="color:#F7F2E7;">Ekitela Emaniman</strong> <span style="color:#A1937C;">— slow turnout, sending reminders</span><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#E0A24B; margin-top:2px;">KALOKOL CENTRAL · STATION 02</div></div></div>
+              <div style="display:flex; gap:11px; padding:12px 18px;"><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#7E715B; flex-shrink:0; width:30px; padding-top:1px;">14:15</div><div style="flex:1; font-size:12.5px;"><strong style="color:#F7F2E7;">Mary Ekomwa</strong> <span style="color:#A1937C;">— peaceful, observers in place</span><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#7FB597; margin-top:2px;">LODWAR TOWNSHIP · STATION 07</div></div></div>
+            </div>
+            <button style="width:100%; border:none; border-top:1px solid #34291E; background:transparent; color:#7FB597; font-family:'Public Sans'; font-weight:600; font-size:12.5px; padding:12px; cursor:pointer;">Broadcast GOTV reminder to weak wards →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() { this.paintGrids(); }
+  componentDidUpdate() { this.paintGrids(); }
+  paintGrids() {
+    // deterministic coverage pattern for the ward cartogram(s)
+    const cols = ['#0E5A3B','#0E5A3B','#0E5A3B','#2E7D55','#C98A2E','#C98A2E','#A23A2E','#E1D7C4'];
+    const seed = [0,0,1,0,3,0,1,2, 0,1,0,4,0,1,2,5, 1,0,3,0,1,0,4,1, 0,2,0,1,6,3,1,0, 4,0,1,0,2,1,0,3, 0,1,5,0,1,0,3,1];
+    document.querySelectorAll('#ssc-grid-a, #ssc-grid-b, #ssc-grid-c, #ssc-grid-d').forEach(grid => {
+      if (grid.dataset.painted) return;
+      grid.dataset.painted = '1';
+      const dark = grid.id === 'ssc-grid-c' || grid.id === 'ssc-grid-d';
+      seed.forEach((s, i) => {
+        const d = document.createElement('div');
+        let c = cols[s];
+        if (dark && c === '#E1D7C4') c = '#2A2620';
+        d.style.background = c;
+        if (s === 7 && !dark) d.style.border = '1px solid #E8DFCD';
+        grid.appendChild(d);
+      });
+    });
+  }
+}
+</script>
+</body>
+</html>

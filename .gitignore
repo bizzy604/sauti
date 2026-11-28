@@ -1,0 +1,13 @@
+node_modules/
+.next/
+dist/
+coverage/
+.turbo/
+*.log
+.env
+.env.*
+!.env.example
+# binaries stay out of git (CLAUDE.md safety rule): screenshots + source docx live locally only
+design/screenshots/
+design/source-prd/*.docx
+.claude/settings.local.json

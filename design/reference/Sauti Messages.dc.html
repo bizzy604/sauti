@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  .ssc-nav { transition: background .14s ease; }
+  .ssc-nav:hover { background: #F4EFE3; }
+  .ssc-btn { transition: filter .14s ease, transform .08s ease; }
+  .ssc-btn:hover { filter: brightness(1.06); }
+  .ssc-btn:active { transform: translateY(1px); }
+  .ssc-chip { transition: all .12s ease; cursor: pointer; }
+  textarea.ssc-ta { font-family:'Public Sans',sans-serif; }
+  textarea.ssc-ta:focus { outline: none; border-color:#0A3F2A !important; }
+  .ssc-seg { transition: all .14s ease; cursor:pointer; }
+</style>
+</helmet>
+
+<div style="min-height:100vh; background:#FBFAF6; font-family:'Public Sans',sans-serif; color:#1C1B18; display:flex;">
+
+  <!-- ICON RAIL -->
+  <aside style="width:76px; flex-shrink:0; background:#FFFFFF; border-right:1px solid #E8E3D6; display:flex; flex-direction:column; align-items:center; padding:18px 0; gap:7px; position:sticky; top:0; height:100vh;">
+    <a href="Sauti Dashboard.dc.html" style="text-decoration:none; width:42px; height:42px; border-radius:10px; background:#0A3F2A; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:23px; color:#F2EBDC; margin-bottom:16px;">S</a>
+    <sc-for list="{{ navIcons }}" as="item" hint-placeholder-count="6">
+      <a class="ssc-nav" href="{{ item.href }}" title="{{ item.label }}" style="{{ item.style }}"><span style="{{ item.dot }}"></span></a>
+    </sc-for>
+    <div style="flex:1;"></div>
+    <div class="ssc-nav" title="Settings" style="width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;"><span style="width:9px;height:9px;border-radius:50%;border:1.5px solid #B5AC99;"></span></div>
+    <div style="width:36px; height:36px; border-radius:9px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:#F2EBDC; cursor:pointer;">AL</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main style="flex:1; display:flex; flex-direction:column; min-width:0;">
+    <header style="display:flex; align-items:center; gap:16px; padding:16px 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; position:sticky; top:0; z-index:5;">
+      <div style="display:flex; align-items:center; gap:11px; cursor:pointer;">
+        <div style="width:9px; height:9px; border-radius:50%; background:#5BBF8A; box-shadow:0 0 0 3px rgba(91,191,138,.18);"></div>
+        <div>
+          <div style="font-family:'Spectral',serif; font-weight:700; font-size:17px; line-height:1;">Ekusi Lore — Senate 2027</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; color:#857C6B; margin-top:3px;">TURKANA COUNTY · ACTIVE · 412 DAYS TO POLL</div>
+        </div>
+        <span style="color:#B5AC99; margin-left:4px;">⌄</span>
+      </div>
+      <div style="flex:1;"></div>
+      <div style="display:flex; align-items:center; gap:7px; background:#E7F0EA; border:1px solid #CDE3D5; border-radius:7px; padding:8px 12px;"><span style="font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px; color:#0E5A3B;">48,210</span><span style="font-size:10.5px; color:#5E7A68; font-family:'IBM Plex Mono';">SMS UNITS</span></div>
+      <div style="width:34px; height:34px; border-radius:8px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; color:#F2EBDC;">AL</div>
+    </header>
+
+    <!-- tab strip -->
+    <div style="display:flex; gap:28px; padding:0 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; font-size:13.5px;">
+      <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="6">
+        <a href="{{ tab.href }}" style="{{ tab.style }}">{{ tab.label }}</a>
+      </sc-for>
+    </div>
+
+    <!-- page header -->
+    <sc-if value="{{ showCompose }}" hint-placeholder-val="{{ true }}">
+    <div style="padding:22px 32px 0; display:flex; align-items:flex-end; justify-content:space-between;">
+      <div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#A23A2E; margin-bottom:6px;">New Broadcast</div>
+        <h1 style="font-family:'Spectral',serif; font-weight:700; font-size:26px; margin:0; letter-spacing:-.01em;">Compose a message</h1>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:#857C6B;">
+        <span style="color:#0E5A3B;">●</span> Compose <span style="color:#D8D0BF;">→</span> Audience <span style="color:#D8D0BF;">→</span> Review
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ showCompose }}" hint-placeholder-val="{{ true }}">
+    <div style="padding:20px 32px 40px; display:grid; grid-template-columns:1.5fr 1fr; gap:22px; align-items:start; max-width:1620px; width:100%;">
+
+      <!-- LEFT: composer -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+
+        <!-- channel + body -->
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; padding:20px 22px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">Channel</div>
+            <div style="display:flex; gap:4px; background:#F4EFE3; padding:4px; border-radius:9px;">
+              <div class="ssc-seg" onClick="{{ onSms }}" style="{{ segSms }}">✉ SMS</div>
+              <div class="ssc-seg" onClick="{{ onWa }}" style="{{ segWa }}">⬤ WhatsApp</div>
+              <div class="ssc-seg" onClick="{{ onBoth }}" style="{{ segBoth }}">Both</div>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">Sender ID · <span style="color:#0E5A3B;">EKUSI2027</span></div>
+            <button class="ssc-btn" onClick="{{ onAi }}" style="border:1px solid #0A3F2A; background:#FFFFFF; color:#0A3F2A; font-family:'Public Sans'; font-weight:600; font-size:11.5px; padding:6px 12px; border-radius:7px; cursor:pointer; display:flex; align-items:center; gap:6px;">✦ AI assist</button>
+          </div>
+
+          <textarea class="ssc-ta" onInput="{{ onType }}" value="{{ body }}" style="width:100%; min-height:120px; resize:vertical; border:1px solid #E1D7C4; border-radius:10px; padding:14px 15px; font-size:14px; line-height:1.5; color:#1C1B18; background:#FCFBF7;"></textarea>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:11px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:#857C6B;">
+            <div style="display:flex; gap:14px;">
+              <span><span style="color:{{ countColor }}; font-weight:600;">{{ charCount }}</span> / 160 chars</span>
+              <span>{{ parts }} SMS part{{ partsPlural }}</span>
+              <span>{{ encoding }}</span>
+            </div>
+            <span style="color:#A23A2E;">STOP to opt out auto-appended</span>
+          </div>
+
+          <div style="display:flex; gap:7px; margin-top:14px; flex-wrap:wrap;">
+            <div style="font-family:'IBM Plex Mono'; font-size:10px; color:#857C6B; align-self:center; letter-spacing:.06em;">QUICK FIELDS</div>
+            <sc-for list="{{ mergeTags }}" as="m" hint-placeholder-count="3">
+              <span class="ssc-chip" onClick="{{ m.onClick }}" style="background:#F4EFE3; color:#5E5647; border:1px solid #E8E0CF; border-radius:6px; padding:5px 10px; font-family:'IBM Plex Mono'; font-size:11px;">{{ m.label }}</span>
+            </sc-for>
+          </div>
+        </div>
+
+        <!-- audience builder -->
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; padding:20px 22px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+            <div style="font-family:'Spectral',serif; font-weight:600; font-size:16px;">Audience</div>
+            <div style="display:flex; align-items:center; gap:7px; background:#E7F0EA; border:1px solid #CDE3D5; border-radius:20px; padding:5px 11px; font-size:11px; color:#0E5A3B; font-weight:600;">🔒 OPTED-IN ONLY · DPA enforced</div>
+          </div>
+
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin-bottom:9px;">Wards <span style="color:#B5AC99;">· tap to include</span></div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:18px;">
+            <sc-for list="{{ wards }}" as="w" hint-placeholder-count="6">
+              <span class="ssc-chip" onClick="{{ w.onClick }}" style="{{ w.style }}">{{ w.name }} <span style="opacity:.6; font-family:'IBM Plex Mono'; font-size:10px;">{{ w.count }}</span></span>
+            </sc-for>
+          </div>
+
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin-bottom:9px;">Tags</div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <sc-for list="{{ tags }}" as="t" hint-placeholder-count="4">
+              <span class="ssc-chip" onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.name }}</span>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: estimate + preview -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+
+        <!-- estimate -->
+        <div style="background:#0A3F2A; border-radius:16px; padding:22px 24px; color:#F2EBDC; position:sticky; top:96px;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#7FA890;">Estimate</div>
+          <div style="display:flex; align-items:baseline; gap:8px; margin-top:8px;">
+            <span style="font-family:'Public Sans'; font-weight:700; font-size:40px; letter-spacing:-.02em;">{{ recipients }}</span>
+            <span style="font-size:13px; color:#9DB3A4;">recipients</span>
+          </div>
+          <div style="height:1px; background:rgba(255,255,255,.1); margin:16px 0;"></div>
+          <div style="display:flex; flex-direction:column; gap:11px; font-size:13px;">
+            <div style="display:flex; justify-content:space-between;"><span style="color:#9DB3A4;">Channel</span><span style="font-weight:600;">{{ channelLabel }}</span></div>
+            <div style="display:flex; justify-content:space-between;"><span style="color:#9DB3A4;">SMS parts each</span><span style="font-weight:600;">{{ parts }}</span></div>
+            <div style="display:flex; justify-content:space-between;"><span style="color:#9DB3A4;">Total segments</span><span style="font-weight:600; font-family:'IBM Plex Mono';">{{ totalSegments }}</span></div>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; padding-top:11px; border-top:1px solid rgba(255,255,255,.1);"><span style="color:#9DB3A4;">Estimated cost</span><span style="font-weight:700; font-size:22px;">KES {{ cost }}</span></div>
+          </div>
+
+          <div style="margin-top:18px;">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#7FA890; margin-bottom:9px;">Dispatch</div>
+            <div style="display:flex; gap:6px; background:rgba(255,255,255,.06); padding:4px; border-radius:9px;">
+              <div class="ssc-seg" onClick="{{ onNow }}" style="{{ segNow }}">Send now</div>
+              <div class="ssc-seg" onClick="{{ onLater }}" style="{{ segLater }}">Schedule</div>
+            </div>
+          </div>
+
+          <button class="ssc-btn" onClick="{{ onReview }}" style="width:100%; margin-top:18px; border:none; background:#A23A2E; color:#F7EFE3; font-family:'Public Sans'; font-weight:700; font-size:14px; padding:14px; border-radius:10px; cursor:pointer; box-shadow:0 2px 8px rgba(162,58,46,.3);">Review &amp; Send →</button>
+          <div style="text-align:center; margin-top:10px; font-size:11px; color:#7FA890;">Cancellable up to 5 min before dispatch</div>
+        </div>
+
+        <!-- phone preview -->
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; padding:18px 20px;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin-bottom:13px;">Preview</div>
+          <div style="background:#ECEFF1; border-radius:14px; padding:16px 14px; display:flex; flex-direction:column; gap:8px;">
+            <div style="text-align:center; font-family:'IBM Plex Mono'; font-size:10px; color:#90A4AE; margin-bottom:4px;">EKUSI2027 · now</div>
+            <div style="background:#FFFFFF; border-radius:4px 14px 14px 14px; padding:11px 14px; font-size:13px; line-height:1.5; color:#263238; box-shadow:0 1px 1px rgba(0,0,0,.08); max-width:90%;">{{ previewBody }}</div>
+          </div>
+        </div>
+
+        <!-- recent -->
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden;">
+          <div style="padding:15px 20px 12px; font-family:'Spectral',serif; font-weight:600; font-size:16px; border-bottom:1px solid #EEE8DA;">Recent Broadcasts</div>
+          <sc-for list="{{ recent }}" as="r" hint-placeholder-count="3">
+            <div style="padding:13px 20px; border-bottom:1px solid #F4EFE3;">
+              <div style="display:flex; justify-content:space-between; align-items:center;"><div style="font-size:13px; font-weight:600;">{{ r.title }}</div><span style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D;">{{ r.when }}</span></div>
+              <div style="display:flex; gap:12px; margin-top:5px; font-family:'IBM Plex Mono'; font-size:11px; color:#857C6B;"><span>{{ r.sent }} sent</span><span style="color:#0E5A3B;">{{ r.rate }} delivered</span><span>{{ r.channel }}</span></div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ====================== DELIVERY REPORT ====================== -->
+    <sc-if value="{{ showReport }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:22px 32px 44px; max-width:1620px; width:100%;">
+      <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:20px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:9px; margin-bottom:7px;">
+            <span style="{{ report.statusDot }}"></span>
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:{{ report.statusColor }};">{{ report.statusText }}</span>
+          </div>
+          <h1 style="font-family:'Spectral',serif; font-weight:700; font-size:26px; margin:0; letter-spacing:-.01em;">{{ report.title }}</h1>
+          <div style="font-size:13px; color:#756B5C; margin-top:7px;">{{ report.subtitle }}</div>
+        </div>
+        <div style="display:flex; gap:9px;">
+          <button class="ssc-btn" onClick="{{ onNewMessage }}" style="border:1px solid #0A3F2A; background:#FFFFFF; color:#0A3F2A; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:10px 16px; border-radius:8px; cursor:pointer;">＋ New message</button>
+          <sc-if value="{{ report.cancellable }}" hint-placeholder-val="{{ false }}">
+            <button class="ssc-btn" onClick="{{ onCancelSend }}" style="border:none; background:#A23A2E; color:#F7EFE3; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:10px 16px; border-radius:8px; cursor:pointer;">Cancel dispatch</button>
+          </sc-if>
+        </div>
+      </div>
+
+      <!-- progress bar -->
+      <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; padding:20px 22px; margin-bottom:18px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:11px;">
+          <div style="font-family:'IBM Plex Mono'; font-size:11px; color:#5E5647;">{{ report.progressLabel }}</div>
+          <div style="font-family:'IBM Plex Mono'; font-size:11px; color:#857C6B;">{{ report.pct }}%</div>
+        </div>
+        <div style="height:10px; background:#F1ECE2; border-radius:6px; overflow:hidden;">
+          <div style="width:{{ report.pct }}%; height:100%; background:linear-gradient(90deg,#0E5A3B,#5BBF8A); border-radius:6px; transition:width .3s ease;"></div>
+        </div>
+      </div>
+
+      <!-- stat tiles -->
+      <div style="display:grid; grid-template-columns:repeat({{ report.tileCols }},1fr); gap:14px; margin-bottom:18px;">
+        <sc-for list="{{ report.tiles }}" as="t" hint-placeholder-count="4">
+          <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:12px; padding:16px 18px;">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">{{ t.label }}</div>
+            <div style="font-weight:700; font-size:27px; margin:7px 0 3px; letter-spacing:-.02em; color:{{ t.color }};">{{ t.value }}</div>
+            <div style="font-size:11px; color:#857C6B;">{{ t.sub }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:18px; align-items:start;">
+        <!-- per-recipient -->
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden;">
+          <div style="padding:15px 20px 12px; font-family:'Spectral',serif; font-weight:600; font-size:16px; border-bottom:1px solid #EEE8DA; display:flex; justify-content:space-between; align-items:center;">Per-recipient status <span style="font-family:'IBM Plex Mono'; font-size:10px; color:#857C6B; font-weight:400;">{{ report.sampleNote }}</span></div>
+          <div style="display:grid; grid-template-columns:1.5fr 1.2fr 1fr 1fr; font-family:'IBM Plex Mono'; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; padding:11px 20px; border-bottom:1px solid #EEE8DA; background:#FCFBF7;"><div>Contact</div><div>Phone</div><div>Status</div><div>Read</div></div>
+          <sc-for list="{{ report.rows }}" as="r" hint-placeholder-count="6">
+            <div style="display:grid; grid-template-columns:1.5fr 1.2fr 1fr 1fr; padding:12px 20px; border-bottom:1px solid #F4EFE3; font-size:12.5px; align-items:center;">
+              <div style="font-weight:600;">{{ r.name }}</div>
+              <div style="font-family:'IBM Plex Mono'; font-size:11.5px; color:#5E5647;">{{ r.phone }}</div>
+              <div><span style="{{ r.badge }}">{{ r.status }}</span></div>
+              <div style="font-family:'IBM Plex Mono'; font-size:11px; color:{{ r.readColor }};">{{ r.read }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <!-- by ward + cost -->
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; padding:16px 18px;">
+            <div style="font-family:'Spectral',serif; font-weight:600; font-size:16px; margin-bottom:13px;">Delivery by ward</div>
+            <sc-for list="{{ report.wardBars }}" as="w" hint-placeholder-count="4">
+              <div style="display:flex; align-items:center; gap:11px; margin-bottom:11px;">
+                <div style="width:96px; font-size:12px; font-weight:600; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ w.name }}</div>
+                <div style="flex:1; height:8px; background:#F1ECE2; border-radius:5px; overflow:hidden;"><div style="width:{{ w.pct }}; height:100%; background:#0E5A3B; border-radius:5px;"></div></div>
+                <div style="width:38px; text-align:right; font-family:'IBM Plex Mono'; font-size:11px; color:#5E5647;">{{ w.pct }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="background:#0A3F2A; border-radius:14px; padding:18px 20px; color:#F2EBDC;">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#7FA890; margin-bottom:9px;">Billed</div>
+            <div style="display:flex; align-items:baseline; justify-content:space-between;">
+              <span style="font-weight:700; font-size:26px;">KES {{ report.billed }}</span>
+              <span style="font-size:12px; color:#9DB3A4;">{{ report.segments }} segments</span>
+            </div>
+            <div style="font-size:11.5px; color:#7FA890; margin-top:8px;">Balance after send · {{ report.balanceAfter }} units</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+  </main>
+
+  <!-- ====================== REVIEW MODAL ====================== -->
+  <sc-if value="{{ modalReview }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onCloseModal }}" style="position:fixed; inset:0; background:rgba(20,17,13,.42); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:50; padding:24px;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; border-radius:18px; width:560px; max-width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,.3);">
+      <div style="padding:22px 26px 16px; border-bottom:1px solid #E8E3D6;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#A23A2E; margin-bottom:6px;">Step 3 · Review</div>
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:22px;">Confirm before sending</div>
+      </div>
+      <div style="padding:20px 26px;">
+        <!-- message preview -->
+        <div style="background:#ECEFF1; border-radius:13px; padding:14px; margin-bottom:18px;">
+          <div style="text-align:center; font-family:'IBM Plex Mono'; font-size:10px; color:#90A4AE; margin-bottom:7px;">EKUSI2027 · {{ review.whenLabel }}</div>
+          <div style="background:#FFFFFF; border-radius:4px 13px 13px 13px; padding:11px 14px; font-size:13px; line-height:1.5; color:#263238; box-shadow:0 1px 1px rgba(0,0,0,.08);">{{ previewBody }}</div>
+        </div>
+        <!-- summary rows -->
+        <div style="display:flex; flex-direction:column; gap:0; background:#FFFFFF; border:1px solid #E8E3D6; border-radius:12px; overflow:hidden;">
+          <div style="display:flex; justify-content:space-between; padding:13px 16px; border-bottom:1px solid #F4EFE3; font-size:13px;"><span style="color:#857C6B;">Channel</span><span style="font-weight:600;">{{ channelLabel }}</span></div>
+          <div style="display:flex; justify-content:space-between; padding:13px 16px; border-bottom:1px solid #F4EFE3; font-size:13px;"><span style="color:#857C6B;">Recipients</span><span style="font-weight:600;">{{ recipients }} opted-in</span></div>
+          <div style="display:flex; justify-content:space-between; padding:13px 16px; border-bottom:1px solid #F4EFE3; font-size:13px;"><span style="color:#857C6B;">SMS parts each</span><span style="font-weight:600;">{{ parts }} · {{ encoding }}</span></div>
+          <div style="display:flex; justify-content:space-between; padding:13px 16px; border-bottom:1px solid #F4EFE3; font-size:13px;"><span style="color:#857C6B;">Dispatch</span><span style="font-weight:600;">{{ review.dispatchLabel }} <span onClick="{{ onEditSchedule }}" style="color:#0E5A3B; cursor:pointer; text-decoration:underline; margin-left:6px; font-size:11.5px;">Edit</span></span></div>
+          <div style="display:flex; justify-content:space-between; padding:13px 16px; font-size:13px;"><span style="color:#857C6B;">Estimated cost</span><span style="font-weight:700; font-size:16px;">KES {{ cost }}</span></div>
+        </div>
+        <!-- consent reassurance -->
+        <div style="display:flex; align-items:flex-start; gap:9px; margin-top:16px; background:#E7F0EA; border:1px solid #CDE3D5; border-radius:11px; padding:12px 14px;">
+          <span style="font-size:15px;">🔒</span>
+          <div style="font-size:12px; color:#0E5A3B; line-height:1.45;">All {{ recipients }} recipients have <strong>consent_status = OPTED_IN</strong>. Revoked and pending contacts are automatically excluded. "Reply STOP to opt out" is appended.</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:11px; padding:16px 26px 22px;">
+        <button class="ssc-btn" onClick="{{ onCloseModal }}" style="flex:1; border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; font-family:'Public Sans'; font-weight:600; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">Back to edit</button>
+        <button class="ssc-btn" onClick="{{ onConfirmSend }}" style="flex:1.4; border:none; background:#0E5A3B; color:#F2EBDC; font-family:'Public Sans'; font-weight:700; font-size:14px; padding:13px; border-radius:11px; cursor:pointer; box-shadow:0 2px 8px rgba(14,90,59,.3);">{{ review.confirmLabel }}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ====================== SCHEDULE MODAL ====================== -->
+  <sc-if value="{{ modalSchedule }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onCloseModal }}" style="position:fixed; inset:0; background:rgba(20,17,13,.42); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:55; padding:24px;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; border-radius:18px; width:440px; max-width:100%; box-shadow:0 24px 60px rgba(0,0,0,.3);">
+      <div style="padding:22px 26px 16px; border-bottom:1px solid #E8E3D6;">
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:20px;">Schedule dispatch</div>
+        <div style="font-size:12.5px; color:#857C6B; margin-top:4px;">Cancellable up to 5 minutes before send.</div>
+      </div>
+      <div style="padding:20px 26px;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin-bottom:9px;">Date</div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:20px;">
+          <sc-for list="{{ schedule.dates }}" as="d" hint-placeholder-count="4">
+            <span class="ssc-chip" onClick="{{ d.onClick }}" style="{{ d.style }}">{{ d.label }}</span>
+          </sc-for>
+        </div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin-bottom:9px;">Time</div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <sc-for list="{{ schedule.times }}" as="t" hint-placeholder-count="5">
+            <span class="ssc-chip" onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</span>
+          </sc-for>
+        </div>
+        <div style="background:#E7F0EA; border:1px solid #CDE3D5; border-radius:11px; padding:12px 14px; margin-top:20px; font-size:13px; color:#0E5A3B;">Will send <strong>{{ schedule.summary }}</strong> · {{ schedule.tz }}</div>
+      </div>
+      <div style="display:flex; gap:11px; padding:16px 26px 22px;">
+        <button class="ssc-btn" onClick="{{ onCloseModal }}" style="flex:1; border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; font-family:'Public Sans'; font-weight:600; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">Cancel</button>
+        <button class="ssc-btn" onClick="{{ onSetSchedule }}" style="flex:1.4; border:none; background:#0A3F2A; color:#F2EBDC; font-family:'Public Sans'; font-weight:700; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">Set schedule</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1000}}">
+class Component extends DCLogic {
+  state = {
+    body: "Hujambo {first_name}! Join Senator Ekusi Lore this Saturday at Lodwar Stadium, 10am. Pamoja tunaweza.",
+    channel: 'sms',           // sms | wa | both
+    schedule: 'now',
+    wards: { 'Kalokol Central': true, 'Lodwar Township': true, 'Turkwel': true },
+    tags: { 'activist': true },
+    // ---- send flow ----
+    view: 'compose',          // compose | sent
+    modal: null,              // null | review | schedule
+    schedDateIdx: 1,
+    schedTimeIdx: 2,
+    sendStatus: 'idle',       // idle | sending | done | scheduled
+    delivered: 0,             // animated counter
+    sentTotal: 0,
+  };
+
+  scheduleDates = ['Today', 'Tomorrow', 'Wed Jul 02', 'Sat Jul 05'];
+  scheduleTimes = ['08:00', '10:00', '12:00', '17:00', '19:00'];
+
+  componentWillUnmount() { if (this._timer) clearInterval(this._timer); }
+
+  beginSend() {
+    const total = this.computeRecipients();
+    if (this.state.schedule === 'later') {
+      this.setState({ view: 'sent', modal: null, sendStatus: 'scheduled', delivered: 0, sentTotal: total });
+      return;
+    }
+    this.setState({ view: 'sent', modal: null, sendStatus: 'sending', delivered: 0, sentTotal: total });
+    if (this._timer) clearInterval(this._timer);
+    const step = Math.max(1, Math.round(total / 28));
+    this._timer = setInterval(() => {
+      this.setState(s => {
+        const next = s.delivered + step;
+        if (next >= s.sentTotal) {
+          clearInterval(this._timer); this._timer = null;
+          return { delivered: s.sentTotal, sendStatus: 'done' };
+        }
+        return { delivered: next };
+      });
+    }, 70);
+  }
+
+  resetToCompose() {
+    if (this._timer) clearInterval(this._timer);
+    this.setState({ view: 'compose', modal: null, sendStatus: 'idle', delivered: 0 });
+  }
+
+  // ---- ward + tag catalogs (opted-in counts) ----
+  wardCatalog = [
+    { name: 'Kalokol Central', count: 412 },
+    { name: 'Lodwar Township', count: 980 },
+    { name: 'Turkwel', count: 356 },
+    { name: 'Kerio Delta', count: 288 },
+    { name: "Kang'atotha", count: 244 },
+    { name: 'Lokichar', count: 410 },
+  ];
+  tagCatalog = ['activist', 'youth', 'women_leader', 'elder'];
+
+  set(patch) { this.setState(patch); }
+  toggleWard(n) { this.setState(s => ({ wards: { ...s.wards, [n]: !s.wards[n] } })); }
+  toggleTag(n) { this.setState(s => ({ tags: { ...s.tags, [n]: !s.tags[n] } })); }
+  insert(token) { this.setState(s => ({ body: (s.body + ' ' + token).trim() })); }
+
+  computeRecipients() {
+    const selected = this.wardCatalog.filter(w => this.state.wards[w.name]);
+    let base = selected.reduce((a, w) => a + w.count, 0);
+    if (!selected.length) base = 2690; // all opted-in fallback
+    const activeTags = this.tagCatalog.filter(t => this.state.tags[t]);
+    // tag filter narrows audience (~ 31% per the PRD example when activist selected)
+    if (activeTags.length) base = Math.round(base * 0.315);
+    return base;
+  }
+
+  renderVals() {
+    const s = this.state;
+    const navMk = (active, round, href) => ({
+      href,
+      style: `text-decoration:none; width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;${active ? 'background:#0A3F2A;' : ''}`,
+      dot: `width:9px; height:9px; border-radius:${round ? '50%' : '2px'}; ${active ? 'background:#A23A2E;' : 'border:1.5px solid #B5AC99;'}`
+    });
+    const navIcons = [
+      { label: 'Overview',         ...navMk(false, false, 'Sauti Dashboard.dc.html') },
+      { label: 'Supporters',       ...navMk(false, true,  'Sauti Supporters.dc.html') },
+      { label: 'Messages',         ...navMk(true,  false, 'Sauti Messages.dc.html') },
+      { label: 'Field Ops',        ...navMk(false, false, 'Sauti Field Ops.dc.html') },
+      { label: 'Events',           ...navMk(false, false, 'Sauti Events.dc.html') },
+      { label: 'Agents',           ...navMk(false, true,  'Sauti Volunteers.dc.html') },
+      { label: 'Geo-Intelligence', ...navMk(false, true,  'Sauti Geo-Intelligence.dc.html') },
+      { label: 'Donors',           ...navMk(false, false, 'Sauti Donors.dc.html') },
+    ];
+    const tabBase = 'text-decoration:none; color:#857C6B; padding:14px 0; cursor:pointer;';
+    const tabActive = 'text-decoration:none; color:#0A3F2A; padding:14px 0; border-bottom:2px solid #0A3F2A; font-weight:600; cursor:pointer;';
+    const tabDefs = [
+      ['Overview','Sauti Dashboard.dc.html'], ['Supporters','Sauti Supporters.dc.html'],
+      ['Messages','Sauti Messages.dc.html'], ['Field Ops','Sauti Field Ops.dc.html'],
+      ['Events','Sauti Events.dc.html'], ['Agents','Sauti Volunteers.dc.html'],
+      ['Geo-Intelligence','Sauti Geo-Intelligence.dc.html'], ['Donors','Sauti Donors.dc.html'],
+    ];
+    const tabs = tabDefs.map(([label, href]) => ({ label, href, style: label === 'Messages' ? tabActive : tabBase }));
+
+    // ---- char counting (GSM-7 single part = 160; concat = 153) ----
+    const text = s.body || '';
+    const charCount = text.length;
+    const parts = charCount <= 160 ? 1 : Math.ceil(charCount / 153);
+    const encoding = /[^\x00-\x7F]/.test(text) ? 'Unicode' : 'GSM-7';
+    const countColor = charCount > 160 ? '#A23A2E' : charCount > 140 ? '#C98A2E' : '#0E5A3B';
+
+    const recipients = this.computeRecipients();
+    const channelMult = s.channel === 'both' ? 2 : 1;
+    const totalSegments = recipients * parts * channelMult;
+    // AT SMS ~ KES 0.40/part; WhatsApp ~ KES 0.60/msg
+    const smsCost = recipients * parts * 0.40;
+    const waCost  = recipients * 0.60;
+    let cost = 0;
+    if (s.channel === 'sms') cost = smsCost;
+    else if (s.channel === 'wa') cost = waCost;
+    else cost = smsCost + waCost;
+    const costStr = Math.round(cost).toLocaleString('en-KE');
+
+    const channelLabel = s.channel === 'sms' ? 'SMS' : s.channel === 'wa' ? 'WhatsApp' : 'SMS + WhatsApp';
+
+    // segmented control styles
+    const segOn = 'padding:8px 14px; border-radius:7px; background:#FFFFFF; color:#0A3F2A; font-weight:600; font-size:12.5px; box-shadow:0 1px 2px rgba(0,0,0,.08);';
+    const segOff = 'padding:8px 14px; border-radius:7px; color:#857C6B; font-size:12.5px;';
+    const segOnDark = 'flex:1; text-align:center; padding:9px; border-radius:7px; background:#F2EBDC; color:#0A3F2A; font-weight:600; font-size:12.5px;';
+    const segOffDark = 'flex:1; text-align:center; padding:9px; border-radius:7px; color:#9DB3A4; font-size:12.5px;';
+
+    const chipOn = 'white-space:nowrap; display:inline-flex; align-items:center; gap:6px; background:#0A3F2A; color:#F2EBDC; border:1px solid #0A3F2A; border-radius:7px; padding:7px 12px; font-size:12.5px; font-weight:500;';
+    const chipOff = 'white-space:nowrap; display:inline-flex; align-items:center; gap:6px; background:#FFFFFF; color:#5E5647; border:1px solid #E1D7C4; border-radius:7px; padding:7px 12px; font-size:12.5px; font-weight:500;';
+
+    const wards = this.wardCatalog.map(w => ({
+      name: w.name, count: w.count,
+      onClick: () => this.toggleWard(w.name),
+      style: 'ssc-chip ' && (s.wards[w.name] ? chipOn : chipOff),
+    }));
+    // sc-for renders the literal class via attribute; style holds visual
+    wards.forEach(w => { w.style = (s.wards[w.name] ? chipOn : chipOff); });
+
+    const tags = this.tagCatalog.map(t => ({
+      name: '#' + t,
+      onClick: () => this.toggleTag(t),
+      style: s.tags[t] ? chipOn : chipOff,
+    }));
+
+    const mergeTags = [
+      { label: '{first_name}', onClick: () => this.insert('{first_name}') },
+      { label: '{ward}',       onClick: () => this.insert('{ward}') },
+      { label: '{candidate}',  onClick: () => this.insert('{candidate}') },
+    ];
+
+    const previewBody = text.replace('{first_name}', 'Akiru').replace('{ward}', 'Kalokol').replace('{candidate}', 'Ekusi Lore')
+      + ' Reply STOP to opt out.';
+
+    const recent = [
+      { title: 'Lodwar Stadium rally invite', when: '2d ago', sent: '847', rate: '99.3%', channel: 'SMS' },
+      { title: 'Voter registration reminder', when: '6d ago', sent: '4,210', rate: '96.1%', channel: 'SMS + WA' },
+      { title: 'Kalokol baraza notice',       when: '9d ago', sent: '612',  rate: '98.0%', channel: 'WhatsApp' },
+    ];
+
+    // ===================== SEND FLOW =====================
+    const stop = (e) => e.stopPropagation();
+    const isWa = s.channel !== 'sms';
+    const isLater = s.schedule === 'later';
+
+    // schedule picker
+    const schedSummary = `${this.scheduleDates[s.schedDateIdx]} at ${this.scheduleTimes[s.schedTimeIdx]}`;
+    const schedule = {
+      dates: this.scheduleDates.map((label, i) => ({ label, onClick: () => this.set({ schedDateIdx: i }), style: s.schedDateIdx === i ? chipOn : chipOff })),
+      times: this.scheduleTimes.map((label, i) => ({ label, onClick: () => this.set({ schedTimeIdx: i }), style: s.schedTimeIdx === i ? chipOn : chipOff })),
+      summary: schedSummary, tz: 'EAT (GMT+3)',
+    };
+
+    // review modal
+    const review = {
+      whenLabel: isLater ? schedSummary : 'now',
+      dispatchLabel: isLater ? ('Scheduled · ' + schedSummary) : 'Send immediately',
+      confirmLabel: isLater ? 'Schedule send' : ('Send to ' + recipients.toLocaleString('en-KE')),
+    };
+
+    // delivery report
+    const total = s.sentTotal || recipients;
+    const delivered = s.delivered;
+    const pct = total ? Math.min(100, Math.round(delivered / total * 100)) : 0;
+    const failed = s.sendStatus === 'done' ? Math.round(total * 0.031) : 0;
+    const okDelivered = Math.max(0, delivered - failed);
+    const readCount = (s.sendStatus === 'done' && isWa) ? Math.round(okDelivered * 0.64) : 0;
+    const smsUnits = s.channel === 'wa' ? 0 : recipients * parts;
+    const balanceAfter = (48210 - smsUnits).toLocaleString('en-KE');
+
+    const statusMeta = {
+      scheduled: { text: 'SCHEDULED', color: '#9A6A12', dot: 'width:9px;height:9px;border-radius:50%;background:#C98A2E;', title: 'Broadcast scheduled', subtitle: `Queued for ${schedSummary} · cancellable up to 5 min before dispatch.`, progressLabel: 'Queued — not yet sent' },
+      sending:   { text: 'SENDING…', color: '#2A6F9E', dot: 'width:9px;height:9px;border-radius:50%;background:#2A6F9E;box-shadow:0 0 0 3px rgba(42,111,158,.18);', title: 'Dispatching your broadcast', subtitle: `Handing ${total.toLocaleString('en-KE')} messages to Africa's Talking gateway…`, progressLabel: "Handoff to Africa's Talking gateway" },
+      done:      { text: 'SENT', color: '#0E5A3B', dot: 'width:9px;height:9px;border-radius:50%;background:#5BBF8A;', title: 'Broadcast delivered', subtitle: `${okDelivered.toLocaleString('en-KE')} delivered · ${failed} failed · ${((okDelivered/total)*100).toFixed(1)}% success`, progressLabel: 'All messages dispatched' },
+    };
+    const sm = statusMeta[s.sendStatus] || statusMeta.sending;
+
+    const rbadge = (st) => {
+      const m = { Delivered:'background:#E7F0EA; color:#0E5A3B;', Sending:'background:#E6EEF5; color:#2A6F9E;', Queued:'background:#FBF2DD; color:#9A6A12;', Failed:'background:#FBEDE9; color:#A23A2E;' };
+      return 'display:inline-block; border-radius:6px; padding:3px 9px; font-family:\'IBM Plex Mono\'; font-size:10px; font-weight:600; letter-spacing:.03em; ' + (m[st] || m.Sending);
+    };
+    const sampleContacts = [
+      { name:'Akiru Lokol',      phone:'+254 712 004 118' },
+      { name:'Ekitela Emaniman', phone:'+254 720 551 902' },
+      { name:'Joseph Ngikatap',  phone:'+254 701 920 334' },
+      { name:'Peter Lokwawi',    phone:'+254 729 305 661' },
+      { name:'Grace Ewoi',       phone:'+254 706 771 200' },
+      { name:'Asha Akolong',     phone:'+254 740 663 215' },
+    ];
+    const reportRows = sampleContacts.map((c, i) => {
+      const threshold = (i + 1) / sampleContacts.length * 100;
+      let status;
+      if (s.sendStatus === 'scheduled') status = 'Queued';
+      else if (s.sendStatus === 'done' && i === 3) status = 'Failed';
+      else if (pct >= threshold || s.sendStatus === 'done') status = 'Delivered';
+      else status = 'Sending';
+      let read = '—', readColor = '#B5AC99';
+      if (status === 'Delivered' && isWa && s.sendStatus === 'done') {
+        const wasRead = i % 3 !== 0;
+        read = wasRead ? '✓✓ Read' : '✓ Sent';
+        readColor = wasRead ? '#2A6F9E' : '#9A8F7D';
+      }
+      return { ...c, status, badge: rbadge(status), read, readColor };
+    });
+
+    const selWards = this.wardCatalog.filter(w => s.wards[w.name]);
+    const wardBars = (selWards.length ? selWards : this.wardCatalog).slice(0, 4).map((w, i) => ({
+      name: w.name,
+      pct: Math.round((96 + (i % 3)) * (s.sendStatus === 'scheduled' ? 0 : pct) / 100) + '%',
+    }));
+
+    let reportTiles;
+    if (s.sendStatus === 'scheduled') {
+      reportTiles = [
+        { label:'Recipients', value: total.toLocaleString('en-KE'), sub:'opted-in, queued', color:'#1C1B18' },
+        { label:'Send time', value: this.scheduleTimes[s.schedTimeIdx], sub: this.scheduleDates[s.schedDateIdx], color:'#9A6A12' },
+        { label:'Est. cost', value: 'KES ' + costStr, sub: parts + ' part' + (parts===1?'':'s') + ' each', color:'#1C1B18' },
+      ];
+    } else {
+      reportTiles = [
+        { label:'Recipients', value: total.toLocaleString('en-KE'), sub:'opted-in', color:'#1C1B18' },
+        { label:'Delivered', value: okDelivered.toLocaleString('en-KE'), sub: pct + '% complete', color:'#0E5A3B' },
+        { label:'Failed', value: String(failed), sub: failed ? 'invalid / unreachable' : 'none yet', color:'#A23A2E' },
+      ];
+      if (isWa) reportTiles.push({ label:'WhatsApp read', value: readCount.toLocaleString('en-KE'), sub: okDelivered ? Math.round(readCount/okDelivered*100)+'% read' : 'awaiting', color:'#2A6F9E' });
+    }
+
+    const report = {
+      statusText: sm.text, statusColor: sm.color, statusDot: sm.dot, title: sm.title, subtitle: sm.subtitle, progressLabel: sm.progressLabel,
+      pct, tiles: reportTiles, tileCols: reportTiles.length,
+      rows: reportRows, sampleNote: 'live sample of ' + total.toLocaleString('en-KE'),
+      wardBars, billed: costStr, segments: totalSegments.toLocaleString('en-KE'), balanceAfter,
+      cancellable: s.sendStatus === 'scheduled' || s.sendStatus === 'sending',
+    };
+
+    return {
+      stop,
+      showCompose: s.view === 'compose',
+      showReport: s.view === 'sent',
+      modalReview: s.modal === 'review',
+      modalSchedule: s.modal === 'schedule',
+      onReview: () => this.set({ modal: 'review' }),
+      onCloseModal: () => this.set({ modal: null }),
+      onEditSchedule: () => this.set({ schedule: 'later', modal: 'schedule' }),
+      onSetSchedule: () => this.set({ schedule: 'later', modal: 'review' }),
+      onConfirmSend: () => this.beginSend(),
+      onCancelSend: () => this.resetToCompose(),
+      onNewMessage: () => this.resetToCompose(),
+      schedule, review, report,
+      navIcons, tabs,
+      body: s.body,
+      onType: (e) => this.set({ body: e.target.value }),
+      onAi: () => this.set({ body: "Hujambo {first_name}! Kura yako ni sauti yako. Join Senator Ekusi Lore at Lodwar Stadium this Saturday 10am. Tujenge Turkana pamoja." }),
+      charCount, parts, partsPlural: parts === 1 ? '' : 's', encoding, countColor,
+      recipients: recipients.toLocaleString('en-KE'),
+      channelLabel, totalSegments: totalSegments.toLocaleString('en-KE'), cost: costStr,
+      previewBody,
+      // channel segs
+      segSms: s.channel === 'sms' ? segOn : segOff,
+      segWa: s.channel === 'wa' ? segOn : segOff,
+      segBoth: s.channel === 'both' ? segOn : segOff,
+      onSms: () => this.set({ channel: 'sms' }),
+      onWa: () => this.set({ channel: 'wa' }),
+      onBoth: () => this.set({ channel: 'both' }),
+      // dispatch segs
+      segNow: s.schedule === 'now' ? segOnDark : segOffDark,
+      segLater: s.schedule === 'later' ? segOnDark : segOffDark,
+      onNow: () => this.set({ schedule: 'now' }),
+      onLater: () => this.set({ schedule: 'later', modal: 'schedule' }),
+      wards, tags, mergeTags, recent,
+    };
+  }
+}
+</script>
+</body>
+</html>

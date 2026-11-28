@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  .ssc-nav { transition: background .14s ease; }
+  .ssc-nav:hover { background: #F4EFE3; }
+  .ssc-btn { transition: filter .14s ease, transform .08s ease; }
+  .ssc-btn:hover { filter: brightness(1.06); }
+  .ssc-btn:active { transform: translateY(1px); }
+  .ssc-card { transition: box-shadow .14s ease, transform .1s ease, border-color .14s ease; cursor: pointer; }
+  .ssc-card:hover { box-shadow: 0 6px 18px rgba(28,27,24,.1); transform: translateY(-2px); }
+  .ssc-cat { transition: all .12s ease; cursor: pointer; }
+</style>
+</helmet>
+
+<div style="min-height:100vh; background:#FBFAF6; font-family:'Public Sans',sans-serif; color:#1C1B18; display:flex;">
+
+  <!-- ICON RAIL -->
+  <aside style="width:76px; flex-shrink:0; background:#FFFFFF; border-right:1px solid #E8E3D6; display:flex; flex-direction:column; align-items:center; padding:18px 0; gap:7px; position:sticky; top:0; height:100vh;">
+    <a href="Sauti Dashboard.dc.html" style="text-decoration:none; width:42px; height:42px; border-radius:10px; background:#0A3F2A; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:23px; color:#F2EBDC; margin-bottom:16px;">S</a>
+    <sc-for list="{{ navIcons }}" as="item" hint-placeholder-count="6">
+      <a class="ssc-nav" href="{{ item.href }}" title="{{ item.label }}" style="{{ item.style }}"><span style="{{ item.dot }}"></span></a>
+    </sc-for>
+    <div style="flex:1;"></div>
+    <a class="ssc-nav" href="Sauti Constituent CRM.dc.html" title="Constituent CRM" style="text-decoration:none; width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center; background:#0A3F2A;"><span style="width:11px;height:11px;border-radius:3px;background:#A23A2E;"></span></a>
+    <div style="width:36px; height:36px; border-radius:9px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:#F2EBDC; cursor:pointer;">AL</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main style="flex:1; display:flex; flex-direction:column; min-width:0;">
+    <header style="display:flex; align-items:center; gap:16px; padding:16px 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; position:sticky; top:0; z-index:5;">
+      <div style="display:flex; align-items:center; gap:11px; cursor:pointer;">
+        <div style="width:9px; height:9px; border-radius:50%; background:#857C6B;"></div>
+        <div>
+          <div style="font-family:'Spectral',serif; font-weight:700; font-size:17px; line-height:1;">Senator Ekusi Lore — Turkana</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; color:#857C6B; margin-top:3px;">OFF-CYCLE · NO ACTIVE CAMPAIGN · IN OFFICE</div>
+        </div>
+        <span style="color:#B5AC99; margin-left:4px;">⌄</span>
+      </div>
+      <div style="flex:1;"></div>
+      <div style="display:flex; align-items:center; gap:8px; background:#F4EFE3; border-radius:7px; padding:9px 13px; width:250px; color:#9A8F7D; font-size:13px;"><span>⌕</span>Search issues or constituents…</div>
+      <button class="ssc-btn" onClick="{{ onOpenLog }}" style="border:none; background:#A23A2E; color:#F2EBDC; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:10px 16px; border-radius:7px; cursor:pointer;">＋ Log Issue</button>
+    </header>
+
+    <!-- page header -->
+    <div style="padding:24px 32px 0; display:flex; align-items:flex-end; justify-content:space-between; max-width:1720px;">
+      <div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#A23A2E; margin-bottom:6px;">Constituent CRM · Off-Cycle Module</div>
+        <h1 style="font-family:'Spectral',serif; font-weight:700; font-size:27px; margin:0; letter-spacing:-.01em;">Casework Board</h1>
+        <div style="font-size:13px; color:#756B5C; margin-top:8px;">Year-round constituent service between elections — log, assign, resolve.</div>
+      </div>
+      <div style="display:flex; gap:4px; background:#F4EFE3; padding:4px; border-radius:9px;">
+        <sc-for list="{{ viewTabs }}" as="vt" hint-placeholder-count="3">
+          <span class="ssc-cat" onClick="{{ vt.onClick }}" style="{{ vt.style }}">{{ vt.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- analytics strip -->
+    <div style="padding:20px 32px 0; display:grid; grid-template-columns:repeat(5,1fr); gap:14px; max-width:1720px;">
+      <sc-for list="{{ stats }}" as="st" hint-placeholder-count="5">
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:12px; padding:15px 17px;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">{{ st.label }}</div>
+          <div style="font-weight:700; font-size:24px; margin:6px 0 3px; letter-spacing:-.02em; color:{{ st.color }};">{{ st.value }}</div>
+          <div style="font-size:11px; color:#857C6B;">{{ st.sub }}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- category filter -->
+    <sc-if value="{{ showFilter }}" hint-placeholder-val="{{ true }}">
+    <div style="padding:18px 32px 0; display:flex; align-items:center; gap:8px; max-width:1720px; flex-wrap:wrap;">
+      <span style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-right:2px;">Category</span>
+      <sc-for list="{{ categories }}" as="c" hint-placeholder-count="7">
+        <span class="ssc-cat" onClick="{{ c.onClick }}" style="{{ c.style }}"><span style="width:8px;height:8px;border-radius:50%;background:{{ c.color }};flex-shrink:0;"></span>{{ c.label }} <span style="opacity:.55; font-family:'IBM Plex Mono'; font-size:10px;">{{ c.count }}</span></span>
+      </sc-for>
+    </div>
+    </sc-if>
+
+    <!-- kanban board -->
+    <sc-if value="{{ showBoard }}" hint-placeholder-val="{{ true }}">
+    <div style="padding:20px 32px 40px; display:grid; grid-template-columns:repeat(4,1fr); gap:18px; align-items:start; max-width:1720px;">
+      <sc-for list="{{ columns }}" as="col" hint-placeholder-count="4">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:0 4px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="width:9px;height:9px;border-radius:50%;background:{{ col.dot }};"></span>
+              <span style="font-family:'IBM Plex Mono'; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#5E5647; font-weight:600;">{{ col.title }}</span>
+            </div>
+            <span style="font-family:'IBM Plex Mono'; font-size:11px; color:#9A8F7D; background:#F1ECE2; border-radius:20px; padding:2px 9px;">{{ col.count }}</span>
+          </div>
+          <sc-for list="{{ col.cards }}" as="card" hint-placeholder-count="3">
+            <div class="ssc-card" onClick="{{ card.onClick }}" style="{{ card.cardStyle }}">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:9px;">
+                <span style="font-family:'IBM Plex Mono'; font-size:9px; letter-spacing:.08em; font-weight:600; color:{{ card.catColor }};">{{ card.category }}</span>
+                <span style="{{ card.priorityStyle }}">{{ card.priority }}</span>
+              </div>
+              <div style="font-size:13.5px; font-weight:600; line-height:1.35;">{{ card.title }}</div>
+              <div style="font-size:11.5px; color:#857C6B; margin-top:6px; display:flex; align-items:center; gap:5px;"><span style="font-family:'IBM Plex Mono'; font-size:10px;">📍</span>{{ card.ward }}</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-top:12px; padding-top:11px; border-top:1px solid #F4EFE3;">
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <div style="width:22px;height:22px;border-radius:6px;background:{{ card.avBg }};color:{{ card.avFg }};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:9px;">{{ card.assigneeInitials }}</div>
+                  <span style="font-size:11px; color:#5E5647;">{{ card.assignee }}</span>
+                </div>
+                <span style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D;">{{ card.age }}</span>
+              </div>
+            </div>
+          </sc-for>
+          <div onClick="{{ onOpenLog }}" style="border:1px dashed #D8D0BF; border-radius:11px; padding:11px; text-align:center; font-size:12px; color:#9A8F7D; cursor:pointer;">＋ Add issue</div>
+        </div>
+      </sc-for>
+    </div>
+    </sc-if>
+
+    <!-- LIST VIEW -->
+    <sc-if value="{{ showList }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:20px 32px 40px; max-width:1720px;">
+      <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden;">
+        <div style="display:grid; grid-template-columns:60px 2.4fr 1fr 1.1fr 1fr 0.9fr; font-family:'IBM Plex Mono'; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; padding:13px 20px; border-bottom:1px solid #EEE8DA; background:#FCFBF7;"><div>ID</div><div>Issue</div><div>Category</div><div>Ward</div><div>Assignee</div><div>Status</div></div>
+        <sc-for list="{{ listRows }}" as="r" hint-placeholder-count="8">
+          <div class="ssc-card" onClick="{{ r.onClick }}" style="{{ r.rowStyle }}">
+            <div style="font-family:'IBM Plex Mono'; font-size:11px; color:#9A8F7D;">#{{ r.id }}</div>
+            <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:12px;">{{ r.title }}</div>
+            <div style="display:flex; align-items:center; gap:7px; font-size:12px; color:#5E5647;"><span style="width:8px;height:8px;border-radius:50%;background:{{ r.catColor }};"></span>{{ r.categoryLabel }}</div>
+            <div style="font-size:12.5px; color:#5E5647;">{{ r.ward }}</div>
+            <div style="font-size:12px; color:#5E5647; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:10px;">{{ r.assignee }}</div>
+            <div><span style="{{ r.statusBadge }}">{{ r.statusLabel }}</span></div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ANALYTICS VIEW -->
+    <sc-if value="{{ showAnalytics }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:20px 32px 40px; max-width:1720px; display:grid; grid-template-columns:1.3fr 1fr; gap:18px; align-items:start;">
+      <!-- resolution time by category -->
+      <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; padding:20px 22px;">
+        <div style="font-family:'Spectral',serif; font-weight:600; font-size:17px; margin-bottom:4px;">Avg days to close by category</div>
+        <div style="font-size:12px; color:#857C6B; margin-bottom:18px;">Lower is better · last 12 months</div>
+        <sc-for list="{{ analytics.byCategory }}" as="b" hint-placeholder-count="6">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:13px;">
+            <div style="width:74px; font-size:12.5px; font-weight:600; flex-shrink:0; display:flex; align-items:center; gap:7px;"><span style="width:8px;height:8px;border-radius:50%;background:{{ b.color }};"></span>{{ b.label }}</div>
+            <div style="flex:1; height:22px; background:#F4EFE3; border-radius:6px; overflow:hidden;"><div style="width:{{ b.pct }}; height:100%; background:{{ b.color }}; border-radius:6px; display:flex; align-items:center; justify-content:flex-end; padding-right:8px; font-family:'IBM Plex Mono'; font-size:10px; color:#fff; font-weight:600;">{{ b.days }}d</div></div>
+          </div>
+        </sc-for>
+      </div>
+      <!-- status donut + SLA -->
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; padding:20px 22px;">
+          <div style="font-family:'Spectral',serif; font-weight:600; font-size:17px; margin-bottom:16px;">Open issues by status</div>
+          <div style="display:flex; align-items:center; gap:20px;">
+            <div style="width:120px; height:120px; border-radius:50%; flex-shrink:0; background:{{ analytics.donut }};"></div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:9px;">
+              <sc-for list="{{ analytics.statusLegend }}" as="l" hint-placeholder-count="4">
+                <div style="display:flex; align-items:center; justify-content:space-between; font-size:12.5px;"><span style="display:flex; align-items:center; gap:7px;"><span style="width:10px;height:10px;border-radius:3px;background:{{ l.color }};"></span>{{ l.label }}</span><span style="font-weight:700;">{{ l.count }}</span></div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="background:#0A3F2A; border-radius:14px; padding:18px 22px; color:#F2EBDC;">
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#7FA890; margin-bottom:8px;">Resolution SLA</div>
+          <div style="display:flex; align-items:baseline; gap:10px;"><span style="font-weight:700; font-size:34px;">82%</span><span style="font-size:12.5px; color:#9DB3A4;">closed within 30 days</span></div>
+          <div style="font-size:12px; color:#9DB3A4; margin-top:8px; line-height:1.5;">128 issues resolved in the last 90 days · 16-day average, down from 20.</div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+  </main>
+
+  <!-- DETAIL DRAWER -->
+  <aside style="width:380px; flex-shrink:0; background:#FFFFFF; border-left:1px solid #E8E3D6; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto;">
+    <div style="background:#0A3F2A; padding:22px; color:#F2EBDC;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <span style="font-family:'IBM Plex Mono'; font-size:9px; letter-spacing:.08em; font-weight:600; background:rgba(242,235,220,.14); border-radius:5px; padding:4px 9px;">{{ detail.category }}</span>
+        <span style="font-family:'IBM Plex Mono'; font-size:10px; color:#9DB3A4;">#{{ detail.id }}</span>
+      </div>
+      <div style="font-family:'Spectral',serif; font-weight:700; font-size:21px; line-height:1.25;">{{ detail.title }}</div>
+      <div style="display:flex; align-items:center; gap:8px; margin-top:12px;">
+        <span style="{{ detail.statusBadge }}">{{ detail.status }}</span>
+        <span style="font-family:'IBM Plex Mono'; font-size:11px; color:#9DB3A4;">{{ detail.ward }}</span>
+      </div>
+    </div>
+
+    <div style="padding:20px 22px; border-bottom:1px solid #EEE8DA;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin-bottom:11px;">Constituent</div>
+      <div style="display:flex; align-items:center; gap:11px;">
+        <div style="width:40px;height:40px;border-radius:10px;background:#E7F0EA;color:#0E5A3B;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;">{{ detail.reporterInitials }}</div>
+        <div>
+          <div style="font-size:14px; font-weight:600;">{{ detail.reporter }}</div>
+          <div style="font-family:'IBM Plex Mono'; font-size:11px; color:#857C6B;">{{ detail.reporterPhone }}</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:7px; margin-top:11px; background:{{ detail.consentBg }}; border:1px solid {{ detail.consentBorder }}; border-radius:8px; padding:8px 11px; font-size:11.5px; color:{{ detail.consentFg }}; font-weight:600;">{{ detail.consentIcon }} {{ detail.consentNote }}</div>
+    </div>
+
+    <div style="padding:20px 22px; border-bottom:1px solid #EEE8DA;">
+      <div style="display:flex; flex-direction:column; gap:11px; font-size:13px;">
+        <div style="display:flex; justify-content:space-between;"><span style="color:#857C6B;">Assigned to</span><span style="font-weight:600;">{{ detail.assignee }}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span style="color:#857C6B;">Logged</span><span style="font-weight:600; font-family:'IBM Plex Mono'; font-size:12px;">{{ detail.logged }}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span style="color:#857C6B;">Priority</span><span style="font-weight:600;">{{ detail.priority }}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span style="color:#857C6B;">Open for</span><span style="font-weight:600;">{{ detail.openFor }}</span></div>
+      </div>
+    </div>
+
+    <!-- timeline -->
+    <div style="padding:20px 22px; flex:1;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin-bottom:14px;">Activity</div>
+      <sc-for list="{{ detail.timeline }}" as="t" hint-placeholder-count="4">
+        <div style="display:flex; gap:12px;">
+          <div style="display:flex; flex-direction:column; align-items:center; flex-shrink:0;">
+            <span style="width:9px;height:9px;border-radius:50%;background:{{ t.dot }};margin-top:3px;"></span>
+            <span style="width:1px; flex:1; background:#EEE8DA; margin:4px 0;"></span>
+          </div>
+          <div style="padding-bottom:16px;"><div style="font-size:12.5px; font-weight:600;">{{ t.title }}</div><div style="font-size:11.5px; color:#857C6B; margin-top:2px; line-height:1.4;">{{ t.detail }}</div><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D; margin-top:3px;">{{ t.when }}</div></div>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- action footer -->
+    <div style="padding:16px 22px; border-top:1px solid #EEE8DA; background:#FCFBF7; position:sticky; bottom:0;">
+      <button class="ssc-btn" onClick="{{ detail.onResolve }}" style="{{ detail.resolveStyle }}">{{ detail.resolveLabel }}</button>
+      <div style="text-align:center; margin-top:9px; font-size:11px; color:#857C6B; line-height:1.4;">{{ detail.resolveNote }}</div>
+    </div>
+  </aside>
+
+  <!-- ====================== LOG ISSUE MODAL ====================== -->
+  <sc-if value="{{ modalLog }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onCloseModal }}" style="position:fixed; inset:0; background:rgba(20,17,13,.42); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:60; padding:24px;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; border-radius:18px; width:580px; max-width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,.3);">
+      <div style="padding:22px 26px 16px; border-bottom:1px solid #E8E3D6;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#A23A2E; margin-bottom:6px;">New casework</div>
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:22px;">Log a constituent issue</div>
+      </div>
+      <div style="padding:20px 26px; display:flex; flex-direction:column; gap:16px;">
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:8px;">Category</div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <sc-for list="{{ logForm.cats }}" as="cn" hint-placeholder-count="7">
+              <span class="ssc-cat" onClick="{{ cn.onClick }}" style="{{ cn.style }}"><span style="width:8px;height:8px;border-radius:50%;background:{{ cn.color }};"></span>{{ cn.label }}</span>
+            </sc-for>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">Issue summary</div>
+          <input onInput="{{ logForm.onTitle }}" value="{{ logForm.title }}" placeholder="e.g. Road damage on Turkwel bridge approach" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'Public Sans'; background:#FCFBF7; color:#1C1B18;" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">Constituent</div>
+            <input onInput="{{ logForm.onReporter }}" value="{{ logForm.reporter }}" placeholder="Full name" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'Public Sans'; background:#FCFBF7; color:#1C1B18;" />
+          </div>
+          <div>
+            <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">Phone</div>
+            <input onInput="{{ logForm.onPhone }}" value="{{ logForm.phone }}" placeholder="+254 7XX XXX XXX" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'IBM Plex Mono'; background:#FCFBF7; color:#1C1B18;" />
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:8px;">Ward</div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <sc-for list="{{ logForm.wards }}" as="w" hint-placeholder-count="6">
+              <span class="ssc-cat" onClick="{{ w.onClick }}" style="{{ w.style }}">{{ w.name }}</span>
+            </sc-for>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:8px;">Priority</div>
+          <div style="display:flex; gap:6px; background:#F4EFE3; padding:4px; border-radius:9px; width:fit-content;">
+            <sc-for list="{{ logForm.priorities }}" as="p" hint-placeholder-count="3">
+              <span class="ssc-cat" onClick="{{ p.onClick }}" style="{{ p.style }}">{{ p.label }}</span>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:11px; padding:16px 26px 22px;">
+        <button class="ssc-btn" onClick="{{ onCloseModal }}" style="flex:1; border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; font-family:'Public Sans'; font-weight:600; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">Cancel</button>
+        <button class="ssc-btn" onClick="{{ logForm.onSave }}" style="flex:1.4; border:none; background:#0E5A3B; color:#F2EBDC; font-family:'Public Sans'; font-weight:700; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">Log issue → New</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ====================== RESOLVE & NOTIFY MODAL ====================== -->
+  <sc-if value="{{ modalResolve }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onCloseModal }}" style="position:fixed; inset:0; background:rgba(20,17,13,.46); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:62; padding:24px;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; border-radius:18px; width:480px; max-width:100%; box-shadow:0 24px 60px rgba(0,0,0,.3);">
+      <div style="padding:22px 26px 16px;">
+        <div style="width:44px; height:44px; border-radius:11px; background:#E7F0EA; color:#0E5A3B; display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:13px;">✓</div>
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:21px;">Resolve &amp; notify constituent</div>
+        <div style="font-size:13px; color:#756B5C; margin-top:8px; line-height:1.5;">Mark <strong>{{ resolve.title }}</strong> as resolved. A confirmation SMS will be sent to {{ resolve.reporter }}.</div>
+      </div>
+      <div style="margin:0 26px;">
+        <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:9px;">Resolution SMS preview</div>
+        <div style="background:#ECEFF1; border-radius:13px; padding:14px;">
+          <div style="text-align:center; font-family:'IBM Plex Mono'; font-size:10px; color:#90A4AE; margin-bottom:7px;">EKUSI2027 · now</div>
+          <div style="background:#FFFFFF; border-radius:4px 13px 13px 13px; padding:11px 14px; font-size:13px; line-height:1.5; color:#263238; box-shadow:0 1px 1px rgba(0,0,0,.08);">{{ resolve.sms }}</div>
+        </div>
+        <div style="display:flex; align-items:flex-start; gap:9px; margin-top:14px; background:{{ resolve.consentBg }}; border:1px solid {{ resolve.consentBorder }}; border-radius:10px; padding:11px 13px;">
+          <span style="font-size:14px;">{{ resolve.consentIcon }}</span>
+          <div style="font-size:11.5px; color:{{ resolve.consentFg }}; line-height:1.45;">{{ resolve.consentNote }}</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:11px; padding:18px 26px 22px;">
+        <button class="ssc-btn" onClick="{{ onCloseModal }}" style="flex:1; border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; font-family:'Public Sans'; font-weight:600; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">Cancel</button>
+        <button class="ssc-btn" onClick="{{ resolve.onConfirm }}" style="flex:1.5; border:none; background:{{ resolve.confirmBg }}; color:#F2EBDC; font-family:'Public Sans'; font-weight:700; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">{{ resolve.confirmLabel }}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1600,&quot;height&quot;:1000}}">
+class Component extends DCLogic {
+  state = {
+    category: 'all',
+    view: 'board',                 // board | list | analytics
+    selectedId: '1042',
+    modal: null,                   // null | log | resolve
+    logForm: { cat:'ROAD', title:'', reporter:'', phone:'', ward:'Kalokol Ward', priority:'MEDIUM' },
+    added: [], statusOverride: {}, extraTimeline: {},
+  };
+
+  catMeta = {
+    ROAD:     { color:'#A23A2E', label:'Road' },
+    WATER:    { color:'#2A6F9E', label:'Water' },
+    SCHOOL:   { color:'#C98A2E', label:'School' },
+    HEALTH:   { color:'#0E5A3B', label:'Health' },
+    SECURITY: { color:'#6B4FA0', label:'Security' },
+    BURSARY:  { color:'#B8742A', label:'Bursary' },
+    OTHER:    { color:'#857C6B', label:'Other' },
+  };
+
+  issues = [
+    { id:'1042', cat:'ROAD', title:'Turkwel bridge approach washed out', ward:'Kalokol Ward', status:'IN_PROGRESS', priority:'HIGH', assignee:'County Roads Team', assigneeInitials:'CR', avBg:'#FBEDE9', avFg:'#A23A2E', age:'12d', reporter:'Ekitela Emaniman', reporterInitials:'EM', reporterPhone:'+254 720 551 902', consent:'OPTED_IN', logged:'2026-06-16', openFor:'12 days' },
+    { id:'1039', cat:'WATER', title:'Borehole pump failure — 3 villages dry', ward:'Kerio Delta', status:'IN_PROGRESS', priority:'HIGH', assignee:'Water Dept', assigneeInitials:'WD', avBg:'#E6EEF5', avFg:'#2A6F9E', age:'8d', reporter:'Asha Akolong', reporterInitials:'AA', reporterPhone:'+254 740 663 215', consent:'OPTED_IN', logged:'2026-06-20', openFor:'8 days' },
+    { id:'1051', cat:'BURSARY', title:'Form 4 fees request — 14 students', ward:'Lodwar Township', status:'NEW', priority:'MEDIUM', assignee:'Unassigned', assigneeInitials:'—', avBg:'#F1ECE2', avFg:'#857C6B', age:'2d', reporter:'Nakwawi Lochoro', reporterInitials:'NL', reporterPhone:'+254 733 118 740', consent:'PENDING', logged:'2026-06-26', openFor:'2 days' },
+    { id:'1050', cat:'SCHOOL', title:'Kalokol Primary roof damaged in storm', ward:'Kalokol Ward', status:'NEW', priority:'HIGH', assignee:'Unassigned', assigneeInitials:'—', avBg:'#F1ECE2', avFg:'#857C6B', age:'3d', reporter:'Joseph Ngikatap', reporterInitials:'JN', reporterPhone:'+254 701 920 334', consent:'OPTED_IN', logged:'2026-06-25', openFor:'3 days' },
+    { id:'1033', cat:'HEALTH', title:'Dispensary out of malaria stock', ward:'Turkwel', status:'TRIAGED', priority:'HIGH', assignee:'Health Office', assigneeInitials:'HO', avBg:'#E7F0EA', avFg:'#0E5A3B', age:'5d', reporter:'Peter Lokwawi', reporterInitials:'PL', reporterPhone:'+254 729 305 661', consent:'OPTED_IN', logged:'2026-06-23', openFor:'5 days' },
+    { id:'1028', cat:'SECURITY', title:'Boundary dispute at Kaaleng grazing land', ward:'Kaaleng', status:'TRIAGED', priority:'MEDIUM', assignee:'Chief / Admin', assigneeInitials:'CA', avBg:'#EDE8F3', avFg:'#6B4FA0', age:'9d', reporter:'Grace Ewoi', reporterInitials:'GE', reporterPhone:'+254 706 771 200', consent:'OPTED_IN', logged:'2026-06-19', openFor:'9 days' },
+    { id:'1015', cat:'ROAD', title:'Lokichar–Katilu road graded', ward:'Lokichar', status:'RESOLVED', priority:'MEDIUM', assignee:'County Roads Team', assigneeInitials:'CR', avBg:'#FBEDE9', avFg:'#A23A2E', age:'closed', reporter:'Mary Ekomwa', reporterInitials:'MK', reporterPhone:'+254 711 482 097', consent:'OPTED_IN', logged:'2026-05-30', openFor:'18 days' },
+    { id:'1009', cat:'WATER', title:'Water kiosk reconnected — Kanamkemer', ward:'Kanamkemer', status:'RESOLVED', priority:'LOW', assignee:'Water Dept', assigneeInitials:'WD', avBg:'#E6EEF5', avFg:'#2A6F9E', age:'closed', reporter:'Rebecca Churo', reporterInitials:'RC', reporterPhone:'+254 714 905 330', consent:'OPTED_IN', logged:'2026-05-22', openFor:'11 days' },
+    { id:'1004', cat:'BURSARY', title:'Bursary disbursed — 9 students', ward:'Katilu', status:'RESOLVED', priority:'MEDIUM', assignee:'Bursary Cttee', assigneeInitials:'BC', avBg:'#F6EAD9', avFg:'#B8742A', age:'closed', reporter:'Akiru Lokol', reporterInitials:'AL', reporterPhone:'+254 712 004 118', consent:'OPTED_IN', logged:'2026-05-12', openFor:'21 days' },
+  ];
+
+  set(p){ this.setState(p); }
+
+  allIssues() {
+    const ov = this.state.statusOverride || {};
+    const combined = (this.state.added || []).concat(this.issues);
+    return combined.map(i => ov[i.id] ? { ...i, status: ov[i.id] } : i);
+  }
+
+  openLog() {
+    this.setState({ modal:'log', logForm:{ cat:'ROAD', title:'', reporter:'', phone:'', ward:'Kalokol Ward', priority:'MEDIUM' } });
+  }
+  setLog(patch) { this.setState(s => ({ logForm: { ...s.logForm, ...patch } })); }
+
+  saveIssue() {
+    const f = this.state.logForm;
+    const meta = this.catMeta[f.cat] || this.catMeta.OTHER;
+    const id = String(1052 + (this.state.added || []).length);
+    const initials = (f.reporter || 'NA').split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase() || 'NA';
+    const issue = {
+      id, cat:f.cat, title:f.title || 'Untitled issue', ward:f.ward, status:'NEW', priority:f.priority,
+      assignee:'Unassigned', assigneeInitials:'—', avBg:'#F1ECE2', avFg:'#857C6B', age:'just now',
+      reporter:f.reporter || 'Constituent', reporterInitials:initials, reporterPhone:f.phone || '+254 7—',
+      consent:'OPTED_IN', logged:'2026-06-29', openFor:'0 days',
+    };
+    this.setState(st => ({ added: [issue, ...(st.added||[])], modal:null, selectedId:id, category:'all', view:'board' }));
+  }
+
+  confirmResolve() {
+    const id = this.state.selectedId;
+    this.setState(st => ({
+      statusOverride: { ...st.statusOverride, [id]: 'RESOLVED' },
+      extraTimeline: { ...st.extraTimeline, [id]: { dot:'#0E5A3B', title:'Resolved — constituent notified', detail:'Resolution SMS delivered to opted-in contact.', when:'just now' } },
+      modal: null,
+    }));
+  }
+
+  priorityStyle(p) {
+    const map = { HIGH:'background:#FBEDE9; color:#A23A2E;', MEDIUM:'background:#FBF2DD; color:#9A6A12;', LOW:'background:#F1ECE2; color:#857C6B;' };
+    return 'border-radius:5px; padding:2px 7px; font-family:\'IBM Plex Mono\'; font-size:8.5px; font-weight:700; letter-spacing:.04em; ' + (map[p]||map.LOW);
+  }
+
+  renderVals() {
+    const s = this.state;
+    const navMk = (active, round, href) => ({
+      href,
+      style: `text-decoration:none; width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;${active ? 'background:#0A3F2A;' : ''}`,
+      dot: `width:9px; height:9px; border-radius:${round ? '50%' : '2px'}; ${active ? 'background:#A23A2E;' : 'border:1.5px solid #B5AC99;'}`
+    });
+    const navIcons = [
+      { label:'Overview', ...navMk(false,false,'Sauti Dashboard.dc.html') },
+      { label:'Supporters', ...navMk(false,true,'Sauti Supporters.dc.html') },
+      { label:'Messages', ...navMk(false,false,'Sauti Messages.dc.html') },
+      { label:'Field Ops', ...navMk(false,false,'Sauti Field Ops.dc.html') },
+      { label:'Events', ...navMk(false,false,'Sauti Events.dc.html') },
+      { label:'Agents', ...navMk(false,true,'Sauti Volunteers.dc.html') },
+      { label:'Geo-Intelligence', ...navMk(false,true,'Sauti Geo-Intelligence.dc.html') },
+      { label:'Donors', ...navMk(false,false,'Sauti Donors.dc.html') },
+    ];
+
+    const list = this.allIssues();
+    const stop = (e) => e.stopPropagation();
+
+    // ---- analytics tiles ----
+    const open = list.filter(i => i.status !== 'RESOLVED');
+    const stats = [
+      { label:'Open Issues', value:String(open.length), sub:'across 7 wards', color:'#1C1B18' },
+      { label:'Resolved · 90d', value:'128', sub:'+12 this month', color:'#0E5A3B' },
+      { label:'Avg Days to Close', value:'16', sub:'▼ 4d vs last qtr', color:'#0E5A3B' },
+      { label:'High Priority', value:String(list.filter(i=>i.priority==='HIGH'&&i.status!=='RESOLVED').length), sub:'need attention', color:'#A23A2E' },
+      { label:'CRM Adoption', value:'Active', sub:'off-cycle value live', color:'#1C1B18' },
+    ];
+
+    // ---- view tabs ----
+    const vtOn = 'padding:7px 14px; border-radius:7px; background:#FFFFFF; color:#0A3F2A; font-weight:600; font-size:12.5px; box-shadow:0 1px 2px rgba(0,0,0,.08);';
+    const vtOff = 'padding:7px 14px; border-radius:7px; color:#857C6B; font-size:12.5px;';
+    const viewTabs = [['board','Board'],['list','List'],['analytics','Analytics']].map(([key,label]) => ({ label, onClick: () => this.set({ view:key }), style: s.view===key ? vtOn : vtOff }));
+
+    // ---- category filter ----
+    const catCounts = {};
+    list.forEach(i => { catCounts[i.cat] = (catCounts[i.cat]||0)+1; });
+    const catOn = (color) => `white-space:nowrap; display:inline-flex; align-items:center; gap:7px; background:${color}; color:#fff; border:1px solid ${color}; border-radius:20px; padding:6px 12px; font-size:12px; font-weight:600;`;
+    const catOff = 'white-space:nowrap; display:inline-flex; align-items:center; gap:7px; background:#FFFFFF; color:#5E5647; border:1px solid #E1D7C4; border-radius:20px; padding:6px 12px; font-size:12px; font-weight:500;';
+    const categories = [{ key:'all', label:'All', color:'#1C1B18', count:list.length }]
+      .concat(Object.keys(this.catMeta).map(k => ({ key:k, label:this.catMeta[k].label, color:this.catMeta[k].color, count:catCounts[k]||0 })))
+      .map(c => ({ ...c, onClick: () => this.set({ category:c.key }), style: s.category===c.key ? (c.key==='all'?catOn('#1C1B18'):catOn(c.color)) : catOff }));
+
+    const statusBadge = (st) => {
+      const m = { NEW:'background:#F1ECE2; color:#857C6B;', TRIAGED:'background:#FBF2DD; color:#9A6A12;', IN_PROGRESS:'background:#E6EEF5; color:#2A6F9E;', RESOLVED:'background:#E7F0EA; color:#0E5A3B;' };
+      return 'display:inline-block; border-radius:6px; padding:3px 10px; font-family:\'IBM Plex Mono\'; font-size:10px; font-weight:600; letter-spacing:.04em; ' + (m[st]||m.NEW);
+    };
+    const filtered = list.filter(i => s.category==='all' || i.cat===s.category);
+
+    // ---- kanban columns ----
+    const colDefs = [
+      { key:'NEW', title:'New', dot:'#857C6B' },
+      { key:'TRIAGED', title:'Triaged', dot:'#C98A2E' },
+      { key:'IN_PROGRESS', title:'In Progress', dot:'#2A6F9E' },
+      { key:'RESOLVED', title:'Resolved', dot:'#0E5A3B' },
+    ];
+    const cardStyle = (catColor, sel) => `background:#FFFFFF; border:1px solid ${sel?'#0A3F2A':'#E8E3D6'}; border-left:3px solid ${catColor}; border-radius:11px; padding:14px 15px; ${sel?'box-shadow:0 0 0 2px rgba(10,63,42,.1);':''}`;
+    const columns = colDefs.map(col => {
+      const cards = filtered.filter(i => i.status===col.key).map(i => ({
+        ...i,
+        category: this.catMeta[i.cat].label.toUpperCase(),
+        catColor: this.catMeta[i.cat].color,
+        priorityStyle: this.priorityStyle(i.priority),
+        onClick: () => this.set({ selectedId: i.id }),
+        cardStyle: cardStyle(this.catMeta[i.cat].color, i.id === s.selectedId),
+      }));
+      return { ...col, count: cards.length, cards };
+    });
+
+    // ---- list view ----
+    const listRows = filtered.map(i => ({
+      id:i.id, title:i.title, ward:i.ward, assignee:i.assignee,
+      categoryLabel: this.catMeta[i.cat].label, catColor: this.catMeta[i.cat].color,
+      statusLabel: i.status.replace('_',' '), statusBadge: statusBadge(i.status),
+      onClick: () => this.set({ selectedId:i.id, view:'board' }),
+      rowStyle: `display:grid; grid-template-columns:60px 2.4fr 1fr 1.1fr 1fr 0.9fr; align-items:center; padding:13px 20px; border-bottom:1px solid #F4EFE3; ${i.id===s.selectedId?'background:#F4EFE3;':''}`,
+    }));
+
+    // ---- analytics view ----
+    const catDays = { ROAD:19, WATER:12, SCHOOL:22, HEALTH:9, SECURITY:27, BURSARY:14, OTHER:11 };
+    const maxDays = 30;
+    const byCategory = Object.keys(this.catMeta).map(k => ({
+      label: this.catMeta[k].label, color: this.catMeta[k].color,
+      days: catDays[k] || 12, pct: Math.round((catDays[k]||12) / maxDays * 100) + '%',
+    }));
+    const stCounts = { NEW:0, TRIAGED:0, IN_PROGRESS:0 };
+    open.forEach(i => { if (stCounts[i.status] !== undefined) stCounts[i.status]++; });
+    const stTot = Math.max(1, stCounts.NEW + stCounts.TRIAGED + stCounts.IN_PROGRESS);
+    const p1 = stCounts.NEW / stTot * 100, p2 = p1 + stCounts.TRIAGED / stTot * 100;
+    const donut = `conic-gradient(#857C6B 0 ${p1}%, #C98A2E ${p1}% ${p2}%, #2A6F9E ${p2}% 100%)`;
+    const analytics = {
+      byCategory, donut,
+      statusLegend: [
+        { label:'New', color:'#857C6B', count: stCounts.NEW },
+        { label:'Triaged', color:'#C98A2E', count: stCounts.TRIAGED },
+        { label:'In Progress', color:'#2A6F9E', count: stCounts.IN_PROGRESS },
+      ],
+    };
+
+    // ---- detail drawer (selected issue) ----
+    const d = list.find(i => i.id === s.selectedId) || list[0];
+    const consentMap = {
+      OPTED_IN: { fg:'#0E5A3B', bg:'#F0F6F2', border:'#CDE3D5', icon:'🔒', note:'Opted-in — resolution SMS allowed' },
+      PENDING:  { fg:'#9A6A12', bg:'#FCF7EC', border:'#EAD9AE', icon:'⚠', note:'Pending consent — no SMS until opted-in' },
+    };
+    const cm = consentMap[d.consent] || consentMap.PENDING;
+    const isResolved = d.status === 'RESOLVED';
+    const optedIn = d.consent === 'OPTED_IN';
+    let resolveLabel, resolveStyle, resolveNote, onResolve;
+    const baseBtn = 'width:100%; font-family:\'Public Sans\'; font-weight:700; font-size:13.5px; padding:13px; border-radius:10px;';
+    if (isResolved) {
+      resolveLabel = '✓ Resolved'; resolveStyle = baseBtn + 'border:1px solid #CDE3D5; background:#E7F0EA; color:#0E5A3B; cursor:default;';
+      resolveNote = 'This case is closed. The constituent was notified.'; onResolve = () => {};
+    } else if (optedIn) {
+      resolveLabel = '✓ Mark Resolved & Notify'; resolveStyle = baseBtn + 'border:none; background:#0E5A3B; color:#F2EBDC; cursor:pointer;';
+      resolveNote = 'Sends a resolution SMS — this constituent is opted-in.'; onResolve = () => this.set({ modal:'resolve' });
+    } else {
+      resolveLabel = 'Mark Resolved (no SMS)'; resolveStyle = baseBtn + 'border:1px solid #EAD9AE; background:#FCF7EC; color:#9A6A12; cursor:pointer;';
+      resolveNote = 'Constituent is not opted-in — they will not receive an SMS.'; onResolve = () => this.set({ modal:'resolve' });
+    }
+
+    const baseTimeline = [
+      { dot:'#2A6F9E', title:'Assigned to ' + d.assignee, detail:'Action team is handling the request.', when:'recently' },
+      { dot:'#857C6B', title:'Issue logged', detail:'"' + d.title + '"', when:d.logged },
+    ];
+    const extra = this.state.extraTimeline[d.id];
+    const timeline = (extra ? [extra] : []).concat(baseTimeline);
+
+    const detail = {
+      id:d.id, category:this.catMeta[d.cat].label.toUpperCase(), title:d.title, ward:d.ward,
+      status:d.status.replace('_',' '), statusBadge:statusBadge(d.status),
+      reporter:d.reporter, reporterInitials:d.reporterInitials, reporterPhone:d.reporterPhone,
+      consentFg:cm.fg, consentBg:cm.bg, consentBorder:cm.border, consentIcon:cm.icon, consentNote:cm.note,
+      assignee:d.assignee, logged:d.logged, priority:d.priority, openFor:d.openFor,
+      timeline, resolveLabel, resolveStyle, resolveNote, onResolve,
+    };
+
+    // ---- log issue form ----
+    const lf = s.logForm;
+    const pillOn = (color) => `white-space:nowrap; cursor:pointer; display:inline-flex; align-items:center; gap:7px; background:${color}; color:#fff; border:1px solid ${color}; border-radius:20px; padding:6px 12px; font-size:12px; font-weight:600;`;
+    const pillOff = 'white-space:nowrap; cursor:pointer; display:inline-flex; align-items:center; gap:7px; background:#FFFFFF; color:#5E5647; border:1px solid #E1D7C4; border-radius:20px; padding:6px 12px; font-size:12px; font-weight:500;';
+    const wardOpts = ['Kalokol Ward','Lodwar Township','Turkwel','Kerio Delta','Kaaleng','Lokichar'];
+    const segOn = 'cursor:pointer; padding:7px 14px; border-radius:7px; background:#FFFFFF; color:#0A3F2A; font-weight:600; font-size:12.5px; box-shadow:0 1px 2px rgba(0,0,0,.08);';
+    const segOff = 'cursor:pointer; padding:7px 14px; border-radius:7px; color:#857C6B; font-size:12.5px;';
+    const logForm = {
+      title: lf.title, reporter: lf.reporter, phone: lf.phone,
+      onTitle: (e) => this.setLog({ title: e.target.value }),
+      onReporter: (e) => this.setLog({ reporter: e.target.value }),
+      onPhone: (e) => this.setLog({ phone: e.target.value }),
+      cats: Object.keys(this.catMeta).map(k => ({ label:this.catMeta[k].label, color:this.catMeta[k].color, onClick: () => this.setLog({ cat:k }), style: lf.cat===k ? pillOn(this.catMeta[k].color) : pillOff })),
+      wards: wardOpts.map(w => ({ name:w, onClick: () => this.setLog({ ward:w }), style: lf.ward===w ? pillOn('#0A3F2A') : pillOff })),
+      priorities: [['HIGH','High'],['MEDIUM','Medium'],['LOW','Low']].map(([k,label]) => ({ label, onClick: () => this.setLog({ priority:k }), style: lf.priority===k ? segOn : segOff })),
+      onSave: () => this.saveIssue(),
+    };
+
+    // ---- resolve modal ----
+    const firstName = (d.reporter || 'rafiki').split(' ')[0];
+    const catWord = { ROAD:'road repair', WATER:'water supply', SCHOOL:'school', HEALTH:'health', SECURITY:'security', BURSARY:'bursary', OTHER:'service' }[d.cat] || 'service';
+    const resolve = {
+      title: d.title, reporter: d.reporter,
+      sms: `Hujambo ${firstName}! Your ${catWord} request in ${(d.ward||'').replace(' Ward','')} has been completed. — Senator Ekusi Lore.`,
+      consentBg: optedIn ? '#F0F6F2' : '#FCF7EC',
+      consentBorder: optedIn ? '#CDE3D5' : '#EAD9AE',
+      consentFg: optedIn ? '#0E5A3B' : '#9A6A12',
+      consentIcon: optedIn ? '🔒' : '⚠',
+      consentNote: optedIn ? 'This constituent is OPTED_IN, so the resolution SMS will be delivered.' : 'This constituent is not opted-in. The issue will be marked resolved but NO SMS is sent (DPA).',
+      confirmLabel: optedIn ? 'Send SMS & Resolve' : 'Resolve without SMS',
+      confirmBg: optedIn ? '#0E5A3B' : '#9A6A12',
+      onConfirm: () => this.confirmResolve(),
+    };
+
+    return {
+      navIcons, stats, categories, columns, detail,
+      viewTabs,
+      showBoard: s.view==='board', showList: s.view==='list', showAnalytics: s.view==='analytics',
+      showFilter: s.view!=='analytics',
+      listRows, analytics,
+      stop,
+      modalLog: s.modal==='log', modalResolve: s.modal==='resolve',
+      onOpenLog: () => this.openLog(),
+      onCloseModal: () => this.set({ modal:null }),
+      logForm, resolve,
+    };
+  }
+}
+</script>
+</body>
+</html>

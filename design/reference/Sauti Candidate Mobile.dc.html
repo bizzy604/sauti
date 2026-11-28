@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .mb-card { font-family:'Public Sans',sans-serif; }
+</style>
+</helmet>
+
+<!-- FRAME 1 — Home -->
+<div style="position:absolute; left:0px; top:0px; width:402px;">
+  <div data-drags-parent="1" style="display:flex; align-items:center; gap:10px; margin-bottom:14px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:#6b6b6b; cursor:grab;">
+    <span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#0A3F2A;"></span>
+    Candidate · Home
+  </div>
+  <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+    <div style="font-family:'Public Sans',sans-serif; color:#1C1B18; padding:54px 0 40px; background:#F4EFE4; min-height:100%;">
+
+      <!-- greeting header -->
+      <div style="padding:8px 22px 18px;">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div>
+            <div style="font-family:'IBM Plex Mono'; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">Saturday · 28 June</div>
+            <div style="font-family:'Spectral',serif; font-weight:700; font-size:25px; margin-top:4px; line-height:1.05;">Habari, Senator.</div>
+          </div>
+          <div style="width:44px; height:44px; border-radius:13px; background:#0A3F2A; color:#F2EBDC; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:18px;">EL</div>
+        </div>
+      </div>
+
+      <!-- hero: days to poll + momentum -->
+      <div style="margin:0 16px 14px; background:#0A3F2A; border-radius:22px; padding:20px 22px; color:#F2EBDC; position:relative; overflow:hidden;">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+          <div>
+            <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:#7FA890;">Days to poll</div>
+            <div style="font-family:'Spectral',serif; font-weight:800; font-size:54px; line-height:1; margin-top:6px;">412</div>
+          </div>
+          <div style="text-align:right; background:rgba(91,191,138,.16); border:1px solid rgba(91,191,138,.35); border-radius:12px; padding:9px 12px;">
+            <div style="font-size:11px; color:#9DB3A4;">Momentum</div>
+            <div style="font-weight:700; font-size:17px; color:#5BBF8A; margin-top:2px;">▲ Strong</div>
+          </div>
+        </div>
+        <!-- sparkline -->
+        <div style="display:flex; align-items:flex-end; gap:5px; height:42px; margin-top:18px;">
+          <sc-for list="{{ spark }}" as="b" hint-placeholder-count="14">
+            <div style="flex:1; background:linear-gradient(180deg,#5BBF8A,#2E7D55); border-radius:3px; height:{{ b.h }};"></div>
+          </sc-for>
+        </div>
+        <div style="font-size:11px; color:#9DB3A4; margin-top:9px;">Supporter growth · last 14 days</div>
+      </div>
+
+      <!-- 2x2 stat tiles -->
+      <div style="margin:0 16px 16px; display:grid; grid-template-columns:1fr 1fr; gap:11px;">
+        <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+          <div style="background:#FFFFFF; border-radius:18px; padding:15px 16px; box-shadow:0 1px 2px rgba(28,27,24,.05);">
+            <div style="font-family:'IBM Plex Mono'; font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B;">{{ t.label }}</div>
+            <div style="font-weight:700; font-size:23px; margin:6px 0 2px; letter-spacing:-.02em;">{{ t.value }}</div>
+            <div style="font-size:11px; font-weight:600; color:{{ t.color }};">{{ t.delta }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <!-- ward pulse -->
+      <div style="margin:0 16px 16px; background:#FFFFFF; border-radius:18px; padding:16px 18px; box-shadow:0 1px 2px rgba(28,27,24,.05);">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:13px;">
+          <div style="font-family:'Spectral',serif; font-weight:600; font-size:16px;">Ground Strength</div>
+          <span style="font-family:'IBM Plex Mono'; font-size:10px; color:#0E5A3B;">30 WARDS</span>
+        </div>
+        <sc-for list="{{ wards }}" as="w" hint-placeholder-count="3">
+          <div style="display:flex; align-items:center; gap:11px; margin-bottom:11px;">
+            <div style="width:78px; font-size:12.5px; font-weight:600; flex-shrink:0;">{{ w.name }}</div>
+            <div style="flex:1; height:8px; background:#F1ECE2; border-radius:5px; overflow:hidden;"><div style="width:{{ w.pct }}; height:100%; background:{{ w.color }}; border-radius:5px;"></div></div>
+            <div style="width:34px; text-align:right; font-family:'IBM Plex Mono'; font-size:11px; color:#5E5647;">{{ w.pct }}</div>
+          </div>
+        </sc-for>
+        <div style="text-align:center; margin-top:6px; font-size:12px; font-weight:600; color:#0E5A3B;">See full map →</div>
+      </div>
+
+      <!-- next rally card -->
+      <div style="margin:0 16px 16px; background:#A23A2E; border-radius:18px; padding:17px 19px; color:#F7EFE3;">
+        <div style="display:flex; align-items:center; gap:8px; font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#E8B9B0; margin-bottom:8px;"><span style="width:6px;height:6px;border-radius:50%;background:#F7EFE3;"></span>Your next event</div>
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:19px;">Lodwar Stadium Rally</div>
+        <div style="font-size:12.5px; color:#EBC9C2; margin-top:4px;">Wed Jul 02 · 10:00am · 2,000 expected</div>
+        <div style="display:flex; gap:9px; margin-top:13px;">
+          <div style="flex:1; text-align:center; background:rgba(255,255,255,.12); border-radius:10px; padding:9px; font-size:12.5px; font-weight:600;">View brief</div>
+          <div style="flex:1; text-align:center; background:#F7EFE3; color:#A23A2E; border-radius:10px; padding:9px; font-size:12.5px; font-weight:700;">Confirm</div>
+        </div>
+      </div>
+
+      <!-- field pulse -->
+      <div style="margin:0 16px; background:#FFFFFF; border-radius:18px; padding:16px 18px; box-shadow:0 1px 2px rgba(28,27,24,.05);">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:13px;">
+          <div style="font-family:'Spectral',serif; font-weight:600; font-size:16px;">Today on the Ground</div>
+          <span style="display:flex; align-items:center; gap:5px; font-family:'IBM Plex Mono'; font-size:10px; color:#0E5A3B;"><span style="width:6px;height:6px;border-radius:50%;background:#5BBF8A;"></span>LIVE</span>
+        </div>
+        <sc-for list="{{ pulse }}" as="p" hint-placeholder-count="3">
+          <div style="display:flex; gap:11px; padding:9px 0; border-top:1px solid #F4EFE3;">
+            <div style="width:30px;height:30px;border-radius:9px;background:{{ p.bg }};color:{{ p.fg }};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10.5px;flex-shrink:0;">{{ p.initials }}</div>
+            <div style="flex:1;"><div style="font-size:12.5px;">{{ p.text }}</div><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D; margin-top:1px;">{{ p.meta }}</div></div>
+          </div>
+        </sc-for>
+      </div>
+
+    </div>
+  </x-import>
+</div>
+
+<!-- FRAME 2 — Daily Briefing detail -->
+<div style="position:absolute; left:500px; top:0px; width:402px;">
+  <div data-drags-parent="1" style="display:flex; align-items:center; gap:10px; margin-bottom:14px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:#6b6b6b; cursor:grab;">
+    <span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#A23A2E;"></span>
+    Candidate · Daily Briefing
+  </div>
+  <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402px,874px">
+    <div style="font-family:'Public Sans',sans-serif; color:#EDE7DA; padding:54px 0 40px; background:#14110D; min-height:100%;">
+
+      <div style="padding:8px 22px 18px; display:flex; align-items:center; gap:13px;">
+        <div style="font-size:22px; color:#9DB3A4; cursor:pointer;">‹</div>
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:#A1937C;">AI Daily Briefing</div>
+          <div style="font-family:'Spectral',serif; font-weight:700; font-size:22px; color:#F7F2E7; margin-top:3px;">Where you stand</div>
+        </div>
+      </div>
+
+      <!-- headline read -->
+      <div style="margin:0 16px 14px; background:#211C16; border:1px solid #34291E; border-radius:20px; padding:19px 20px;">
+        <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#7FB597; margin-bottom:9px;">The one thing today</div>
+        <div style="font-family:'Spectral',serif; font-weight:600; font-size:18px; line-height:1.4; color:#F7F2E7;">Kerio Delta and Kang'atotha are slipping. Two more canvassers there this week protects 530 votes.</div>
+        <div style="display:flex; gap:9px; margin-top:15px;">
+          <div style="flex:1; text-align:center; background:#0E5A3B; color:#EAFBEF; border-radius:11px; padding:11px; font-size:12.5px; font-weight:700;">Assign agents</div>
+          <div style="flex:1; text-align:center; background:rgba(255,255,255,.06); border:1px solid #34291E; border-radius:11px; padding:11px; font-size:12.5px; font-weight:600; color:#D8CFBF;">Ask why</div>
+        </div>
+      </div>
+
+      <!-- momentum metrics -->
+      <div style="margin:0 16px 14px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+        <sc-for list="{{ briefStats }}" as="b" hint-placeholder-count="3">
+          <div style="background:#211C16; border:1px solid #34291E; border-radius:15px; padding:13px 12px; text-align:center;">
+            <div style="font-weight:700; font-size:21px; color:{{ b.color }};">{{ b.value }}</div>
+            <div style="font-family:'IBM Plex Mono'; font-size:8.5px; letter-spacing:.06em; text-transform:uppercase; color:#A1937C; margin-top:4px;">{{ b.label }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <!-- weekly digest list -->
+      <div style="margin:0 16px 14px; background:#211C16; border:1px solid #34291E; border-radius:20px; padding:8px 18px 14px;">
+        <div style="font-family:'Spectral',serif; font-weight:600; font-size:16px; color:#F7F2E7; padding:12px 0 6px;">This week's wins</div>
+        <sc-for list="{{ wins }}" as="w" hint-placeholder-count="3">
+          <div style="display:flex; gap:12px; padding:11px 0; border-top:1px solid #2A2218;">
+            <div style="width:7px;height:7px;border-radius:50%;background:{{ w.dot }};margin-top:5px;flex-shrink:0;"></div>
+            <div style="flex:1;"><div style="font-size:13px; color:#EDE7DA;">{{ w.text }}</div><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#7E715B; margin-top:2px;">{{ w.meta }}</div></div>
+          </div>
+        </sc-for>
+      </div>
+
+      <!-- funds -->
+      <div style="margin:0 16px; background:linear-gradient(160deg,#0E5A3B,#0A3F2A); border-radius:20px; padding:19px 20px; color:#EAFBEF;">
+        <div style="display:flex; align-items:flex-end; justify-content:space-between;">
+          <div>
+            <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#7FB597;">War chest · M-Pesa reconciled</div>
+            <div style="font-family:'Spectral',serif; font-weight:800; font-size:32px; margin-top:6px;">KES 2.4M</div>
+          </div>
+          <div style="text-align:right; font-size:12px; color:#9DB3A4;">of 6M goal<div style="font-weight:700; font-size:15px; color:#5BBF8A; margin-top:2px;">40%</div></div>
+        </div>
+        <div style="height:8px; background:rgba(255,255,255,.12); border-radius:5px; margin-top:14px; overflow:hidden;"><div style="width:40%; height:100%; background:#5BBF8A; border-radius:5px;"></div></div>
+      </div>
+
+    </div>
+  </x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+class Component extends DCLogic {
+  renderVals() {
+    const heights = [38,44,40,52,48,60,55,67,62,74,70,82,88,96];
+    const spark = heights.map(h => ({ h: h + '%' }));
+
+    const tiles = [
+      { label:'Supporters', value:'12,400', delta:'▲ 318 this week', color:'#0E5A3B' },
+      { label:'Opted-in', value:'90.4%', delta:'11,210 reachable', color:'#857C6B' },
+      { label:'Active agents', value:'45', delta:'22 wards covered', color:'#857C6B' },
+      { label:'SMS delivery', value:'94.1%', delta:'▲ 1.2 pts', color:'#0E5A3B' },
+    ];
+
+    const wards = [
+      { name:'Lodwar Twp', pct:'88%', color:'#0E5A3B' },
+      { name:'Kalokol', pct:'72%', color:'#2E7D55' },
+      { name:'Kerio Delta', pct:'18%', color:'#A23A2E' },
+    ];
+
+    const pulse = [
+      { initials:'EM', bg:'#E7F0EA', fg:'#0E5A3B', text:'Ekitela canvassed Kalokol — 47 reached, positive', meta:'2 min ago' },
+      { initials:'JN', bg:'#E7F0EA', fg:'#0E5A3B', text:'Joseph logged 1,240 at Turkwel rally', meta:'23 min ago' },
+      { initials:'NL', bg:'#FBEDE9', fg:'#A23A2E', text:'Nakwawi flagged a water issue in Lodwar', meta:'9 min ago' },
+    ];
+
+    const briefStats = [
+      { value:'+318', label:'New / wk', color:'#5BBF8A' },
+      { value:'58%', label:'Reach', color:'#F7F2E7' },
+      { value:'3', label:'Hot wards', color:'#E0795F' },
+    ];
+
+    const wins = [
+      { dot:'#5BBF8A', text:'Turkwel rally drew 1,240 — best yet', meta:'Yesterday · +2% area momentum' },
+      { dot:'#5BBF8A', text:'Voter reg drive added 318 supporters', meta:'This week' },
+      { dot:'#C98A2E', text:'4,210 reached on registration SMS', meta:'96.1% delivered' },
+    ];
+
+    return { spark, tiles, wards, pulse, briefStats, wins, true: true };
+  }
+}
+</script>
+</body>
+</html>

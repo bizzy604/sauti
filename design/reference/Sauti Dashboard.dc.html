@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  .ssc-mapgrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+  .ssc-mapgrid > div { aspect-ratio: 1; border-radius: 2px; transition: transform .12s ease; }
+  .ssc-mapgrid > div:hover { transform: scale(1.12); cursor: pointer; }
+  .ssc-nav { transition: background .14s ease, color .14s ease; }
+  .ssc-nav:hover { background: #F4EFE3; }
+  .ssc-row:hover { background: #FBF8F1; }
+  .ssc-btn { transition: filter .14s ease, transform .08s ease; }
+  .ssc-btn:hover { filter: brightness(1.06); }
+  .ssc-btn:active { transform: translateY(1px); }
+</style>
+</helmet>
+
+<div style="min-height:100vh; background:#FBFAF6; font-family:'Public Sans',sans-serif; color:#1C1B18; display:flex;">
+
+  <!-- ICON RAIL -->
+  <aside style="width:76px; flex-shrink:0; background:#FFFFFF; border-right:1px solid #E8E3D6; display:flex; flex-direction:column; align-items:center; padding:18px 0; gap:7px; position:sticky; top:0; height:100vh;">
+    <div style="width:42px; height:42px; border-radius:10px; background:#0A3F2A; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:23px; color:#F2EBDC; margin-bottom:16px;">S</div>
+    <sc-for list="{{ navIcons }}" as="item" hint-placeholder-count="7">
+      <a class="ssc-nav" href="{{ item.href }}" title="{{ item.label }}" style="{{ item.style }}">
+        <span style="{{ item.dot }}"></span>
+      </a>
+    </sc-for>
+    <div style="flex:1;"></div>
+    <div class="ssc-nav" title="Settings" style="width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;"><span style="width:9px;height:9px;border-radius:50%;border:1.5px solid #B5AC99;"></span></div>
+    <div style="width:36px; height:36px; border-radius:9px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:#F2EBDC; cursor:pointer;">AL</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main style="flex:1; display:flex; flex-direction:column; min-width:0;">
+    <!-- topbar -->
+    <header style="display:flex; align-items:center; gap:16px; padding:16px 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; position:sticky; top:0; z-index:5;">
+      <div style="display:flex; align-items:center; gap:11px; cursor:pointer;">
+        <div style="width:9px; height:9px; border-radius:50%; background:#5BBF8A; box-shadow:0 0 0 3px rgba(91,191,138,.18);"></div>
+        <div>
+          <div style="font-family:'Spectral',serif; font-weight:700; font-size:17px; line-height:1;">Ekusi Lore — Senate 2027</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; color:#857C6B; margin-top:3px;">TURKANA COUNTY · ACTIVE · 412 DAYS TO POLL</div>
+        </div>
+        <span style="color:#B5AC99; margin-left:4px;">⌄</span>
+      </div>
+      <div style="flex:1;"></div>
+      <div style="display:flex; align-items:center; gap:8px; background:#F4EFE3; border-radius:7px; padding:9px 13px; width:280px; color:#9A8F7D; font-size:13px;"><span>⌕</span>Search supporters, wards, agents…</div>
+      <div style="display:flex; align-items:center; gap:7px; background:#E7F0EA; border:1px solid #CDE3D5; border-radius:7px; padding:8px 12px;"><span style="font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px; color:#0E5A3B;">48,210</span><span style="font-size:10.5px; color:#5E7A68; font-family:'IBM Plex Mono';">SMS UNITS</span></div>
+      <a class="ssc-btn" href="Sauti Messages.dc.html" style="text-decoration:none; border:none; background:#A23A2E; color:#F2EBDC; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:10px 17px; border-radius:7px; cursor:pointer;">＋ Compose</a>
+    </header>
+
+    <!-- tab strip -->
+    <div style="display:flex; gap:28px; padding:0 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; font-size:13.5px;">
+      <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="6">
+        <a href="{{ tab.href }}" style="{{ tab.style }}">{{ tab.label }}</a>
+      </sc-for>
+    </div>
+
+    <div style="padding:24px 32px 36px; display:grid; grid-template-columns:1.55fr 1fr; gap:22px; align-items:start; max-width:1680px; width:100%;">
+      <!-- LEFT column -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <!-- map hero -->
+        <div style="background:#0A3F2A; border-radius:16px; padding:22px 24px; color:#F2EBDC; position:relative; overflow:hidden;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;">
+            <div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#7FA890;">Geo-Intelligence</div>
+              <div style="font-family:'Spectral',serif; font-weight:700; font-size:23px; margin-top:5px;">Turkana Coverage Map</div>
+            </div>
+            <div style="display:flex; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:10px;">
+              <span style="padding:6px 11px; border-radius:6px; background:#F2EBDC; color:#0A3F2A; font-weight:600; cursor:pointer;">Coverage</span>
+              <span style="padding:6px 11px; border-radius:6px; background:rgba(255,255,255,.08); color:#9DB3A4; cursor:pointer;">SMS rate</span>
+              <span style="padding:6px 11px; border-radius:6px; background:rgba(255,255,255,.08); color:#9DB3A4; cursor:pointer;">Density</span>
+            </div>
+          </div>
+          <div class="ssc-mapgrid" id="ssc-grid-main" style="margin-bottom:4px;"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px; font-size:11.5px; color:#9DB3A4;">
+            <div style="display:flex; gap:16px;">
+              <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#0E5A3B;"></span>Strong</span>
+              <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#C98A2E;"></span>Patchy</span>
+              <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#A23A2E;"></span>Cold</span>
+            </div>
+            <span style="font-family:'IBM Plex Mono',monospace; color:#F2EBDC;">30 wards · 47% strong</span>
+          </div>
+        </div>
+
+        <!-- KPI strip -->
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px;">
+          <sc-for list="{{ kpis }}" as="kpi" hint-placeholder-count="4">
+            <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:12px; padding:16px 17px;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">{{ kpi.label }}</div>
+              <div style="font-weight:700; font-size:26px; margin:7px 0 3px; letter-spacing:-.02em;">{{ kpi.value }}</div>
+              <div style="font-size:11px; font-weight:600; color:{{ kpi.deltaColor }};">{{ kpi.delta }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <!-- ward table -->
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden;">
+          <div style="padding:16px 20px 13px; font-family:'Spectral',serif; font-weight:600; font-size:16px; display:flex; justify-content:space-between; align-items:center;">Weakest Wards <span style="font-family:'IBM Plex Mono'; font-size:10px; color:#857C6B; font-weight:400; letter-spacing:.06em;">NEEDS ATTENTION</span></div>
+          <div style="display:grid; grid-template-columns:1.5fr .8fr .8fr .8fr .5fr; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; padding:0 20px 9px; border-bottom:1px solid #EEE8DA;"><div>Ward</div><div>Reach</div><div>Agents</div><div>SMS</div><div></div></div>
+          <sc-for list="{{ wards }}" as="w" hint-placeholder-count="4">
+            <div class="ssc-row" style="display:grid; grid-template-columns:1.5fr .8fr .8fr .8fr .5fr; padding:13px 20px; border-bottom:1px solid #F4EFE3; font-size:13px; align-items:center; cursor:pointer;">
+              <div style="font-weight:600;">{{ w.name }}</div>
+              <div><span style="color:{{ w.reachColor }}; font-weight:600;">{{ w.reach }}</span></div>
+              <div>{{ w.agents }}</div>
+              <div>{{ w.sms }}</div>
+              <div style="text-align:right; color:#B5AC99; font-family:'IBM Plex Mono'; font-size:13px;">→</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- RIGHT column -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <!-- live feed -->
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden;">
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px 13px; border-bottom:1px solid #EEE8DA;">
+            <div style="font-family:'Spectral',serif; font-weight:600; font-size:16px;">Live Field Feed</div>
+            <span style="display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:#0E5A3B;"><span class="ssc-pulse" style="width:7px;height:7px;border-radius:50%;background:#5BBF8A;"></span>USSD</span>
+          </div>
+          <div>
+            <sc-for list="{{ feed }}" as="f" hint-placeholder-count="4">
+              <div class="ssc-row" style="display:flex; gap:11px; padding:13px 20px; border-bottom:1px solid #F4EFE3;">
+                <div style="width:30px;height:30px;border-radius:7px;background:{{ f.avBg }};color:{{ f.avFg }};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;">{{ f.initials }}</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:12.5px;"><strong>{{ f.name }}</strong> · {{ f.action }}</div>
+                  <div style="font-size:11px; color:#857C6B; margin-top:2px;">{{ f.detail }}</div>
+                </div>
+                <div style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D;">{{ f.time }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <a style="display:block; text-align:center; padding:12px; font-size:12px; font-weight:600; color:#0E5A3B; text-decoration:none; cursor:pointer;">View all 3,200 logs →</a>
+        </div>
+
+        <!-- last broadcast -->
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; padding:16px 20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:13px;"><div style="font-family:'Spectral',serif; font-weight:600; font-size:16px;">Last Broadcast</div><span style="font-family:'IBM Plex Mono'; font-size:9.5px; color:#857C6B;">2D AGO</span></div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:9px; text-align:center;">
+            <div style="background:#F4EFE3; border-radius:9px; padding:12px 6px;"><div style="font-weight:700; font-size:19px;">847</div><div style="font-family:'IBM Plex Mono'; font-size:9px; color:#857C6B; text-transform:uppercase; letter-spacing:.06em; margin-top:2px;">Sent</div></div>
+            <div style="background:#E7F0EA; border-radius:9px; padding:12px 6px;"><div style="font-weight:700; font-size:19px; color:#0E5A3B;">99.3%</div><div style="font-family:'IBM Plex Mono'; font-size:9px; color:#5E7A68; text-transform:uppercase; letter-spacing:.06em; margin-top:2px;">Delivered</div></div>
+            <div style="background:#F4EFE3; border-radius:9px; padding:12px 6px;"><div style="font-weight:700; font-size:19px;">338</div><div style="font-family:'IBM Plex Mono'; font-size:9px; color:#857C6B; text-transform:uppercase; letter-spacing:.06em; margin-top:2px;">KES</div></div>
+          </div>
+        </div>
+
+        <!-- next rally -->
+        <div style="background:#A23A2E; border-radius:14px; padding:18px 20px; color:#F7EFE3;">
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:#E8B9B0; margin-bottom:9px;">Next Rally · Jul 02</div>
+          <div style="font-family:'Spectral',serif; font-weight:700; font-size:20px;">Lodwar Stadium Rally</div>
+          <div style="font-size:12px; color:#EBC9C2; margin-top:5px;">Turkana Central · 2,000 expected · Joseph Ngikatap</div>
+          <button class="ssc-btn" style="margin-top:14px; border:1px solid rgba(247,239,227,.4); background:rgba(255,255,255,.08); color:#F7EFE3; font-family:'Public Sans'; font-weight:600; font-size:12.5px; padding:9px 15px; border-radius:8px; cursor:pointer;">Brief field agents →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:960}}">
+class Component extends DCLogic {
+  componentDidMount() { this.paintGrid(); }
+  componentDidUpdate() { this.paintGrid(); }
+
+  paintGrid() {
+    const grid = document.getElementById('ssc-grid-main');
+    if (!grid || grid.dataset.painted) return;
+    grid.dataset.painted = '1';
+    const cols = ['#0E5A3B','#0E5A3B','#0E5A3B','#2E7D55','#C98A2E','#C98A2E','#A23A2E','rgba(255,255,255,.07)'];
+    const seed = [0,0,1,0,3,0,1,2, 0,1,0,4,0,1,2,5, 1,0,3,0,1,0,4,1, 0,2,0,1,6,3,1,0, 4,0,1,0,2,1,0,3, 0,1,5,0,1,0,3,1];
+    const wardNames = ['Lodwar','Kanamkemer','Kalokol','Kerio','Turkwel','Lokichar','Kaaleng','Lapur'];
+    seed.forEach((s, i) => {
+      const d = document.createElement('div');
+      d.style.background = cols[s];
+      d.title = wardNames[i % wardNames.length] + ' · ' + (s <= 3 ? 'Strong' : s <= 5 ? 'Patchy' : 'Cold');
+      grid.appendChild(d);
+    });
+  }
+
+  renderVals() {
+    const navMk = (active, round, href) => ({
+      href,
+      style: `text-decoration:none; width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;${active ? 'background:#0A3F2A;' : ''}`,
+      dot: `width:9px; height:9px; border-radius:${round ? '50%' : '2px'}; ${active ? 'background:#A23A2E;' : 'border:1.5px solid #B5AC99;'}`
+    });
+    const navIcons = [
+      { label: 'Overview',         ...navMk(true,  false, 'Sauti Dashboard.dc.html') },
+      { label: 'Supporters',       ...navMk(false, true,  'Sauti Supporters.dc.html') },
+      { label: 'Messages',         ...navMk(false, false, 'Sauti Messages.dc.html') },
+      { label: 'Field Ops',        ...navMk(false, false, 'Sauti Field Ops.dc.html') },
+      { label: 'Events',           ...navMk(false, false, 'Sauti Events.dc.html') },
+      { label: 'Agents',           ...navMk(false, true,  'Sauti Volunteers.dc.html') },
+      { label: 'Geo-Intelligence', ...navMk(false, true,  'Sauti Geo-Intelligence.dc.html') },
+      { label: 'Donors',           ...navMk(false, false, 'Sauti Donors.dc.html') },
+    ];
+
+    const tabBase = 'text-decoration:none; padding:14px 0; color:#857C6B; cursor:pointer;';
+    const tabActive = 'text-decoration:none; padding:14px 0; border-bottom:2px solid #0A3F2A; font-weight:600; color:#0A3F2A; cursor:pointer;';
+    const tabDefs = [['Overview','Sauti Dashboard.dc.html'],['Supporters','Sauti Supporters.dc.html'],['Messages','Sauti Messages.dc.html'],['Field Ops','Sauti Field Ops.dc.html'],['Events','Sauti Events.dc.html'],['Agents','Sauti Volunteers.dc.html'],['Geo-Intelligence','Sauti Geo-Intelligence.dc.html'],['Donors','Sauti Donors.dc.html']];
+    const tabs = tabDefs.map(([label, href], i) => ({ label, href, style: i === 0 ? tabActive : tabBase }));
+
+    const kpis = [
+      { label: 'Supporters',   value: '12,400', delta: '▲ 318 / wk',  deltaColor: '#0E5A3B' },
+      { label: 'SMS Delivery', value: '94.1%',  delta: '▲ 1.2 pts',   deltaColor: '#0E5A3B' },
+      { label: 'Agents',       value: '45',     delta: '22 wards',    deltaColor: '#857C6B' },
+      { label: 'Raised',       value: '2.4M',   delta: 'KES · M-Pesa', deltaColor: '#857C6B' },
+    ];
+
+    const wards = [
+      { name: 'Kerio Delta',  reach: '18%', reachColor: '#A23A2E', agents: '1', sms: '71%' },
+      { name: "Kang'atotha",  reach: '24%', reachColor: '#A23A2E', agents: '1', sms: '68%' },
+      { name: 'Lokichar',     reach: '41%', reachColor: '#C98A2E', agents: '2', sms: '83%' },
+      { name: 'Lokori',       reach: '44%', reachColor: '#C98A2E', agents: '2', sms: '79%' },
+    ];
+
+    const feed = [
+      { initials: 'EM', avBg: '#E7F0EA', avFg: '#0E5A3B', name: 'Ekitela Emaniman', action: 'canvassing', detail: 'Kalokol Central · 47 reached · Positive', time: '2m' },
+      { initials: 'NL', avBg: '#FBEDE9', avFg: '#A23A2E', name: 'Nakwawi Lochoro',  action: 'incident',   detail: 'Lodwar Township · water shortage', time: '9m' },
+      { initials: 'JN', avBg: '#E7F0EA', avFg: '#0E5A3B', name: 'Joseph Ngikatap',  action: 'rally count', detail: 'Turkwel · 1,240 attended · Positive', time: '23m' },
+      { initials: 'AA', avBg: '#F6EFD9', avFg: '#C98A2E', name: 'Asha Akolong',     action: 'canvassing', detail: 'Kerio Delta · 31 reached · Neutral', time: '41m' },
+    ];
+
+    return { navIcons, tabs, kpis, wards, feed };
+  }
+}
+</script>
+</body>
+</html>

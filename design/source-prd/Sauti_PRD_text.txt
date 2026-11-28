@@ -1,0 +1,535 @@
+SAUTI
+Political Campaign Operating System for Kenya
+Product Requirements Document
+Sauti — Campaign Operating System for Kenya
+Version 1.0  |  June 2026
+Classification: Confidential
+Prepared for: Engineering &amp; Product Teams
+1. Executive Summary
+Sauti is a multi-tenant, SaaS-based Political Campaign Operating System purpose-built for the Kenyan electoral context. It gives political candidates — from MCA to Governor level — a single platform to manage supporters, coordinate ground operations, communicate with opted-in contacts via SMS and WhatsApp, and interpret campaign performance through an IEBC-aligned geo-intelligence layer.
+Unlike generic CRM tools or globally-priced platforms such as NationBuilder or NGP VAN, Sauti is designed from the ground up around Kenya&apos;s electoral geography (County → Constituency → Ward → Polling Station), local payment rails (M-Pesa), local messaging infrastructure (Africa&apos;s Talking, WhatsApp Business), and the Kenya Data Protection Act 2019.
+The platform addresses the fundamental churn risk of all political SaaS — campaigns end — by offering a Constituent CRM module that provides year-round value to sitting elected officials between election cycles. This single feature transforms Sauti from a seasonal campaign tool into a permanent political operating system.
+Attribute
+Detail
+Product Name
+Sauti (Swahili: &apos;voice&apos;)
+Product Type
+Multi-tenant SaaS — Political Campaign Operating System
+Primary Market
+Kenya — MCA, MP, Senator, Governor candidates; political parties; advocacy organisations
+Document Version
+1.0
+Target Release
+Q4 2026 (ahead of 2027 Kenyan General Election cycle)
+Compliance
+Kenya Data Protection Act 2019; CA of Kenya bulk SMS regulations; ODPC guidelines
+2. Problem Statement
+2.1 The Fragmentation Problem
+A typical Kenyan political campaign in 2026 runs its operations across a patchwork of tools:
+Contact lists on Excel spreadsheets — with no deduplication, no consent tracking, and no geographic segmentation below county level.
+Volunteer coordination via WhatsApp group chats — unstructured, unauditable, and lost when a campaign ends.
+Bulk SMS dispatched via basic SMS broadcast services with no delivery tracking and no integration to the contact list.
+Rally attendance logged on paper — unavailable for analysis and impossible to act on in real time.
+Donor records in cash ledgers — no M-Pesa reconciliation, no audit trail.
+The result: candidates fly blind. They cannot tell which wards are well-covered, which agents are underperforming, or which messages resonated. Decisions are made on gut feel with no supporting data.
+2.2 The Market Gap
+Global political SaaS platforms exist but are unsuitable for the Kenyan context:
+Platform
+Why Unsuitable for Kenya
+Price Signal
+NationBuilder
+US-centric geography; no Kenya electoral boundary data; no Africa&apos;s Talking integration; USD pricing.
+USD 29–599/month. Out of reach for MCA candidates.
+NGP VAN
+US Democratic Party tool; requires US voter file data; no East Africa infrastructure.
+Not publicly priced; enterprise contracts.
+Action Network
+Advocacy-focused; limited CRM; no USSD or Africa&apos;s Talking support.
+USD 10–100/month. Missing all Kenya-specific features.
+Local SMS aggregators
+Single-feature tools (broadcast only); no CRM, no field ops, no geo-intelligence.
+Per-SMS pricing only; no SaaS layer.
+2.3 The Compliance Gap
+Kenya&apos;s Data Protection Act 2019, enforced by the Office of the Data Protection Commissioner (ODPC), imposes significant obligations on organisations that process personal data — including phone numbers collected for political messaging. Current practice (unmanaged broadcast lists, WhatsApp forwards, unverified bulk SMS) exposes candidates to DPA liability. Sauti is designed compliance-first to give campaigns a defensible, audit-ready operation.
+2.4 The Churn Problem
+Political campaign software has a structural flaw: elections end. A candidate who wins in August stops needing a &apos;campaign tool&apos; by September. Without year-round value, SaaS revenue from political campaigns is a 6-month window every 5 years — not a viable SaaS business.
+Sauti solves this with the Constituent CRM module (F-09): a tool for sitting elected officials to track, manage, and communicate about constituent issues — potholes, water supply, school funding — between elections. This makes the platform valuable year-round and turns every winning candidate into a long-term subscriber.
+3. Goals and Non-Goals
+3.1 Product Goals
+G1 — Unified Campaign Operations: Replace fragmented tools (Excel, WhatsApp groups, paper logs) with a single purpose-built platform.
+G2 — DPA-Compliant Communications: Enable bulk SMS and WhatsApp messaging exclusively to opted-in supporters, with full consent audit trail.
+G3 — Kenya Electoral Alignment: Provide native IEBC geodata: County, Constituency, Ward, and Polling Station segmentation and mapping.
+G4 — Field Operations Intelligence: Give campaign managers real-time visibility into ground activities via USSD and WhatsApp bot interfaces accessible on feature phones.
+G5 — Year-Round Value: Retain customers between election cycles via the Constituent CRM and historical campaign intelligence.
+G6 — Accessible Pricing: Tiered pricing that serves MCA candidates (smallest budget) through national party packages.
+G7 — Election-Cycle Readiness: Platform must be production-ready and battle-tested at least 6 months before the 2027 general election.
+3.2 Business Goals
+BG1: 100 active paying tenants at 2027 election peak.
+BG2: KES 5M ARR by end of 2027 election cycle.
+BG3: Post-election churn below 30% within 90 days of results announcement.
+BG4: Net Promoter Score &gt; 50 from Campaign Manager persona.
+3.3 Non-Goals (Explicitly Out of Scope)
+No acquisition, storage, or processing of IEBC voter roll data.
+No voter profiling based on inferred political opinion, ethnicity, religion, or other sensitive DPA categories.
+No cross-tenant data sharing — campaign data for Candidate A is never visible to Candidate B.
+No financial services — Sauti is not a payment processor. M-Pesa integration is reconciliation-only.
+No real-time social media listening or monitoring (deferred to Phase 3+).
+No biometric voter verification or IEBC system integration.
+No native mobile app at MVP — web-first with WhatsApp/USSD for field agents.
+4. User Personas
+4.1 Persona 1 — The Candidate (Principal / Owner)
+Attribute
+Detail
+Who
+MCA, MP, Senator, Governor, or their designated representative. Often non-technical.
+Goal
+Win their seat. They need a high-level view: are we reaching enough people? Which areas are weak? Is the campaign on track?
+Pain Points
+No single source of truth. Receives conflicting reports from different agents. Cannot tell if the ground team is working.
+Primary Actions
+View campaign dashboard, approve outgoing message blasts, review donor totals, monitor field ops coverage map.
+Technical Level
+Low. Uses smartphones. Unlikely to configure anything. Needs a clean, visual, mobile-friendly dashboard.
+Willingness to Pay
+High during campaign season. Needs off-cycle value to retain post-election.
+4.2 Persona 2 — The Campaign Manager
+Attribute
+Detail
+Who
+Appointed by the candidate to manage day-to-day campaign operations. Semi-technical.
+Goal
+Execute the campaign plan. Build contact lists, send comms, deploy agents, track events, report upward.
+Pain Points
+Too much manual data entry. Cannot segment contacts by ward without Excel pivot tables. No visibility on whether SMS was delivered.
+Primary Actions
+Import and manage contacts, build SMS campaigns, schedule messages, assign volunteers to wards, create events, review field logs, pull reports.
+Technical Level
+Medium. Comfortable with web apps. May not understand APIs or databases but can operate a well-designed UI.
+Primary Interface
+Next.js web dashboard on desktop or smartphone browser.
+4.3 Persona 3 — The Field Agent
+Attribute
+Detail
+Who
+Ground-level volunteer or paid operative. Operates in constituencies, wards, and polling station areas.
+Goal
+Log canvassing activity, report rally attendance, flag issues, stay connected to the campaign team.
+Pain Points
+No structured way to report back. Calls and WhatsApp messages get lost. No recognition for their work.
+Primary Actions
+Log canvassing results, report voter sentiment, submit rally headcounts, flag incidents.
+Technical Level
+Low. May have a feature phone only. No smartphone app — must work via USSD or WhatsApp.
+Primary Interface
+USSD (*XXX#) or WhatsApp Bot. Designed for completion in under 2 minutes.
+4.4 Persona 4 — The Party Administrator
+Attribute
+Detail
+Who
+Works at a political party HQ. Manages multiple candidate campaigns simultaneously under a party account.
+Goal
+See aggregate performance across all party candidates. Identify weak constituencies. Allocate party resources where they are most needed.
+Primary Actions
+Multi-campaign dashboards, resource allocation views, aggregate reporting by county/constituency.
+Technical Level
+Medium-high. Comfortable with data and reporting tools.
+4.5 Persona 5 — The Platform Administrator (Sauti Internal)
+Attribute
+Detail
+Who
+Sauti internal team. Responsible for tenant provisioning, billing management, platform health, and compliance oversight.
+Primary Actions
+Create and configure tenant accounts, adjust SMS balance, enforce plan limits, handle data subject deletion requests, run platform-wide health checks.
+5. Functional Requirements
+Requirements are organised by delivery phase. Each requirement includes: description, acceptance criteria, and the strategic moat it builds.
+Phase 0 — Foundation (Weeks 1–3)
+F-01  Multi-Tenant Candidate Accounts
+Moat: 🔒 Switching Cost — data gravity starts on Day 1.
+Description: The system must provide complete multi-tenancy. Each candidate or organisation operates in an isolated workspace. All data — contacts, campaigns, messages, field logs, donors — is scoped exclusively to the tenant that created it. Data isolation is enforced at the database layer (PostgreSQL RLS) as a second line of defence behind application-layer RBAC.
+Roles
+Role
+Description and Access Level
+OWNER
+The candidate or their designated principal. Full access to all modules. Only role that can archive campaigns or delete the account.
+CAMPAIGN_MANAGER
+Full operational access: contacts, messages, volunteers, events, field logs. Cannot manage billing or account settings.
+FIELD_AGENT
+Write-only access to field logs for their assigned campaigns. No access to contacts, messages, or any other module.
+PARTY_ADMIN
+Read-only aggregate view across all campaigns within the party parent account. Cannot write to any individual campaign.
+PLATFORM_ADMIN
+Sauti internal. Full access across all tenants. All actions logged. Requires two-factor authentication.
+Acceptance Criteria
+A CAMPAIGN_MANAGER authenticated to Tenant A receives a 403 Forbidden response on any request for Tenant B&apos;s resources, even with a structurally valid tenant B resource ID.
+A FIELD_AGENT token cannot read /contacts, /messages, /donors, or /analytics — only POST to /field-logs.
+JWT payloads include tenant_id, user_id, and role; these claims are validated on every inbound request before any database query is executed.
+PostgreSQL RLS policies are active on all tenant-scoped tables. A raw SQL query without the app.current_tenant_id session variable returns zero rows.
+F-02  IEBC Geodata Layer
+Moat: 💎 Cornered Resources — a proprietary, machine-readable electoral boundary asset.
+Description: The system must maintain a complete, machine-readable map of Kenya&apos;s IEBC electoral geography for the 2027 election boundaries: 47 Counties, 290 Constituencies, approximately 1,450 Wards, and approximately 40,899 Polling Stations. All boundaries stored as PostGIS geometry objects (SRID 4326). The geodata layer underpins every geographic feature in the platform: contact segmentation, volunteer assignment, field log geo-tagging, and the geo-intelligence dashboard.
+Acceptance Criteria
+All 47 counties, 290 constituencies, and 1,450+ wards are present with correct parent-child relationships.
+Given any GPS coordinate within Kenya, the API resolves it to the correct ward and constituency within 200ms at p95.
+Geographic boundary data is versioned with a boundary_year field to support future boundary changes.
+The geodata is read-only at runtime — no application code path permits modification of IEBC boundary records.
+F-03  Supporter CRM — Core Contact Database
+Moat: 🔒 Switching Cost — every contact record built is a reason not to leave.
+Description: Campaign managers must be able to create, import, search, filter, update, tag, and soft-delete supporter contact records. Each contact record carries a full DPA consent profile. Phone numbers must be unique per tenant. Contacts with revoked consent are permanently excluded from all outbound messaging without manual intervention.
+Contact Record Fields
+Field
+Type / Format
+Notes
+first_name
+VARCHAR(100) required
+last_name
+VARCHAR(100) optional
+phone
+E.164 (+254XXXXXXXXX) unique per tenant
+Primary identifier. Validated on entry.
+email
+VARCHAR(255) optional
+ward_id
+UUID FK → geo_wards
+Set on import or via GPS resolution.
+tags
+TEXT[] array
+E.g. [&apos;activist&apos;,&apos;youth&apos;,&apos;women_leader&apos;].
+consent_status
+ENUM: OPTED_IN | OPTED_OUT | PENDING | REVOKED
+REVOKED contacts are permanently blocked from messaging.
+consent_date
+TIMESTAMPTZ
+When consent was given or last updated.
+consent_channel
+ENUM: SMS | FORM | IN_PERSON | WHATSAPP
+How consent was collected. Required for DPA audit.
+source
+ENUM: IMPORT | MANUAL | FORM | USSD
+Origin of the contact record.
+Acceptance Criteria
+A 5,000-row CSV import completes within 60 seconds and produces a validation report detailing skipped rows and reasons.
+Duplicate phone numbers within the same tenant are detected at import and rejected with a clear per-row error.
+A contact with consent_status = REVOKED never receives any outbound message, regardless of audience filter applied.
+Soft-deleting a contact sets deleted_at and excludes the record from all queries and message audiences. A hard-delete endpoint exists for DPA data subject deletion requests and must complete within 24 hours of request.
+Phase 1 — Campaign Core (Weeks 4–10)
+F-04  Bulk SMS Campaign Builder
+Moat: 🎯 Counter Positioning — functional in 10 minutes; no global tool comes close at this price point.
+Description: Campaign managers must be able to compose an SMS message (up to 160 characters with live counter), define an audience segment (by ward, tag, or manual contact selection, or all opted-in contacts), schedule the dispatch for immediate or future delivery, and monitor per-contact delivery status in real time. Only contacts with consent_status = OPTED_IN may receive messages. Integration with Africa&apos;s Talking SMS API as primary gateway; Twilio as automatic fallback.
+Acceptance Criteria
+A complete SMS campaign — compose, segment, schedule, send — requires no more than 5 UI interactions from the Messages screen.
+A 5,000-recipient campaign is fully queued within 10 seconds of the campaign manager clicking &apos;Send&apos;.
+Delivery status updates (DELIVERED / FAILED) from Africa&apos;s Talking webhook are reflected in the dashboard within 30 seconds of receipt.
+The system cannot dispatch any message to a contact without consent_status = OPTED_IN. This constraint is enforced at the database query level, not only the application level.
+Character count is displayed live. Messages exceeding 160 characters are split into multi-part SMS and the cost preview reflects the correct part count.
+A scheduled message can be cancelled up to 5 minutes before its scheduled dispatch time.
+F-05  Field Operations Logger (USSD / WhatsApp)
+Moat: ⚙️ Process Power — the feature that makes Sauti an operations platform, not just a messaging tool.
+Description: Field agents must be able to log structured canvassing reports, rally headcounts, and area sentiment from their mobile phones — via USSD (Africa&apos;s Talking) for feature-phone users, and via a WhatsApp Bot for smartphone users. Each log entry captures agent identity, ward, log type, contacts reached, sentiment, optional GPS coordinates, and free-text notes. Campaign managers see field logs in real time on the dashboard.
+USSD Flow (5 steps maximum)
+Agent dials *XXX# → prompted for 6-digit Agent PIN.
+System authenticates → displays assigned campaigns → agent selects campaign.
+Agent selects log type: 1=Canvassing | 2=Rally | 3=Incident | 4=Other.
+Agent enters contacts reached today (numeric).
+Agent enters sentiment: 1=Positive | 2=Neutral | 3=Negative → system confirms and saves.
+Acceptance Criteria
+A field agent on a Safaricom feature phone can complete a canvassing log in under 3 minutes from first dial.
+USSD session handler responds to each input within 5 seconds (AT requirement).
+Field logs appear on the campaign manager dashboard within 5 seconds of the agent&apos;s submission.
+GPS coordinates are optional. If provided by the WhatsApp Bot (location share), they are stored and used to auto-resolve the ward via PostGIS point-in-polygon query.
+F-06  Volunteer Management
+Moat: ⚙️ Process Power — campaign ground operations become trackable and repeatable.
+Description: Campaign managers must be able to register volunteers, link them to existing contact records, assign them to specific wards (referenced against IEBC geodata), define their operational role, and track their field activity. The volunteer density per ward must be visible on the geo-intelligence dashboard.
+Volunteer Roles
+CANVASSER — door-to-door voter engagement.
+RALLY_ORGANISER — coordinates rallies and barazas.
+DRIVER — logistics and transport.
+COORDINATOR — manages a cluster of canvassers within a ward.
+Acceptance Criteria
+A campaign manager can see, on the geo-intelligence map, the number of active volunteers assigned to each ward.
+Assigning a volunteer to a ward that is outside the campaign&apos;s geographic scope raises a validation warning (non-blocking).
+A volunteer&apos;s field log activity is linked back to their volunteer record and visible in their activity history.
+F-07  Rally and Event Manager
+Moat: ⚙️ Process Power — rally data feeds the geo-intelligence dashboard and makes it richer over time.
+Description: Campaign managers must be able to create events (rallies, barazas, press conferences), attach them to a ward (via IEBC geodata), assign an organising agent, log expected attendance, and capture actual attendance post-event. Attendance data feeds into the geo-intelligence dashboard as a campaign engagement signal.
+Acceptance Criteria
+Events appear as pins on the geo-intelligence map, colour-coded by attendance rate (actual / expected): green ≥ 90%, amber 60–89%, red &lt; 60%.
+Actual attendance can be logged by an authorised agent via the WhatsApp Bot or web interface within 48 hours of the event date.
+F-08  Geo-Intelligence Dashboard
+Moat: 💎 Cornered Resources — only possible because of the IEBC geodata layer (F-02).
+Description: An interactive choropleth map showing campaign performance overlaid on IEBC ward boundaries. The map visualises: volunteer density, SMS delivery rate, field log submission count, rally attendance performance, and canvassing coverage — all at ward level, colour-coded for instant interpretation.
+Acceptance Criteria
+Dashboard renders with full ward-level data within 3 seconds for a 290-constituency campaign scope.
+All data on the map is tenant-scoped. No cross-tenant data is ever rendered.
+The map supports filtering by: date range, data layer (volunteers / SMS / field ops / events), and geographic zoom (county → constituency → ward).
+Clicking a ward polygon opens a detail panel: contact count, volunteer count, recent field logs, recent events, SMS delivery rate.
+Phase 2 — Moat Deepeners (Weeks 11–15)
+F-09  Constituent CRM (Off-Cycle Module)
+Moat: 🔒 Switching Cost — the feature that kills election-cycle churn.
+Description: A dedicated module for sitting elected officials (MPs, Governors, MCAs) to manage constituent relationships between elections. Officials log constituent issues (road damage, water supply, school funding), assign to the responsible agency or team member, track resolution progress, and notify the constituent via SMS when their issue is resolved. This module operates independently of any active campaign.
+Issue Categories
+ROAD — road damage, flooding, access issues.
+WATER — supply failures, infrastructure.
+SCHOOL — infrastructure, staffing, funding.
+HEALTH — clinic access, medicine supply.
+SECURITY — crime, boundary disputes.
+BURSARY — education funding requests.
+OTHER — general constituent requests.
+Acceptance Criteria
+A sitting MP can log, assign, update, and close constituent issues without an active campaign running.
+Resolution SMS notifications are only sent to contacts with consent_status = OPTED_IN.
+Issue resolution time is tracked and reportable (average days to close by category).
+The module is accessible at the same subscription level — no additional fee to use between elections.
+F-10  Campaign Archive and Historical Intelligence
+Moat: 🔒 Switching Cost — 5 years of history cannot be migrated.
+Description: When a campaign concludes, the candidate archives it. All campaign data — contacts, messages, delivery records, field logs, events, volunteers, analytics — is retained indefinitely in a read-only state. On the next election cycle, the candidate can &apos;resume from archive&apos;: their new campaign inherits the contact list (excluding revoked consents), volunteer history, and agent performance records. This makes every election cycle an argument for staying on Sauti.
+Acceptance Criteria
+Archived campaigns are fully queryable (read-only) from the dashboard under a dedicated &apos;Archive&apos; section.
+The &apos;Resume from Archive&apos; flow copies all OPTED_IN contacts to the new campaign and excludes REVOKED contacts automatically.
+Campaign analytics for archived campaigns remain accessible and downloadable as CSV/PDF.
+F-11  Donor Management
+Moat: 🔒 Switching Cost — financial data is the stickiest data type. No one migrates a donor ledger mid-campaign.
+Description: Campaign managers must be able to log donor records: contact reference, amount, currency (KES default), source (M-Pesa, cash, EFT, cheque), receipt reference, and M-Pesa transaction ID for reconciliation. A donor summary dashboard shows total raised, timeline of donations, top donors, and breakdown by source.
+Acceptance Criteria
+Donor records are accessible only to OWNER and CAMPAIGN_MANAGER roles.
+M-Pesa transaction IDs can be searched to verify a donor record.
+Donor summary report is exportable as CSV with all fields.
+F-12  WhatsApp Broadcast Integration
+Moat: 🎯 Counter Positioning — Kenyan campaigns run on WhatsApp. No competitor offers both SMS and WhatsApp from one dashboard.
+Description: Integration with WhatsApp Business Cloud API (Meta-hosted) to dispatch WhatsApp broadcast messages to opted-in contacts. Follows identical consent rules as SMS (F-04). WhatsApp delivery and read status tracked via Meta webhook callbacks. Campaign managers select channel (SMS / WhatsApp / Both) in the message builder.
+Acceptance Criteria
+A campaign manager can send to both SMS and WhatsApp channels from a single message creation flow.
+WhatsApp message templates must be pre-approved by Meta before use in campaigns. The platform provides a template management interface.
+WhatsApp read receipts are tracked and displayed per contact in the delivery detail view.
+Phase 3 — Network and Scale (Post-Launch)
+F-13  Party Command Center
+Moat: 📈 Scale Economies — one enterprise contract worth 10× an individual campaign seat.
+Description: A political party can create a parent account and manage multiple candidate sub-accounts. Party admins see aggregate dashboards: total supporters across all party campaigns, SMS delivery rates by constituency, field ops coverage across the party&apos;s candidates, and resource gaps.
+Acceptance Criteria
+A party admin cannot access an individual candidate&apos;s contact records without an explicit delegation from that candidate&apos;s OWNER account.
+Party aggregate reports update within 60 seconds of any change in a sub-account.
+F-14  Field Agent Marketplace
+Moat: 🌐 Network Economies — the only feature that creates a true two-sided flywheel.
+Description: Experienced field agents create verified public profiles (region, speciality, past campaigns, reputation score). Campaign managers browse and hire agents by ward and role. Agent reputation scores accumulate across campaigns. As more campaigns join, the agent pool grows; as the pool grows, more campaigns join.
+Acceptance Criteria
+Agent profiles are opt-in. Agents must explicitly choose to make their profile discoverable.
+Reputation scores are calculated from: field log submission consistency, rally attendance accuracy (estimated vs actual), and campaign manager ratings.
+F-15  AI Message Optimization
+Moat: ⚙️ Process Power — machine learning on campaign messaging data that competitors cannot replicate without the same data.
+Description: Integration with Anthropic Claude API to provide AI-powered SMS draft suggestions and A/B testing. The system scores message drafts for clarity, appropriate tone, and local context (Swahili/English bilingual support). A/B tests split a random 20% of the audience across two message variants; the winning variant (by delivery engagement) is automatically sent to the remaining 80%.
+Acceptance Criteria
+AI draft suggestions are returned within 3 seconds of the campaign manager submitting a draft.
+A/B test setup requires selecting two variants and a sample size percentage (minimum 10%, maximum 30%).
+A/B winner determination is based on delivery-to-read rate (WhatsApp) or reply rate (SMS) after a configurable evaluation window (default: 30 minutes).
+6. Key User Flows
+6.1 Flow: Onboarding a New Campaign (Campaign Manager)
+Manager receives invitation email → clicks link → sets password → lands on empty dashboard.
+Prompted: &apos;Set up your first campaign.&apos; → clicks &apos;Create Campaign.&apos;
+Enters: campaign name, selects geo scope (County / Constituency / Ward), selects start and end date.
+Redirected to Contacts tab → prompted to import CSV or add manually.
+Manager uploads CSV. System validates, shows preview: 4,200 valid rows, 38 duplicates skipped, 12 invalid phone numbers rejected.
+Manager confirms import. System queues import job. Dashboard shows &apos;Importing 4,200 contacts…&apos;
+Import completes (~45 seconds). Manager receives in-app notification. Campaign is now active.
+6.2 Flow: Sending a Bulk SMS Campaign
+Manager navigates to Messages → New Message.
+Selects channel: SMS. Composes message body (160-char counter visible).
+Selects audience: filter by ward (selects 3 specific wards) AND tag = &apos;activist&apos;. System previews: 847 recipients, KES 338 estimated cost.
+Manager selects &apos;Send immediately&apos; → clicks &apos;Review and Send.&apos;
+Confirmation modal: recipient count, cost, message preview. Manager confirms.
+System creates 847 message_delivery records with status = QUEUED.
+BullMQ workers pick up batch jobs → dispatch to Africa&apos;s Talking in batches of 100.
+Manager&apos;s message detail page shows live counter: 612 delivered, 235 pending, 0 failed.
+10 minutes later: 841 delivered, 6 failed (invalid numbers). Delivery rate: 99.3%.
+6.3 Flow: Field Agent Logs Canvassing via USSD
+Agent on a Safaricom basic phone dials *384# (Sauti USSD shortcode).
+Screen: &apos;Sauti Campaign Tools. Enter your 6-digit PIN:&apos; → agent enters PIN.
+Screen: &apos;Select Campaign: 1. Ekusi Lore Senate 2027&apos; → agent presses 1.
+Screen: &apos;Log Type: 1=Canvassing 2=Rally 3=Incident 4=Other&apos; → agent presses 1.
+Screen: &apos;Contacts reached today? (Enter number)&apos; → agent enters 47.
+Screen: &apos;Sentiment: 1=Positive 2=Neutral 3=Negative&apos; → agent presses 1.
+Screen: &apos;Logged! Canvassing: 47 contacts, Positive. Ward: Kalokol Central.&apos; → session ends.
+Campaign manager sees new field log on dashboard map within 5 seconds.
+6.4 Flow: Candidate Reviews Post-Campaign and Archives
+Election day passes. Campaign manager submits final field logs.
+Owner logs in → navigates to Campaign Settings.
+Reviews final analytics: 12,400 contacts reached, 94.1% SMS delivery rate, 8 rallies, 3,200 field logs from 45 agents.
+Clicks &apos;Archive Campaign&apos; → confirmation modal explains archive retains all data permanently.
+Owner confirms. Campaign status changes to ARCHIVED. Dashboard now shows &apos;No active campaigns.&apos;
+3 months later (off-cycle): Owner navigates to Constituent CRM → logs first constituent issue: &apos;Road damage on Turkwel bridge approach, Kalokol ward.&apos;
+Issue assigned to county roads team. Status = IN_PROGRESS.
+6 weeks later: issue marked RESOLVED. System sends SMS notification to constituent: &apos;Hujambo! Your road repair request in Kalokol has been completed. — Senator Ekusi Lore.&apos;
+6.5 Flow: Resume Campaign from Archive (Next Election Cycle)
+Election cycle begins. Owner logs in → clicks &apos;New Campaign.&apos;
+Prompted: &apos;Resume from a previous campaign?&apos; → clicks &apos;Yes, resume from 2027 campaign.&apos;
+System shows archive summary: 12,400 contacts, 45 volunteers, 8 events.
+Owner confirms. System creates new campaign, copies all OPTED_IN contacts (12,389 — 11 had REVOKED consent since archiving).
+New campaign opens with pre-populated contact list, ward assignments, and volunteer records.
+Campaign manager resumes operations from where the last campaign left off.
+7. Non-Functional Requirements
+7.1 Performance
+Requirement
+Target
+Measurement
+API read endpoint latency (p95)
+&lt; 200ms
+Prometheus histogram p95 under standard load
+API write endpoint latency (p95)
+&lt; 500ms
+Prometheus histogram p95
+Geo-intelligence dashboard load
+&lt; 3 seconds full render
+End-to-end browser timing (Lighthouse)
+SMS queue throughput
+&gt; 50,000 msgs/hour per tenant
+BullMQ metrics, AT confirmation logs
+CSV import (5,000 rows)
+&lt; 60 seconds
+Import job timer from queue submission to completion
+USSD session response time
+&lt; 5 seconds per input
+AT USSD session logs
+7.2 Scalability
+Dimension
+Target
+Notes
+Concurrent active tenants (election peak)
+1,000
+K8s HPA scales from 3 to 10 NestJS pods.
+Contacts per tenant
+Up to 500,000
+Governor-level campaign. Indexed for fast queries.
+Total contact rows (system-wide)
+~5 million at 1,000 tenant peak
+PostgreSQL handles this comfortably with correct indexes.
+Concurrent USSD sessions
+2,000
+NestJS stateless; session state in Redis.
+7.3 Availability and Reliability
+Uptime SLA: 99.5% monthly (maximum 3.65 hours unplanned downtime per month).
+SMS gateway failover: Automatic circuit-breaker failover from Africa&apos;s Talking to Twilio within 30 seconds of AT outage detection.
+Database failover: Cloud SQL automated failover to standby replica. RPO &lt; 1 minute, RTO &lt; 5 minutes.
+Graceful degradation: If the analytics read replica is unavailable, dashboard displays cached data with a staleness indicator. Core campaign operations (messaging, CRM, field logs) are not affected.
+7.4 Security
+Authentication: JWT RS256 (asymmetric signing). Access tokens: 15-minute TTL. Refresh tokens: 7-day TTL, rotated on use.
+Authorisation: RBAC enforced via NestJS Guards on every route. PostgreSQL RLS provides database-level defence in depth.
+Rate limiting: Redis-backed per-tenant rate limiting: 100 req/min (reads), 50 req/min (writes), 10 req/min (auth endpoints).
+Transport: TLS 1.3 minimum enforced by Cloudflare. All internal pod-to-pod communication over mTLS.
+Secrets: All API keys, DB credentials, and JWT private keys stored in GCP Secret Manager. Never in environment files committed to source control.
+7.5 Compliance
+Kenya Data Protection Act 2019: Affirmative, specific, and revocable consent tracked on every contact. Data subject deletion within 30 days of request. Retention schedule documented and enforced.
+CA of Kenya Bulk SMS: Registered sender ID required before production. At least 6 months&apos; lead time for registration.
+WhatsApp Business Policy: Pre-approved message templates required for campaign broadcasts. Template review: up to 2 weeks per template.
+Audit trail: All write operations logged immutably with user_id, tenant_id, resource, before/after values, and IP address.
+8. Integrations and Dependencies
+Integration
+Type
+Details and Notes
+Africa&apos;s Talking SMS
+Primary SMS gateway
+Bulk SMS dispatch, delivery webhook callbacks, USSD session management. Negotiate enterprise rate limits (&gt; 200 calls/min) before production.
+Twilio SMS
+Fallback SMS gateway
+Activated automatically via circuit breaker when AT is unavailable &gt; 30 seconds.
+Africa&apos;s Talking USSD
+Field agent interface
+Session-based. Works on all Kenyan feature phones. Max 182-character response per step.
+WhatsApp Business Cloud API
+WhatsApp channel
+Meta-hosted. Business verification and sender ID required. Template approval: 1–14 days.
+M-Pesa Daraja API
+Donor reconciliation
+C2B (Customer to Business) transaction lookup for M-Pesa donation reconciliation. Read-only.
+Anthropic Claude API
+AI features (F-15)
+SMS message optimization. Model: claude-sonnet-4-6. Max 1,000 tokens per request.
+GCP Cloud SQL
+Managed database
+PostgreSQL 16 + PostGIS 3.4. Managed failover, automated backups, Cloud SQL Auth Proxy.
+GCP Memorystore
+Managed Redis
+BullMQ job store, session cache, rate limiting. HA mode with 2 replicas.
+9. Risk Register
+Risk
+Likelihood
+Impact
+Mitigation
+IEBC boundary changes before 2027 election
+Medium
+High
+Version geodata with boundary_year field. Build update pipeline to re-seed on boundary publication.
+CA Kenya rejects bulk SMS sender ID registration
+Low
+Critical
+Begin registration 6 months before launch. Use Twilio shortcode as interim path.
+WhatsApp template rejection by Meta
+Medium
+Medium
+Submit 10+ generic political campaign templates 3 months early. Maintain SMS as primary channel.
+Election-cycle churn (no off-cycle revenue)
+High if unaddressed
+Existential
+Constituent CRM (F-09) MUST launch within 90 days of first active campaign. Contractually offer off-cycle plan.
+Africa&apos;s Talking rate limit breach at election peak
+Medium
+High
+Negotiate enterprise limits 4 months pre-launch. BullMQ workers enforce per-second rate limits.
+DPA compliance breach (non-consented messaging)
+Low (if built correctly)
+Critical (reputational + legal)
+Consent gate enforced at DB query level (not app level only). Audit log every dispatch. Legal review.
+Safaricom or a telco builds a competing product
+Low (18-month window)
+High (long-term)
+Win 3+ reference campaigns fast. Build CRM depth and historical data lock-in before competitors appear.
+10. Success Metrics
+Metric
+Year 1 Target
+How Measured
+Active paying tenants at 2027 election peak
+100 campaigns
+Billing system active subscription count.
+Annual Recurring Revenue
+KES 5M+
+Billing MRR × 12.
+Total SMS messages dispatched
+10 million
+message_deliveries table count.
+Average SMS delivery rate
+&gt; 92%
+DELIVERED / (DELIVERED + FAILED) per campaign.
+Post-election 90-day churn rate
+&lt; 30%
+Subscription cancellations within 90 days of election results.
+Constituent CRM adoption (off-cycle)
+&gt; 40% of tenants
+% of tenants with ≥ 1 constituent_issue logged outside active campaign period.
+Campaign Manager NPS
+&gt; 50
+In-app NPS survey at end of first campaign.
+API p95 read latency
+&lt; 200ms
+Grafana / Prometheus latency histogram.
+11. Glossary
+Term
+Definition
+Tenant
+A single candidate or organisation with an isolated Sauti workspace. Top-level data boundary.
+IEBC
+Independent Electoral and Boundaries Commission — Kenya&apos;s electoral management body. Source of authoritative ward and constituency boundaries.
+DPA 2019
+Kenya Data Protection Act 2019. Governs collection, processing, and storage of personal data including phone numbers used for political messaging.
+ODPC
+Office of the Data Protection Commissioner. The regulatory body enforcing the DPA 2019.
+Consent Status
+OPTED_IN: contact has affirmatively agreed to receive messages. OPTED_OUT: contact has declined. PENDING: consent not yet collected. REVOKED: consent previously given but now withdrawn — permanently blocks messaging.
+RLS
+Row Level Security — a PostgreSQL feature that restricts which rows a database session can access, enforcing tenant isolation at the database layer.
+USSD
+Unstructured Supplementary Service Data — a session-based mobile protocol that works on all GSM phones without a data connection. Used for field agent logging.
+AT
+Africa&apos;s Talking — the primary SMS and USSD gateway provider for Sauti.
+BullMQ
+A Redis-backed job queue library for Node.js. Used for bulk SMS dispatch, CSV imports, and analytics pre-computation.
+PostGIS
+A spatial extension for PostgreSQL enabling storage and querying of geographic objects (polygons, points). Used for IEBC ward boundary operations.
+─────────────────────────────────────────────────────────────
+END OF DOCUMENT — Sauti PRD v1.0

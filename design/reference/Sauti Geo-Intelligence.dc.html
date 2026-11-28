@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  .ssc-nav { transition: background .14s ease; }
+  .ssc-nav:hover { background: #F4EFE3; }
+  .ssc-btn { transition: filter .14s ease, transform .08s ease; }
+  .ssc-btn:hover { filter: brightness(1.06); }
+  .ssc-hex { transition: transform .12s ease, filter .12s ease; cursor: pointer; }
+  .ssc-hex:hover { transform: scale(1.06); filter: brightness(1.07); z-index: 3; }
+  .ssc-layer { transition: all .12s ease; cursor: pointer; }
+</style>
+</helmet>
+
+<div style="height:100vh; background:#FBFAF6; font-family:'Public Sans',sans-serif; color:#1C1B18; display:flex; overflow:hidden;">
+
+  <!-- ICON RAIL -->
+  <aside style="width:76px; flex-shrink:0; background:#FFFFFF; border-right:1px solid #E8E3D6; display:flex; flex-direction:column; align-items:center; padding:18px 0; gap:7px;">
+    <a href="Sauti Dashboard.dc.html" style="text-decoration:none; width:42px; height:42px; border-radius:10px; background:#0A3F2A; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:23px; color:#F2EBDC; margin-bottom:16px;">S</a>
+    <sc-for list="{{ navIcons }}" as="item" hint-placeholder-count="6">
+      <a class="ssc-nav" href="{{ item.href }}" title="{{ item.label }}" style="{{ item.style }}"><span style="{{ item.dot }}"></span></a>
+    </sc-for>
+    <div style="flex:1;"></div>
+    <div class="ssc-nav" title="Settings" style="width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;"><span style="width:9px;height:9px;border-radius:50%;border:1.5px solid #B5AC99;"></span></div>
+    <div style="width:36px; height:36px; border-radius:9px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:#F2EBDC; cursor:pointer;">AL</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main style="flex:1; display:flex; flex-direction:column; min-width:0;">
+    <header style="display:flex; align-items:center; gap:16px; padding:16px 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; flex-shrink:0;">
+      <div style="display:flex; align-items:center; gap:11px; cursor:pointer;">
+        <div style="width:9px; height:9px; border-radius:50%; background:#5BBF8A; box-shadow:0 0 0 3px rgba(91,191,138,.18);"></div>
+        <div>
+          <div style="font-family:'Spectral',serif; font-weight:700; font-size:17px; line-height:1;">{{ campaignName }}</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; color:#857C6B; margin-top:3px;">{{ campaignSub }}</div>
+        </div>
+        <span style="color:#B5AC99; margin-left:4px;">⌄</span>
+      </div>
+      <div style="flex:1;"></div>
+      <div style="display:flex; align-items:center; gap:7px;">
+        <span style="font-family:'IBM Plex Mono'; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:#9A8F7D;">Demo as</span>
+        <div style="display:flex; align-items:center; gap:3px; background:#F4EFE3; padding:3px; border-radius:8px;">
+          <sc-for list="{{ scopeTabs }}" as="st" hint-placeholder-count="3">
+            <span class="ssc-layer" onClick="{{ st.onClick }}" style="{{ st.style }}">{{ st.label }}</span>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:4px; background:#F4EFE3; padding:4px; border-radius:9px;">
+        <sc-for list="{{ zoomTabs }}" as="z" hint-placeholder-count="3">
+          <span class="ssc-layer" onClick="{{ z.onClick }}" style="{{ z.style }}">{{ z.label }}</span>
+        </sc-for>
+      </div>
+      <button class="ssc-btn" onClick="{{ onExport }}" style="border:1px solid #0A3F2A; background:#FFFFFF; color:#0A3F2A; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:9px 15px; border-radius:7px; cursor:pointer;">↓ Export</button>
+    </header>
+
+    <div style="display:flex; gap:28px; padding:0 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; font-size:13.5px; flex-shrink:0;">
+      <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="6">
+        <a href="{{ tab.href }}" style="{{ tab.style }}">{{ tab.label }}</a>
+      </sc-for>
+    </div>
+
+    <!-- workspace -->
+    <div style="flex:1; display:grid; grid-template-columns:1fr 372px; min-height:0;">
+
+      <!-- MAP -->
+      <div style="position:relative; overflow:hidden; display:flex; flex-direction:column; background:radial-gradient(circle at 40% 30%, #0C4730, #08321F);">
+        <!-- layer switcher -->
+        <div style="position:absolute; top:20px; left:24px; right:24px; display:flex; align-items:center; gap:8px; z-index:5;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#7FA890; margin-right:4px;">Layer</div>
+          <sc-for list="{{ layers }}" as="l" hint-placeholder-count="5">
+            <span class="ssc-layer" onClick="{{ l.onClick }}" style="{{ l.style }}">{{ l.label }}</span>
+          </sc-for>
+        </div>
+
+        <!-- breadcrumb -->
+        <div style="position:absolute; top:56px; left:24px; display:flex; align-items:center; gap:7px; z-index:5; font-family:'IBM Plex Mono'; font-size:11px; color:#C7D2C9;">
+          <sc-for list="{{ crumbs }}" as="cb" hint-placeholder-count="2">
+            <span onClick="{{ cb.onClick }}" style="{{ cb.style }}">{{ cb.label }}</span>
+            <span style="{{ cb.sep }}">›</span>
+          </sc-for>
+        </div>
+
+        <!-- export toast -->
+        <sc-if value="{{ exported }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute; top:20px; left:50%; transform:translateX(-50%); z-index:9; background:#0E5A3B; color:#EAFBEF; border-radius:10px; padding:11px 18px; font-size:13px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,.3); display:flex; align-items:center; gap:9px;">✓ {{ exportMsg }}</div>
+        </sc-if>
+
+        <!-- hex map -->
+        <div style="flex:1; display:flex; align-items:center; justify-content:center;">
+          <div style="position:relative; width:600px; height:520px;">
+            <!-- constituency labels -->
+            <sc-for list="{{ constLabels }}" as="cl" hint-placeholder-count="6">
+              <div style="{{ cl.style }}">{{ cl.name }}</div>
+            </sc-for>
+            <!-- hexes -->
+            <sc-for list="{{ hexes }}" as="h" hint-placeholder-count="30">
+              <div class="ssc-hex" onClick="{{ h.onClick }}" title="{{ h.title }}" style="{{ h.style }}">
+                <div style="{{ h.innerStyle }}">
+                  <div style="font-family:'IBM Plex Mono'; font-size:9px; font-weight:600; letter-spacing:.02em; line-height:1;">{{ h.abbr }}</div>
+                  <div style="font-size:12px; font-weight:700; margin-top:2px; line-height:1;">{{ h.display }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <!-- legend -->
+        <div style="position:absolute; bottom:20px; left:24px; display:flex; align-items:center; gap:16px; background:rgba(8,38,24,.7); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:11px 16px; z-index:5;">
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#9DB3A4;">{{ legendTitle }}</div>
+          <div style="display:flex; align-items:center; gap:13px; font-size:11px; color:#C7D2C9;">
+            <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#0E5A3B;"></span>{{ legendHigh }}</span>
+            <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#C98A2E;"></span>{{ legendMid }}</span>
+            <span style="display:flex; align-items:center; gap:6px;"><span style="width:11px;height:11px;border-radius:3px;background:#A23A2E;"></span>{{ legendLow }}</span>
+          </div>
+        </div>
+
+        <!-- count overlay -->
+        <div style="position:absolute; bottom:20px; right:24px; background:rgba(8,38,24,.7); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:11px 16px; z-index:5; text-align:right;">
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#9DB3A4;">{{ overlayLabel }}</div>
+          <div style="font-family:'Public Sans'; font-weight:700; font-size:22px; color:#F2EBDC; margin-top:3px;">{{ overlayValue }}</div>
+        </div>
+      </div>
+
+      <!-- DETAIL PANEL -->
+      <div style="background:#FFFFFF; border-left:1px solid #E8E3D6; display:flex; flex-direction:column; overflow-y:auto;">
+        <div style="padding:22px 22px 18px; border-bottom:1px solid #EEE8DA;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:#A23A2E;">{{ sel.constituency }}</div>
+          <div style="font-family:'Spectral',serif; font-weight:700; font-size:24px; margin-top:5px; letter-spacing:-.01em;">{{ sel.name }} Ward</div>
+          <div style="display:flex; align-items:center; gap:8px; margin-top:10px;">
+            <span style="{{ sel.statusBadge }}">{{ sel.statusLabel }}</span>
+            <span style="font-family:'IBM Plex Mono'; font-size:11px; color:#857C6B;">{{ sel.stations }} polling stations</span>
+          </div>
+        </div>
+
+        <!-- metrics -->
+        <div style="padding:18px 22px; display:grid; grid-template-columns:1fr 1fr; gap:12px; border-bottom:1px solid #EEE8DA;">
+          <div style="background:#FCFBF7; border:1px solid #EEE8DA; border-radius:11px; padding:13px 14px;">
+            <div style="font-family:'IBM Plex Mono'; font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B;">Contacts</div>
+            <div style="font-weight:700; font-size:22px; margin-top:5px;">{{ sel.contacts }}</div>
+          </div>
+          <div style="background:#FCFBF7; border:1px solid #EEE8DA; border-radius:11px; padding:13px 14px;">
+            <div style="font-family:'IBM Plex Mono'; font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B;">Volunteers</div>
+            <div style="font-weight:700; font-size:22px; margin-top:5px;">{{ sel.volunteers }}</div>
+          </div>
+          <div style="background:#FCFBF7; border:1px solid #EEE8DA; border-radius:11px; padding:13px 14px;">
+            <div style="font-family:'IBM Plex Mono'; font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B;">SMS Delivery</div>
+            <div style="font-weight:700; font-size:22px; margin-top:5px; color:#0E5A3B;">{{ sel.sms }}%</div>
+          </div>
+          <div style="background:#FCFBF7; border:1px solid #EEE8DA; border-radius:11px; padding:13px 14px;">
+            <div style="font-family:'IBM Plex Mono'; font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B;">Coverage</div>
+            <div style="font-weight:700; font-size:22px; margin-top:5px;">{{ sel.coverage }}%</div>
+          </div>
+        </div>
+
+        <!-- polling station drill-down -->
+        <div style="padding:18px 22px; border-bottom:1px solid #EEE8DA;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">Polling Stations</div>
+            <span style="font-family:'IBM Plex Mono'; font-size:10px; color:#0E5A3B; background:#E7F0EA; border-radius:20px; padding:2px 9px;">{{ sel.stations }} total</span>
+          </div>
+          <sc-for list="{{ sel.pollingStations }}" as="ps" hint-placeholder-count="4">
+            <div class="ssc-layer" style="display:flex; align-items:center; gap:11px; padding:10px 12px; border:1px solid #EEE8DA; border-radius:10px; margin-bottom:8px; background:#FCFBF7;">
+              <div style="width:30px; height:30px; border-radius:8px; background:{{ ps.bg }}; color:{{ ps.fg }}; display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono'; font-size:10px; font-weight:600; flex-shrink:0;">{{ ps.code }}</div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ ps.name }}</div>
+                <div style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D;">{{ ps.voters }} reg. voters</div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                <div style="font-weight:700; font-size:13px; color:{{ ps.color }};">{{ ps.reach }}</div>
+                <div style="font-family:'IBM Plex Mono'; font-size:9px; color:#9A8F7D; letter-spacing:.04em;">REACH</div>
+              </div>
+            </div>
+          </sc-for>
+          <div style="font-family:'IBM Plex Mono'; font-size:10.5px; color:#9A8F7D; text-align:center; margin-top:4px;">{{ sel.stationsMore }}</div>
+        </div>
+
+        <!-- recent field logs -->
+        <div style="padding:18px 22px; border-bottom:1px solid #EEE8DA;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin-bottom:12px;">Recent Field Logs</div>
+          <sc-for list="{{ sel.logs }}" as="lg" hint-placeholder-count="3">
+            <div style="display:flex; gap:11px; padding:9px 0; border-bottom:1px solid #F4EFE3;">
+              <div style="width:7px;height:7px;border-radius:50%;background:{{ lg.dot }};margin-top:5px;flex-shrink:0;"></div>
+              <div style="flex:1;"><div style="font-size:12.5px;"><strong>{{ lg.agent }}</strong> · {{ lg.text }}</div><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D; margin-top:1px;">{{ lg.when }}</div></div>
+            </div>
+          </sc-for>
+        </div>
+
+        <!-- events -->
+        <div style="padding:18px 22px;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin-bottom:12px;">Events</div>
+          <sc-for list="{{ sel.events }}" as="ev" hint-placeholder-count="2">
+            <div style="display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid #F4EFE3;">
+              <div style="width:36px; text-align:center; flex-shrink:0;"><div style="font-family:'IBM Plex Mono'; font-size:9px; color:#A23A2E;">{{ ev.mon }}</div><div style="font-family:'Spectral',serif; font-weight:700; font-size:18px; line-height:1;">{{ ev.day }}</div></div>
+              <div style="flex:1;"><div style="font-size:13px; font-weight:600;">{{ ev.title }}</div><div style="font-size:11px; color:#857C6B; margin-top:1px;">{{ ev.detail }}</div></div>
+              <span style="{{ ev.badge }}">{{ ev.rate }}</span>
+            </div>
+          </sc-for>
+          <button class="ssc-btn" style="width:100%; margin-top:14px; border:none; background:#0A3F2A; color:#F2EBDC; font-family:'Public Sans'; font-weight:600; font-size:12.5px; padding:11px; border-radius:9px; cursor:pointer;">Message this ward →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  state = { layer: 'coverage', selected: 'Kerio Delta', zoom: 'ward', focusConst: null, exported: false, scope: 'county' };
+
+  // campaign scope presets — the same geo engine, different "lens"
+  scopePresets = {
+    county:       { name:'Ekusi Lore — Senate 2027',  sub:'TURKANA COUNTY · COUNTY-WIDE · 412 DAYS TO POLL', levels:['county','constituency','ward'], defaultZoom:'ward',          focusConst:null,              defaultWard:'Kerio Delta' },
+    constituency: { name:'Lokol — Turkana Central MP', sub:'TURKANA CENTRAL · CONSTITUENCY · 412 DAYS TO POLL', levels:['constituency','ward'],         defaultZoom:'ward',          focusConst:'Turkana Central', defaultWard:'Kalokol' },
+    ward:         { name:'Nasike — Kalokol MCA',       sub:'KALOKOL WARD · SINGLE WARD · 412 DAYS TO POLL',   levels:['ward','station'],              defaultZoom:'ward',          focusConst:'Turkana Central', defaultWard:'Kalokol' },
+  };
+  applyScope(key) {
+    const p = this.scopePresets[key];
+    this.setState({ scope:key, zoom:p.defaultZoom, focusConst:p.focusConst, selected: p.defaultWard || 'Kerio Delta' });
+  }
+
+  set(p){ this.setState(p); }
+  doExport() {
+    this.setState({ exported: true });
+    if (this._exTimer) clearTimeout(this._exTimer);
+    this._exTimer = setTimeout(() => this.setState({ exported: false }), 2600);
+  }
+  componentWillUnmount() { if (this._exTimer) clearTimeout(this._exTimer); }
+
+  // 6 constituencies × 5 wards — column layout
+  consts = ['Turkana North','Turkana West','Turkana Central','Loima','Turkana South','Turkana East'];
+
+  buildWards() {
+    // [name, constituencyIndex, coverage, sms, volunteers, contacts, stations]
+    const raw = [
+      // Turkana North (col 0)
+      ['Kaeris',0,38,86,2,210,7],['Lapur',0,22,71,1,140,6],['Kibish',0,31,74,1,98,5],['Kaaleng',0,45,80,2,176,8],['Nakalale',0,52,83,2,240,7],
+      // Turkana West (col 1)
+      ['Kakuma',1,74,95,5,1240,12],['Kalobeyei',1,61,90,3,820,9],['Letea',1,49,84,2,360,7],['Lokichoggio',1,57,88,3,540,8],['Songot',1,40,79,1,210,6],
+      // Turkana Central (col 2)
+      ['Lodwar Township',2,88,97,6,2310,14],['Kanamkemer',2,79,94,5,1620,11],['Kalokol',2,72,93,4,980,10],['Kerio Delta',2,18,71,1,288,6],["Kang'atotha",2,24,68,1,244,7],
+      // Loima (col 3)
+      ['Turkwel',3,66,91,3,560,8],['Loima',3,54,85,2,420,7],['Kotaruk',3,47,82,2,300,6],['Lorengippi',3,35,76,1,180,5],['Lobei',3,42,80,2,260,6],
+      // Turkana South (col 4)
+      ['Lokichar',4,41,83,2,410,7],['Katilu',4,63,90,3,640,9],['Kaputir',4,55,86,2,470,7],['Lobokat',4,48,84,2,330,6],['Kalapata',4,37,78,1,220,5],
+      // Turkana East (col 5)
+      ['Lomelo',5,33,75,1,160,5],['Lokori',5,51,85,2,380,7],['Kochodin',5,44,81,2,290,6],['Napeitom',5,29,73,1,150,5],['Kapedo',5,46,82,2,310,6],
+    ];
+    return raw.map(([name,ci,coverage,sms,volunteers,contacts,stations]) => ({
+      name, ci, constituency:this.consts[ci], coverage, sms, volunteers, contacts, stations,
+      abbr: name.length > 6 ? name.slice(0,5) : name,
+    }));
+  }
+
+  aggConst(wards) {
+    // aggregate ward rows into 6 constituency rows
+    return this.consts.map((cn, ci) => {
+      const ws = wards.filter(w => w.ci === ci);
+      const sum = (k) => ws.reduce((a,w)=>a+w[k],0);
+      const avg = (k) => Math.round(sum(k)/ws.length);
+      return { name: cn, ci, constituency: cn, coverage: avg('coverage'), sms: avg('sms'),
+        volunteers: sum('volunteers'), contacts: sum('contacts'), stations: sum('stations'),
+        abbr: cn.replace('Turkana ','T.').slice(0,6) };
+    });
+  }
+
+  layerScore(w, layer) {
+    if (layer === 'coverage') return w.coverage;
+    if (layer === 'sms') return w.sms;
+    if (layer === 'fieldops') return Math.min(100, w.volunteers * 14 + 20);
+    if (layer === 'volunteers') return Math.min(100, w.volunteers * 16);
+    if (layer === 'events') return Math.max(8, (w.coverage + w.sms) / 2 - 10);
+    return w.coverage;
+  }
+  scoreColor(score) {
+    if (score >= 70) return '#0E5A3B';
+    if (score >= 52) return '#2E7D55';
+    if (score >= 38) return '#C98A2E';
+    return '#A23A2E';
+  }
+  layerDisplay(w, layer) {
+    if (layer === 'volunteers') return String(w.volunteers);
+    if (layer === 'fieldops') return String(w.volunteers * 3 + 4);
+    if (layer === 'events') return w.coverage > 55 ? '3' : w.coverage > 38 ? '1' : '0';
+    return Math.round(this.layerScore(w, layer)) + '%';
+  }
+
+  set(p){ this.setState(p); }
+
+  renderVals() {
+    const s = this.state;
+    const navMk = (active, round, href) => ({
+      href,
+      style: `text-decoration:none; width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;${active ? 'background:#0A3F2A;' : ''}`,
+      dot: `width:9px; height:9px; border-radius:${round ? '50%' : '2px'}; ${active ? 'background:#A23A2E;' : 'border:1.5px solid #B5AC99;'}`
+    });
+    const navIcons = [
+      { label:'Overview', ...navMk(false,false,'Sauti Dashboard.dc.html') },
+      { label:'Supporters', ...navMk(false,true,'Sauti Supporters.dc.html') },
+      { label:'Messages', ...navMk(false,false,'Sauti Messages.dc.html') },
+      { label:'Field Ops', ...navMk(false,false,'Sauti Field Ops.dc.html') },
+      { label:'Events', ...navMk(false,false,'Sauti Events.dc.html') },
+      { label:'Agents', ...navMk(false,true,'Sauti Volunteers.dc.html') },
+      { label:'Geo-Intelligence', ...navMk(true,true,'Sauti Geo-Intelligence.dc.html') },
+      { label:'Donors', ...navMk(false,false,'Sauti Donors.dc.html') },
+    ];
+    const tabBase = 'text-decoration:none; color:#857C6B; padding:14px 0; cursor:pointer;';
+    const tabActive = 'text-decoration:none; color:#0A3F2A; padding:14px 0; border-bottom:2px solid #0A3F2A; font-weight:600; cursor:pointer;';
+    const tabDefs = [['Overview','Sauti Dashboard.dc.html'],['Supporters','Sauti Supporters.dc.html'],['Messages','Sauti Messages.dc.html'],['Field Ops','Sauti Field Ops.dc.html'],['Events','Sauti Events.dc.html'],['Agents','Sauti Volunteers.dc.html'],['Geo-Intelligence','Sauti Geo-Intelligence.dc.html'],['Donors','Sauti Donors.dc.html']];
+    const tabs = tabDefs.map(([label,href]) => ({ label, href, style: label==='Geo-Intelligence'?tabActive:tabBase }));
+
+    // layer switcher
+    const layerDefs = [['coverage','Coverage'],['sms','SMS rate'],['fieldops','Field ops'],['volunteers','Volunteers'],['events','Events']];
+    const layOn = 'padding:6px 12px; border-radius:7px; background:#F2EBDC; color:#0A3F2A; font-weight:600; font-size:12px;';
+    const layOff = 'padding:6px 12px; border-radius:7px; background:rgba(255,255,255,.08); color:#9DB3A4; font-size:12px;';
+    const layers = layerDefs.map(([key,label]) => ({ label, onClick: () => this.set({ layer:key }), style: s.layer===key?layOn:layOff }));
+
+    // scope (position) switcher
+    const preset = this.scopePresets[s.scope] || this.scopePresets.county;
+    const scopeDefs = [['county','County'],['constituency','MP'],['ward','MCA']];
+    const scOn = 'padding:5px 11px; border-radius:6px; background:#0A3F2A; color:#F2EBDC; font-weight:600; font-size:11.5px;';
+    const scOff = 'padding:5px 11px; border-radius:6px; color:#857C6B; font-size:11.5px;';
+    const scopeTabs = scopeDefs.map(([key,label]) => ({ label, onClick: () => this.applyScope(key), style: s.scope===key?scOn:scOff }));
+
+    // zoom switcher — levels available depend on the campaign scope
+    const zoomLabels = { county:'County', constituency:'Constituency', ward:'Ward', station:'Stations' };
+    const zOn = 'padding:6px 12px; border-radius:6px; background:#FFFFFF; color:#0A3F2A; font-weight:600; font-size:12px; box-shadow:0 1px 2px rgba(0,0,0,.08);';
+    const zOff = 'padding:6px 12px; border-radius:6px; color:#857C6B; font-size:12px;';
+    const zoomTabs = preset.levels.filter(l => l !== 'station').map(key => ({ label: zoomLabels[key], onClick: () => this.set({ zoom:key, focusConst: key==='ward' && s.scope!=='county' ? preset.focusConst : (key==='constituency'? s.focusConst : null) }), style: s.zoom===key?zOn:zOff }));
+
+    const wards = this.buildWards();
+    const clip = 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)';
+    const hexes = [];
+    let constLabels = [];
+
+    if (s.zoom === 'county') {
+      // single aggregate tile for Turkana
+      const sum = (k) => wards.reduce((a,w)=>a+w[k],0);
+      const avgCov = Math.round(sum('coverage')/wards.length);
+      const color = this.scoreColor(this.layerScore({coverage:avgCov, sms:Math.round(sum('sms')/wards.length), volunteers:Math.round(sum('volunteers')/wards.length)}, s.layer));
+      hexes.push({
+        onClick: () => this.set({ zoom:'constituency' }),
+        title: 'Turkana County — click to zoom in',
+        abbr: 'TURKANA', display: this.layerDisplay({coverage:avgCov, sms:Math.round(sum('sms')/wards.length), volunteers:Math.round(sum('volunteers')/wards.length)}, s.layer),
+        style: `position:absolute; left:170px; top:150px; width:260px; height:228px; clip-path:${clip}; background:${color}; box-shadow:0 0 0 3px rgba(242,235,220,.5); display:flex; align-items:center; justify-content:center;`,
+        innerStyle: 'color:#F2EBDC; text-align:center; transform:scale(2.4);',
+      });
+    } else if (s.zoom === 'constituency') {
+      // 6 hexes, 2 rows of 3
+      const aggs = this.aggConst(wards);
+      const W=150, H=132, hstep=170, vstep=158, x0=70, y0=70;
+      aggs.forEach((c, i) => {
+        const col = i % 3, rowi = Math.floor(i / 3);
+        const x = x0 + col*hstep + (rowi%2)*0;
+        const y = y0 + rowi*vstep + (col%2)*30;
+        const color = this.scoreColor(this.layerScore(c, s.layer));
+        const isSel = s.focusConst === c.name;
+        hexes.push({
+          onClick: () => this.set({ zoom:'ward', focusConst:c.name }),
+          title: `${c.name} — click for wards`,
+          abbr: c.abbr.toUpperCase(), display: this.layerDisplay(c, s.layer),
+          style: `position:absolute; left:${x}px; top:${y}px; width:${W}px; height:${H}px; clip-path:${clip}; background:${color}; ${isSel?'box-shadow:0 0 0 3px #F2EBDC; ':''}display:flex; align-items:center; justify-content:center;`,
+          innerStyle: 'color:#F2EBDC; text-align:center; transform:scale(1.5);',
+        });
+        constLabels.push({ name: c.name, style: `position:absolute; left:${x}px; top:${y-22}px; width:${W}px; text-align:center; font-family:'IBM Plex Mono'; font-size:9px; letter-spacing:.04em; color:#7FA890; line-height:1.1;` });
+      });
+    } else {
+      // WARD level — optionally filtered to focusConst
+      const W = 96, H = 84, hstep = 74, vstep = 86, offset = 44, x0 = 40, y0 = 50;
+      const shown = s.focusConst ? wards.filter(w => w.constituency === s.focusConst) : wards;
+      if (s.focusConst) {
+        // single column of the focused constituency's wards, centered
+        shown.forEach((w, row) => {
+          const x = 250;
+          const y = 40 + row * vstep;
+          const color = this.scoreColor(this.layerScore(w, s.layer));
+          const isSel = w.name === s.selected;
+          hexes.push({
+            onClick: () => this.set({ selected: w.name }),
+            title: `${w.name} · ${w.constituency}`, abbr: w.abbr, display: this.layerDisplay(w, s.layer),
+            style: `position:absolute; left:${x}px; top:${y}px; width:${W+20}px; height:${H+18}px; clip-path:${clip}; background:${color}; ${isSel ? 'box-shadow:0 0 0 3px #F2EBDC; ' : ''}display:flex; align-items:center; justify-content:center;`,
+            innerStyle: 'color:#F2EBDC; text-align:center; transform:scale(1.2);',
+          });
+        });
+        constLabels.push({ name: s.focusConst, style: `position:absolute; left:230px; top:8px; width:${W+60}px; text-align:center; font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.06em; color:#7FA890;` });
+      } else {
+        const byCol = {};
+        wards.forEach(w => { (byCol[w.ci] = byCol[w.ci] || []).push(w); });
+        Object.keys(byCol).forEach(ciKey => {
+          const ci = Number(ciKey);
+          byCol[ci].forEach((w, row) => {
+            const x = x0 + ci * hstep;
+            const y = y0 + row * vstep + (ci % 2) * offset;
+            const color = this.scoreColor(this.layerScore(w, s.layer));
+            const isSel = w.name === s.selected;
+            hexes.push({
+              onClick: () => this.set({ selected: w.name }),
+              title: `${w.name} · ${w.constituency}`, abbr: w.abbr, display: this.layerDisplay(w, s.layer),
+              style: `position:absolute; left:${x}px; top:${y}px; width:${W}px; height:${H}px; clip-path:${clip}; background:${color}; ${isSel ? 'box-shadow:0 0 0 3px #F2EBDC; ' : ''}display:flex; align-items:center; justify-content:center;`,
+              innerStyle: 'color:#F2EBDC; text-align:center;',
+            });
+          });
+        });
+        constLabels = this.consts.map((name, ci) => {
+          const x = x0 + ci * hstep - 6;
+          const y = y0 + (ci % 2) * offset - 26;
+          return { name, style: `position:absolute; left:${x}px; top:${y}px; width:${W}px; text-align:center; font-family:'IBM Plex Mono'; font-size:8.5px; letter-spacing:.04em; color:#7FA890; line-height:1.1;` };
+        });
+      }
+    }
+
+    // breadcrumbs
+    const crumbStyle = 'cursor:pointer; color:#F2EBDC; font-weight:600;';
+    const crumbMuted = 'cursor:pointer; color:#7FA890;';
+    const sepShow = 'color:#4E6B5A;';
+    const sepHide = 'display:none;';
+    let crumbs;
+    if (s.scope === 'ward') {
+      // MCA — single ward, drilling to polling stations
+      crumbs = [
+        { label:'Kalokol Ward', onClick: () => {}, style:crumbStyle, sep:sepShow },
+        { label:'Polling stations', onClick: () => {}, style:crumbMuted, sep:sepHide },
+      ];
+    } else if (s.scope === 'constituency') {
+      // MP — constituency root, then its wards
+      crumbs = [{ label:preset.focusConst, onClick: () => this.set({ focusConst:preset.focusConst }), style:crumbStyle, sep:sepShow },
+        { label:'Wards', onClick: () => {}, style:crumbMuted, sep:sepHide }];
+    } else {
+      crumbs = [{ label:'Turkana County', onClick: () => this.set({ zoom:'county', focusConst:null }), style: s.zoom==='county'?crumbStyle:crumbMuted, sep: s.zoom==='county'?sepHide:sepShow }];
+      if (s.zoom !== 'county') {
+        if (s.focusConst) {
+          crumbs.push({ label:'Constituencies', onClick: () => this.set({ zoom:'constituency', focusConst:null }), style:crumbMuted, sep:sepShow });
+          crumbs.push({ label:s.focusConst, onClick: () => {}, style:crumbStyle, sep:sepHide });
+        } else {
+          crumbs.push({ label: s.zoom==='constituency'?'Constituencies':'All Wards', onClick: () => {}, style:crumbStyle, sep:sepHide });
+        }
+      }
+    }
+
+    // legend + overlay reflect active layer
+    const layerMeta = {
+      coverage:   { title:'Canvassing coverage', high:'Strong', mid:'Patchy', low:'Cold', oLabel:'County coverage', oValue:'47%' },
+      sms:        { title:'SMS delivery rate', high:'>90%', mid:'80–90%', low:'<80%', oLabel:'Avg delivery', oValue:'94.1%' },
+      fieldops:   { title:'Field log volume', high:'High', mid:'Some', low:'Quiet', oLabel:'Logs · 30d', oValue:'3,200' },
+      volunteers: { title:'Volunteer density', high:'5+ agents', mid:'2–4', low:'0–1', oLabel:'Active agents', oValue:'45' },
+      events:     { title:'Rally attendance', high:'≥90%', mid:'60–89%', low:'<60%', oLabel:'Events · 30d', oValue:'8' },
+    };
+    const lm = layerMeta[s.layer];
+
+    // ----- selected ward detail -----
+    const w = wards.find(x => x.name === s.selected) || wards[0];
+    const score = w.coverage;
+    const statusLabel = score >= 70 ? 'STRONG' : score >= 38 ? 'PATCHY' : 'NEEDS ATTENTION';
+    const statusColors = score >= 70
+      ? 'background:#E7F0EA; color:#0E5A3B; border:1px solid #CDE3D5;'
+      : score >= 38 ? 'background:#FBF2DD; color:#9A6A12; border:1px solid #EAD9AE;'
+      : 'background:#FBEDE9; color:#A23A2E; border:1px solid #F0CFC7;';
+    const statusBadge = 'display:inline-block; border-radius:6px; padding:3px 10px; font-family:\'IBM Plex Mono\'; font-size:10px; font-weight:600; letter-spacing:.04em; ' + statusColors;
+
+    // deterministic-ish logs/events per ward
+    const agents = ['Ekitela Emaniman','Asha Akolong','Joseph Ngikatap','Nakwawi Lochoro','Peter Lokwawi'];
+    const logsPool = [
+      { dot:'#0E5A3B', text:`canvassing · ${20 + (w.contacts % 40)} reached · Positive`, when:'2 min ago' },
+      { dot:'#C98A2E', text:`area sentiment logged · Neutral`, when:'1 hr ago' },
+      { dot:'#0E5A3B', text:`rally headcount · ${300 + (w.contacts % 900)}`, when:'Yesterday' },
+    ];
+    const logs = logsPool.map((l, i) => ({ ...l, agent: agents[(w.contacts + i) % agents.length] }));
+
+    const evBadge = (rate) => {
+      const c = rate >= 90 ? 'background:#E7F0EA; color:#0E5A3B;' : rate >= 60 ? 'background:#FBF2DD; color:#9A6A12;' : 'background:#FBEDE9; color:#A23A2E;';
+      return 'border-radius:6px; padding:3px 8px; font-family:\'IBM Plex Mono\'; font-size:11px; font-weight:600; ' + c;
+    };
+    const r1 = Math.min(100, 60 + (w.coverage % 40));
+    const events = w.coverage > 40
+      ? [ { mon:'JUL', day:'02', title:'Stadium rally', detail:`${w.name} grounds · ${w.contacts > 800 ? '2,000' : '600'} expected`, rate: r1+'%', badge: evBadge(r1) },
+          { mon:'JUN', day:'18', title:'Community baraza', detail:`${w.name} chief's camp`, rate:'82%', badge: evBadge(82) } ]
+      : [ { mon:'JUL', day:'06', title:'Door-to-door drive', detail:`${w.name} · needs an organiser`, rate:'—', badge: evBadge(50) } ];
+
+    // polling stations within the selected ward
+    const stationNames = ['Primary School','Chief\'s Camp','Dispensary','Community Hall','Trading Centre','D.O. Office','Polytechnic','Catholic Mission'];
+    const psCount = Math.min(4, w.stations);
+    const pollingStations = Array.from({ length: psCount }).map((_, i) => {
+      const reach = Math.max(8, Math.min(99, w.coverage + (i*7 - 9)));
+      const voters = 380 + ((w.contacts * (i+3)) % 720);
+      const color = reach >= 70 ? '#0E5A3B' : reach >= 38 ? '#C98A2E' : '#A23A2E';
+      const pal = reach >= 70 ? ['#E7F0EA','#0E5A3B'] : reach >= 38 ? ['#F6EFD9','#C98A2E'] : ['#FBEDE9','#A23A2E'];
+      return { code: String(i+1).padStart(2,'0'), name: `${w.name} ${stationNames[i % stationNames.length]}`, voters: voters.toLocaleString('en-KE'), reach: reach + '%', color, bg: pal[0], fg: pal[1] };
+    });
+    const stationsMore = w.stations > psCount ? `+ ${w.stations - psCount} more stations` : 'All stations shown';
+
+    const sel = {
+      constituency: w.constituency, name: w.name, stations: w.stations,
+      statusLabel, statusBadge,
+      contacts: w.contacts.toLocaleString('en-KE'), volunteers: w.volunteers, sms: w.sms, coverage: w.coverage,
+      logs, events, pollingStations, stationsMore,
+    };
+
+    return {
+      navIcons, tabs, layers, hexes, constLabels,
+      zoomTabs, crumbs, scopeTabs,
+      campaignName: preset.name, campaignSub: preset.sub,
+      exported: s.exported, exportMsg: `Exported ${s.zoom}-level ${s.layer} data to CSV`,
+      onExport: () => this.doExport(),
+      legendTitle: lm.title, legendHigh: lm.high, legendMid: lm.mid, legendLow: lm.low,
+      overlayLabel: lm.oLabel, overlayValue: lm.oValue,
+      sel,
+    };
+  }
+}
+</script>
+</body>
+</html>

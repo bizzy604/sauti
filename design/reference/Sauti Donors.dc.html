@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  .ssc-nav { transition: background .14s ease; }
+  .ssc-nav:hover { background: #F4EFE3; }
+  .ssc-btn { transition: filter .14s ease, transform .08s ease; }
+  .ssc-btn:hover { filter: brightness(1.06); }
+  .ssc-btn:active { transform: translateY(1px); }
+  .ssc-row:hover { background: #FBF8F1; }
+  .ssc-bar { transition: height .3s ease; }
+</style>
+</helmet>
+
+<div style="min-height:100vh; background:#FBFAF6; font-family:'Public Sans',sans-serif; color:#1C1B18; display:flex;">
+
+  <aside style="width:76px; flex-shrink:0; background:#FFFFFF; border-right:1px solid #E8E3D6; display:flex; flex-direction:column; align-items:center; padding:18px 0; gap:7px; position:sticky; top:0; height:100vh;">
+    <a href="Sauti Dashboard.dc.html" style="text-decoration:none; width:42px; height:42px; border-radius:10px; background:#0A3F2A; display:flex; align-items:center; justify-content:center; font-family:'Spectral',serif; font-weight:700; font-size:23px; color:#F2EBDC; margin-bottom:16px;">S</a>
+    <sc-for list="{{ navIcons }}" as="item" hint-placeholder-count="6">
+      <a class="ssc-nav" href="{{ item.href }}" title="{{ item.label }}" style="{{ item.style }}"><span style="{{ item.dot }}"></span></a>
+    </sc-for>
+    <div style="flex:1;"></div>
+    <a class="ssc-nav" href="Sauti Constituent CRM.dc.html" title="Constituent CRM" style="text-decoration:none; width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;"><span style="width:11px;height:11px;border-radius:3px;border:1.5px solid #B5AC99;"></span></a>
+    <div style="width:36px; height:36px; border-radius:9px; background:#A23A2E; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:#F2EBDC; cursor:pointer;">AL</div>
+  </aside>
+
+  <main style="flex:1; display:flex; flex-direction:column; min-width:0;">
+    <header style="display:flex; align-items:center; gap:16px; padding:16px 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; position:sticky; top:0; z-index:5;">
+      <div style="display:flex; align-items:center; gap:11px; cursor:pointer;">
+        <div style="width:9px; height:9px; border-radius:50%; background:#5BBF8A; box-shadow:0 0 0 3px rgba(91,191,138,.18);"></div>
+        <div>
+          <div style="font-family:'Spectral',serif; font-weight:700; font-size:17px; line-height:1;">Ekusi Lore — Senate 2027</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; color:#857C6B; margin-top:3px;">TURKANA COUNTY · ACTIVE · 412 DAYS TO POLL</div>
+        </div>
+        <span style="color:#B5AC99; margin-left:4px;">⌄</span>
+      </div>
+      <div style="flex:1;"></div>
+      <div style="display:flex; align-items:center; gap:7px; background:#FBEDE9; border:1px solid #F0CFC7; border-radius:20px; padding:6px 13px; font-size:11px; color:#A23A2E; font-weight:600;">🔒 OWNER &amp; MANAGER ONLY</div>
+      <button class="ssc-btn" onClick="{{ onOpenLog }}" style="border:none; background:#A23A2E; color:#F2EBDC; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:10px 16px; border-radius:7px; cursor:pointer;">＋ Log Donation</button>
+    </header>
+
+    <div style="display:flex; gap:28px; padding:0 32px; border-bottom:1px solid #E8E3D6; background:#FFFFFF; font-size:13.5px;">
+      <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="6">
+        <a href="{{ tab.href }}" style="{{ tab.style }}">{{ tab.label }}</a>
+      </sc-for>
+    </div>
+
+    <!-- summary band -->
+    <div style="padding:22px 32px 0; display:grid; grid-template-columns:1.3fr 1fr 1fr 1fr; gap:14px; max-width:1620px;">
+      <div style="background:#0A3F2A; border-radius:13px; padding:17px 20px; color:#F2EBDC;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:#9DB3A4;">Total Raised</div>
+        <div style="font-weight:700; font-size:30px; margin:6px 0 3px; letter-spacing:-.02em;">KES 2.42M</div>
+        <div style="font-size:11.5px; color:#5BBF8A; font-weight:600;">▲ KES 214K this week</div>
+      </div>
+      <sc-for list="{{ summary }}" as="st" hint-placeholder-count="3">
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:13px; padding:17px 18px;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B;">{{ st.label }}</div>
+          <div style="font-weight:700; font-size:24px; margin:6px 0 3px; letter-spacing:-.02em;">{{ st.value }}</div>
+          <div style="font-size:11.5px; color:#857C6B;">{{ st.sub }}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="padding:20px 32px 40px; display:grid; grid-template-columns:1fr 320px; gap:22px; align-items:start; max-width:1620px; width:100%;">
+
+      <!-- LEFT -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <!-- timeline + sources -->
+        <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:20px;">
+          <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; padding:18px 20px;">
+            <div style="font-family:'Spectral',serif; font-weight:600; font-size:16px; margin-bottom:4px;">Donations Timeline</div>
+            <div style="font-size:12px; color:#857C6B; margin-bottom:18px;">Weekly inflow · last 8 weeks</div>
+            <div style="display:flex; align-items:flex-end; gap:10px; height:130px;">
+              <sc-for list="{{ timeline }}" as="t" hint-placeholder-count="8">
+                <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:7px; height:100%; justify-content:flex-end;">
+                  <div class="ssc-bar" style="{{ t.barStyle }}"></div>
+                  <div style="font-family:'IBM Plex Mono'; font-size:9px; color:#9A8F7D;">{{ t.label }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; padding:18px 20px;">
+            <div style="font-family:'Spectral',serif; font-weight:600; font-size:16px; margin-bottom:16px;">By Source</div>
+            <sc-for list="{{ sources }}" as="s" hint-placeholder-count="4">
+              <div style="margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px;"><span style="font-weight:600;">{{ s.name }}</span><span style="font-family:'IBM Plex Mono'; color:#5E5647;">{{ s.amount }}</span></div>
+                <div style="height:7px; background:#F1ECE2; border-radius:4px; overflow:hidden;"><div style="{{ s.barStyle }}"></div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <!-- ledger -->
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden;">
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px 13px; border-bottom:1px solid #EEE8DA;">
+            <div style="font-family:'Spectral',serif; font-weight:600; font-size:16px;">Donor Ledger</div>
+            <div style="display:flex; align-items:center; gap:8px; background:#F4EFE3; border:1px solid #E8E0CF; border-radius:7px; padding:7px 12px; width:280px; color:#5E5647; font-size:12px;"><span style="color:#9A8F7D;">⌕</span><input onInput="{{ onVerifyInput }}" value="{{ verifyQuery }}" placeholder="Verify by M-Pesa code…" style="border:none; background:transparent; outline:none; flex:1; font-family:'IBM Plex Mono'; font-size:12px; color:#1C1B18;" /></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1.6fr 1fr 1fr 1.1fr 0.9fr; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; padding:11px 20px; border-bottom:1px solid #EEE8DA; background:#FCFBF7;">
+            <div>Donor</div><div>Amount</div><div>Source</div><div>M-Pesa Ref</div><div>Date</div>
+          </div>
+          <sc-for list="{{ ledger }}" as="d" hint-placeholder-count="7">
+            <div class="ssc-row" onClick="{{ d.onClick }}" style="{{ d.rowStyle }}">
+              <div style="display:flex; align-items:center; gap:11px; min-width:0;">
+                <div style="width:30px;height:30px;border-radius:8px;background:{{ d.avBg }};color:{{ d.avFg }};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10.5px;flex-shrink:0;">{{ d.initials }}</div>
+                <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ d.name }}</div>
+              </div>
+              <div style="font-family:'IBM Plex Mono'; font-weight:600;">{{ d.amount }}</div>
+              <div><span style="{{ d.srcBadge }}">{{ d.source }}</span></div>
+              <div style="font-family:'IBM Plex Mono'; font-size:11.5px; color:{{ d.refColor }};">{{ d.ref }}</div>
+              <div style="font-family:'IBM Plex Mono'; font-size:11.5px; color:#857C6B;">{{ d.date }}</div>
+            </div>
+          </sc-for>
+          <a onClick="{{ onExport }}" style="display:block; text-align:center; padding:12px; font-size:12px; font-weight:600; color:#0E5A3B; text-decoration:none; cursor:pointer;">Export full ledger as CSV ↓</a>
+        </div>
+      </div>
+
+      <!-- RIGHT: top donors + reconciliation -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div style="background:#FFFFFF; border:1px solid #E8E3D6; border-radius:14px; overflow:hidden;">
+          <div style="padding:15px 18px 12px; font-family:'Spectral',serif; font-weight:600; font-size:16px; border-bottom:1px solid #EEE8DA;">Top Donors</div>
+          <sc-for list="{{ topDonors }}" as="t" hint-placeholder-count="5">
+            <div style="display:flex; align-items:center; gap:11px; padding:12px 18px; border-bottom:1px solid #F4EFE3;">
+              <div style="font-family:'IBM Plex Mono'; font-size:12px; color:#B5AC99; width:14px;">{{ t.rank }}</div>
+              <div style="flex:1; min-width:0;"><div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ t.name }}</div><div style="font-family:'IBM Plex Mono'; font-size:10px; color:#9A8F7D;">{{ t.gifts }} gifts</div></div>
+              <div style="font-family:'IBM Plex Mono'; font-weight:600; font-size:13px;">{{ t.amount }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="background:#E7F0EA; border:1px solid #CDE3D5; border-radius:14px; padding:18px 20px;">
+          <div style="display:flex; align-items:center; gap:8px; font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#0E5A3B; margin-bottom:10px;"><span style="width:7px;height:7px;border-radius:50%;background:#1E7A45;"></span>M-Pesa Reconciliation</div>
+          <div style="display:flex; align-items:baseline; gap:8px;"><span style="font-weight:700; font-size:26px; color:#0A3F2A;">98.6%</span><span style="font-size:12px; color:#5E7A68;">matched</span></div>
+          <div style="font-size:12px; color:#3F5A48; margin-top:6px; line-height:1.45;">412 of 418 M-Pesa donations auto-reconciled via Daraja. 6 awaiting manual review.</div>
+          <button class="ssc-btn" onClick="{{ onReview }}" style="margin-top:13px; width:100%; border:1px solid #0A3F2A; background:#FFFFFF; color:#0A3F2A; font-family:'Public Sans'; font-weight:600; font-size:12.5px; padding:9px; border-radius:8px; cursor:pointer;">Review 6 unmatched →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- export toast -->
+  <sc-if value="{{ exported }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed; bottom:26px; left:50%; transform:translateX(-50%); z-index:70; background:#0E5A3B; color:#EAFBEF; border-radius:10px; padding:12px 20px; font-size:13px; font-weight:600; box-shadow:0 10px 30px rgba(0,0,0,.3); display:flex; align-items:center; gap:9px;">✓ Donor ledger exported — 1,284 rows to CSV</div>
+  </sc-if>
+
+  <!-- ====================== LOG DONATION MODAL ====================== -->
+  <sc-if value="{{ modalLog }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onClose }}" style="position:fixed; inset:0; background:rgba(20,17,13,.42); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:60; padding:24px;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; border-radius:18px; width:540px; max-width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,.3);">
+      <div style="padding:22px 26px 16px; border-bottom:1px solid #E8E3D6;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#A23A2E; margin-bottom:6px;">New contribution</div>
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:22px;">Log a donation</div>
+      </div>
+      <div style="padding:20px 26px; display:flex; flex-direction:column; gap:16px;">
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">Donor name</div>
+          <input onInput="{{ logForm.onName }}" value="{{ logForm.name }}" placeholder="Full name or organisation" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'Public Sans'; background:#FCFBF7; color:#1C1B18;" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">Amount (KES)</div>
+            <input onInput="{{ logForm.onAmount }}" value="{{ logForm.amount }}" placeholder="5000" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'IBM Plex Mono'; background:#FCFBF7; color:#1C1B18;" />
+          </div>
+          <div>
+            <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">Date</div>
+            <input onInput="{{ logForm.onDate }}" value="{{ logForm.date }}" style="width:100%; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'IBM Plex Mono'; background:#FCFBF7; color:#1C1B18;" />
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:8px;">Source</div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <sc-for list="{{ logForm.srcOpts }}" as="o" hint-placeholder-count="4">
+              <span class="ssc-btn" onClick="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</span>
+            </sc-for>
+          </div>
+        </div>
+        <!-- M-Pesa verify (only for M-Pesa) -->
+        <sc-if value="{{ logForm.isMpesa }}" hint-placeholder-val="{{ true }}">
+        <div>
+          <div style="font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#857C6B; margin-bottom:6px;">M-Pesa transaction code</div>
+          <div style="display:flex; gap:9px;">
+            <input onInput="{{ logForm.onRef }}" value="{{ logForm.ref }}" placeholder="e.g. SI47KL2901" style="flex:1; border:1px solid #E1D7C4; border-radius:9px; padding:11px 13px; font-size:14px; font-family:'IBM Plex Mono'; text-transform:uppercase; background:#FCFBF7; color:#1C1B18;" />
+            <button class="ssc-btn" onClick="{{ logForm.onVerify }}" style="border:none; background:#0A3F2A; color:#F2EBDC; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:0 18px; border-radius:9px; cursor:pointer; white-space:nowrap;">{{ logForm.verifyLabel }}</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; margin-top:9px; font-size:12px; color:{{ logForm.verifyColor }};">{{ logForm.verifyMsg }}</div>
+        </div>
+        </sc-if>
+      </div>
+      <div style="display:flex; gap:11px; padding:16px 26px 22px;">
+        <button class="ssc-btn" onClick="{{ onClose }}" style="flex:1; border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; font-family:'Public Sans'; font-weight:600; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">Cancel</button>
+        <button class="ssc-btn" onClick="{{ logForm.onSave }}" style="{{ logForm.saveStyle }}">{{ logForm.saveLabel }}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ====================== DONOR DETAIL DRAWER ====================== -->
+  <sc-if value="{{ modalDonor }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onClose }}" style="position:fixed; inset:0; background:rgba(20,17,13,.42); backdrop-filter:blur(2px); display:flex; align-items:stretch; justify-content:flex-end; z-index:62;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; width:420px; max-width:100%; height:100%; overflow-y:auto; box-shadow:-12px 0 40px rgba(0,0,0,.22);">
+      <div style="background:#0A3F2A; padding:24px 24px 20px; color:#F2EBDC;">
+        <div style="display:flex; align-items:center; gap:13px;">
+          <div style="width:50px;height:50px;border-radius:13px;background:#A23A2E;color:#F2EBDC;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;">{{ donor.initials }}</div>
+          <div>
+            <div style="font-family:'Spectral',serif; font-weight:700; font-size:21px; line-height:1.1;">{{ donor.name }}</div>
+            <div style="font-family:'IBM Plex Mono'; font-size:11px; color:#9DB3A4; margin-top:4px;">{{ donor.gifts }} gifts · since {{ donor.since }}</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:11px; margin-top:18px;">
+          <div style="flex:1; background:rgba(242,235,220,.1); border-radius:11px; padding:12px 14px;"><div style="font-family:'IBM Plex Mono'; font-size:9px; letter-spacing:.06em; color:#9DB3A4;">LIFETIME</div><div style="font-weight:700; font-size:19px; margin-top:4px;">{{ donor.lifetime }}</div></div>
+          <div style="flex:1; background:rgba(242,235,220,.1); border-radius:11px; padding:12px 14px;"><div style="font-family:'IBM Plex Mono'; font-size:9px; letter-spacing:.06em; color:#9DB3A4;">AVG GIFT</div><div style="font-weight:700; font-size:19px; margin-top:4px;">{{ donor.avg }}</div></div>
+        </div>
+      </div>
+      <div style="padding:20px 24px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px; padding:10px 13px; border-radius:10px; background:{{ donor.complianceBg }}; border:1px solid {{ donor.complianceBorder }};">
+          <span style="font-size:14px;">{{ donor.complianceIcon }}</span>
+          <div style="font-size:11.5px; color:{{ donor.complianceFg }}; line-height:1.4;">{{ donor.compliance }}</div>
+        </div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#857C6B; margin-bottom:12px;">Contribution history</div>
+        <sc-for list="{{ donor.history }}" as="h" hint-placeholder-count="4">
+          <div style="display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid #F4EFE3;">
+            <div style="width:8px;height:8px;border-radius:50%;background:{{ h.dot }};flex-shrink:0;"></div>
+            <div style="flex:1;"><div style="font-size:13px; font-weight:600;">{{ h.amount }}</div><div style="font-family:'IBM Plex Mono'; font-size:10.5px; color:#9A8F7D;">{{ h.meta }}</div></div>
+            <span style="{{ h.badge }}">{{ h.status }}</span>
+          </div>
+        </sc-for>
+        <div style="display:flex; gap:9px; margin-top:18px;">
+          <a href="Sauti Messages.dc.html" class="ssc-btn" style="flex:1; text-align:center; text-decoration:none; border:none; background:#0E5A3B; color:#F2EBDC; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:11px; border-radius:9px; cursor:pointer;">Thank donor →</a>
+          <button class="ssc-btn" onClick="{{ onClose }}" style="border:1px solid #D8D0BF; background:#FFFFFF; color:#5E5647; font-family:'Public Sans'; font-weight:600; font-size:13px; padding:11px 16px; border-radius:9px; cursor:pointer;">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ====================== RECONCILIATION REVIEW MODAL ====================== -->
+  <sc-if value="{{ modalReview }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onClose }}" style="position:fixed; inset:0; background:rgba(20,17,13,.44); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:64; padding:24px;">
+    <div onClick="{{ stop }}" style="background:#FBFAF6; border-radius:18px; width:600px; max-width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,.3);">
+      <div style="padding:22px 26px 16px; border-bottom:1px solid #E8E3D6;">
+        <div style="display:flex; align-items:center; gap:9px; font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#9A6A12; margin-bottom:7px;"><span style="width:7px;height:7px;border-radius:50%;background:#C98A2E;"></span>Daraja · 6 unmatched</div>
+        <div style="font-family:'Spectral',serif; font-weight:700; font-size:21px;">Reconcile M-Pesa payments</div>
+        <div style="font-size:12.5px; color:#857C6B; margin-top:6px;">Inbound STK payments with no matching ledger entry. Match them to a donor or flag.</div>
+      </div>
+      <div style="padding:14px 26px;">
+        <sc-for list="{{ unmatched }}" as="u" hint-placeholder-count="3">
+          <div style="display:flex; align-items:center; gap:13px; padding:13px 0; border-bottom:1px solid #F4EFE3;">
+            <div style="font-family:'IBM Plex Mono'; font-size:11.5px; color:#0E5A3B; font-weight:600; width:96px;">{{ u.ref }}</div>
+            <div style="flex:1;"><div style="font-size:13px; font-weight:600;">{{ u.amount }}</div><div style="font-family:'IBM Plex Mono'; font-size:10.5px; color:#9A8F7D;">{{ u.phone }} · {{ u.date }}</div></div>
+            <button class="ssc-btn" onClick="{{ u.onMatch }}" style="{{ u.btnStyle }}">{{ u.btnLabel }}</button>
+          </div>
+        </sc-for>
+      </div>
+      <div style="padding:14px 26px 22px;">
+        <button class="ssc-btn" onClick="{{ onClose }}" style="width:100%; border:1px solid #0A3F2A; background:#FFFFFF; color:#0A3F2A; font-family:'Public Sans'; font-weight:600; font-size:14px; padding:13px; border-radius:11px; cursor:pointer;">Done</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1000}}">
+class Component extends DCLogic {
+  state = {
+    modal: null,                 // null | log | donor | review
+    selectedDonor: 0,
+    verifyQuery: '',
+    exported: false,
+    matched: {},                 // ref -> true
+    logForm: { name:'', amount:'', date:'Jun 28', source:'M-Pesa', ref:'', verifyState:'idle' },
+  };
+
+  set(p){ this.setState(p); }
+  setLog(patch){ this.setState(s => ({ logForm: { ...s.logForm, ...patch } })); }
+
+  verifyMpesa() {
+    const ref = (this.state.logForm.ref || '').trim().toUpperCase();
+    const ok = /^[A-Z]{2}[A-Z0-9]{6,8}$/.test(ref);
+    this.setLog({ verifyState: ok ? 'ok' : 'bad' });
+  }
+
+  doExport() {
+    this.setState({ exported: true });
+    if (this._t) clearTimeout(this._t);
+    this._t = setTimeout(() => this.setState({ exported: false }), 2600);
+  }
+  componentWillUnmount(){ if (this._t) clearTimeout(this._t); }
+
+  renderVals() {
+    const s = this.state;
+    const navMk = (active, round, href) => ({
+      href,
+      style: `text-decoration:none; width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center;${active ? 'background:#0A3F2A;' : ''}`,
+      dot: `width:9px; height:9px; border-radius:${round ? '50%' : '2px'}; ${active ? 'background:#A23A2E;' : 'border:1.5px solid #B5AC99;'}`
+    });
+    const navIcons = [
+      { label:'Overview', ...navMk(false,false,'Sauti Dashboard.dc.html') },
+      { label:'Supporters', ...navMk(false,true,'Sauti Supporters.dc.html') },
+      { label:'Messages', ...navMk(false,false,'Sauti Messages.dc.html') },
+      { label:'Field Ops', ...navMk(false,false,'Sauti Field Ops.dc.html') },
+      { label:'Events', ...navMk(false,false,'Sauti Events.dc.html') },
+      { label:'Agents', ...navMk(false,true,'Sauti Volunteers.dc.html') },
+      { label:'Geo-Intelligence', ...navMk(false,true,'Sauti Geo-Intelligence.dc.html') },
+      { label:'Donors', ...navMk(true,false,'Sauti Donors.dc.html') },
+    ];
+    const tabBase = 'text-decoration:none; color:#857C6B; padding:14px 0; cursor:pointer;';
+    const tabActive = 'text-decoration:none; color:#0A3F2A; padding:14px 0; border-bottom:2px solid #0A3F2A; font-weight:600; cursor:pointer;';
+    const tabDefs = [['Overview','Sauti Dashboard.dc.html'],['Supporters','Sauti Supporters.dc.html'],['Messages','Sauti Messages.dc.html'],['Field Ops','Sauti Field Ops.dc.html'],['Events','Sauti Events.dc.html'],['Agents','Sauti Volunteers.dc.html'],['Geo-Intelligence','Sauti Geo-Intelligence.dc.html'],['Donors','Sauti Donors.dc.html']];
+    const tabs = tabDefs.map(([label,href]) => ({ label, href, style: label==='Donors'?tabActive:tabBase }));
+
+    const summary = [
+      { label:'Donations', value:'1,284', sub:'this cycle' },
+      { label:'Avg Gift', value:'KES 1,880', sub:'median 500' },
+      { label:'Top Source', value:'M-Pesa', sub:'71% of volume' },
+    ];
+
+    // timeline bars (weekly KES in thousands)
+    const weeks = [
+      ['W1', 180], ['W2', 240], ['W3', 210], ['W4', 320],
+      ['W5', 290], ['W6', 360], ['W7', 410], ['W8', 214],
+    ];
+    const maxW = 410;
+    const timeline = weeks.map(([label, v], i) => ({
+      label,
+      barStyle: `width:100%; height:${Math.round((v/maxW)*110)}px; border-radius:5px 5px 2px 2px; background:${i===weeks.length-1 ? '#A23A2E' : '#0E5A3B'};`,
+    }));
+
+    const srcDefs = [
+      ['M-Pesa', 'KES 1.72M', 71, '#0E5A3B'],
+      ['Cash', 'KES 410K', 17, '#2E7D55'],
+      ['EFT', 'KES 198K', 8, '#C98A2E'],
+      ['Cheque', 'KES 92K', 4, '#B5AC99'],
+    ];
+    const sources = srcDefs.map(([name, amount, pct, color]) => ({
+      name, amount, barStyle: `width:${pct}%; height:100%; background:${color}; border-radius:4px;`,
+    }));
+
+    const srcBadge = (src) => {
+      const map = { 'M-Pesa':'background:#E7F0EA; color:#0E5A3B;', 'Cash':'background:#F4EFE3; color:#5E5647;', 'EFT':'background:#FBF2DD; color:#9A6A12;', 'Cheque':'background:#F1ECE2; color:#857C6B;' };
+      return 'display:inline-block; border-radius:6px; padding:3px 9px; font-family:\'IBM Plex Mono\'; font-size:10px; font-weight:600; ' + (map[src]||map.Cash);
+    };
+    const av = [['#E7F0EA','#0E5A3B'],['#FBEDE9','#A23A2E'],['#F6EFD9','#C98A2E']];
+    const ledRaw = [
+      ['Lokol Holdings Ltd','KES 250,000','EFT','—','Jun 26'],
+      ['Akiru Lokol','KES 5,000','M-Pesa','SI47KL2901','Jun 27'],
+      ['Joseph Ngikatap','KES 2,000','M-Pesa','SI39TR8842','Jun 27'],
+      ['Turkana Traders SACCO','KES 120,000','Cheque','—','Jun 25'],
+      ['Asha Akolong','KES 1,000','M-Pesa','SI51KD6620','Jun 26'],
+      ['Anonymous','KES 500','Cash','—','Jun 26'],
+      ['Grace Ewoi','KES 1,500','M-Pesa','SI44KG3310','Jun 24'],
+    ];
+    const q = (s.verifyQuery || '').trim().toUpperCase();
+    const ledger = ledRaw.map((r, i) => {
+      const [name, amount, source, ref, date] = r;
+      const [avBg, avFg] = av[i % av.length];
+      const match = q && ref !== '—' && ref.toUpperCase().includes(q);
+      return {
+        name, amount, source, ref, date, avBg, avFg,
+        initials: name === 'Anonymous' ? '··' : name.split(' ').map(w=>w[0]).slice(0,2).join(''),
+        srcBadge: srcBadge(source),
+        refColor: ref === '—' ? '#B5AC99' : '#0E5A3B',
+        onClick: () => this.setState({ modal:'donor', selectedDonor: i }),
+        rowStyle: `display:grid; grid-template-columns:1.6fr 1fr 1fr 1.1fr 0.9fr; padding:13px 20px; border-bottom:1px solid #F4EFE3; font-size:13px; align-items:center; cursor:pointer; ${match ? 'background:#FBF2DD; box-shadow:inset 3px 0 0 #C98A2E;' : ''}`,
+      };
+    });
+
+    const topDonors = [
+      ['1','Lokol Holdings Ltd','KES 250K','3'],
+      ['2','Turkana Traders SACCO','KES 120K','2'],
+      ['3','Mary Ekomwa','KES 45K','8'],
+      ['4','Kalokol Business Forum','KES 38K','4'],
+      ['5','Peter Lokwawi','KES 22K','6'],
+    ].map(([rank,name,amount,gifts]) => ({ rank, name, amount, gifts }));
+
+    const stop = (e) => e.stopPropagation();
+
+    // ---- log donation form ----
+    const lf = s.logForm;
+    const srcBtn = (on) => `cursor:pointer; border-radius:7px; padding:8px 13px; font-size:12.5px; font-weight:600; ${on ? 'background:#0A3F2A; color:#F2EBDC; border:1px solid #0A3F2A;' : 'background:#FFFFFF; color:#5E5647; border:1px solid #E1D7C4;'}`;
+    const isMpesa = lf.source === 'M-Pesa';
+    const vState = lf.verifyState;
+    const verifyMap = {
+      idle: { label:'Verify', color:'#857C6B', msg:'Auto-checks against the Daraja STK ledger.' },
+      ok:   { label:'✓ Verified', color:'#0E5A3B', msg:'✓ Matched an inbound M-Pesa payment for this amount.' },
+      bad:  { label:'Retry', color:'#A23A2E', msg:'⚠ No matching transaction — check the code (e.g. SI47KL2901).' },
+    };
+    const vm = verifyMap[vState] || verifyMap.idle;
+    const canSave = lf.name && lf.amount && (!isMpesa || vState === 'ok');
+    const logForm = {
+      name: lf.name, amount: lf.amount, date: lf.date, ref: lf.ref,
+      onName: (e) => this.setLog({ name: e.target.value }),
+      onAmount: (e) => this.setLog({ amount: e.target.value.replace(/[^\d]/g,'') }),
+      onDate: (e) => this.setLog({ date: e.target.value }),
+      onRef: (e) => this.setLog({ ref: e.target.value, verifyState: 'idle' }),
+      srcOpts: ['M-Pesa','Cash','EFT','Cheque'].map(o => ({ label:o, onClick: () => this.setLog({ source:o, verifyState:'idle' }), style: srcBtn(lf.source===o) })),
+      isMpesa, onVerify: () => this.verifyMpesa(),
+      verifyLabel: vm.label, verifyColor: vm.color, verifyMsg: vm.msg,
+      onSave: () => { if (canSave) this.setState({ modal:null, logForm:{ name:'', amount:'', date:'Jun 28', source:'M-Pesa', ref:'', verifyState:'idle' } }); },
+      saveLabel: canSave ? 'Record donation' : (isMpesa && vState!=='ok' ? 'Verify M-Pesa first' : 'Fill required fields'),
+      saveStyle: `flex:1.4; border:none; font-family:'Public Sans'; font-weight:700; font-size:14px; padding:13px; border-radius:11px; ${canSave ? 'background:#0E5A3B; color:#F2EBDC; cursor:pointer;' : 'background:#C9C0AE; color:#FBFAF6; cursor:not-allowed;'}`,
+    };
+
+    // ---- donor detail drawer ----
+    const dsel = ledRaw[s.selectedDonor] || ledRaw[0];
+    const dname = dsel[0];
+    const isOrg = /Ltd|SACCO|Forum|Holdings|Traders/.test(dname);
+    const isAnon = dname === 'Anonymous';
+    const histBadge = (st) => 'border-radius:6px; padding:3px 8px; font-family:\'IBM Plex Mono\'; font-size:10px; font-weight:600; ' + (st==='Verified' ? 'background:#E7F0EA; color:#0E5A3B;' : st==='Manual' ? 'background:#F1ECE2; color:#857C6B;' : 'background:#FBF2DD; color:#9A6A12;');
+    const donor = {
+      initials: isAnon ? '··' : dname.split(' ').map(w=>w[0]).slice(0,2).join(''),
+      name: dname, gifts: isOrg ? '3' : (isAnon ? '1' : '6'), since: 'Jan 2026',
+      lifetime: dsel[1].replace('KES ','KES '), avg: isOrg ? 'KES 95,000' : 'KES 2,400',
+      complianceBg: isOrg ? '#FCF7EC' : '#F0F6F2',
+      complianceBorder: isOrg ? '#EAD9AE' : '#CDE3D5',
+      complianceFg: isOrg ? '#9A6A12' : '#0E5A3B',
+      complianceIcon: isOrg ? '⚖' : '✓',
+      compliance: isOrg ? 'Corporate donor — KYC on file. Flag if single gifts exceed the IEBC disclosure threshold.' : (isAnon ? 'Anonymous cash gift — within legal limit for unattributed donations.' : 'Individual donor · within campaign-finance limits.'),
+      history: [
+        { dot:'#0E5A3B', amount: dsel[1], meta: dsel[2] + ' · ' + dsel[4], status: dsel[3]==='—'?'Manual':'Verified', badge: histBadge(dsel[3]==='—'?'Manual':'Verified') },
+        { dot:'#0E5A3B', amount:'KES 5,000', meta:'M-Pesa · May 30', status:'Verified', badge: histBadge('Verified') },
+        { dot:'#C98A2E', amount:'KES 2,000', meta:'Cash · Apr 18', status:'Manual', badge: histBadge('Manual') },
+      ],
+    };
+
+    // ---- reconciliation review ----
+    const unmatchedRaw = [
+      ['SI52KP9011','KES 3,000','+254 712 884 220','Jun 27'],
+      ['SI52KQ7745','KES 1,500','+254 733 119 008','Jun 27'],
+      ['SI51MR2230','KES 10,000','+254 720 553 410','Jun 26'],
+    ];
+    const unmatched = unmatchedRaw.map(([ref, amount, phone, date]) => {
+      const done = !!s.matched[ref];
+      return {
+        ref, amount, phone, date,
+        onMatch: () => this.setState(st => ({ matched: { ...st.matched, [ref]: true } })),
+        btnLabel: done ? '✓ Matched' : 'Match donor',
+        btnStyle: done
+          ? 'border:1px solid #CDE3D5; background:#E7F0EA; color:#0E5A3B; font-family:\'Public Sans\'; font-weight:600; font-size:12px; padding:8px 13px; border-radius:8px; cursor:default;'
+          : 'border:none; background:#0A3F2A; color:#F2EBDC; font-family:\'Public Sans\'; font-weight:600; font-size:12px; padding:8px 13px; border-radius:8px; cursor:pointer;',
+      };
+    });
+
+    return {
+      navIcons, tabs, summary, timeline, sources, ledger, topDonors,
+      stop,
+      modalLog: s.modal==='log', modalDonor: s.modal==='donor', modalReview: s.modal==='review',
+      onOpenLog: () => this.set({ modal:'log' }),
+      onClose: () => this.set({ modal:null }),
+      onReview: () => this.set({ modal:'review' }),
+      onExport: () => this.doExport(),
+      exported: s.exported,
+      verifyQuery: s.verifyQuery,
+      onVerifyInput: (e) => this.set({ verifyQuery: e.target.value }),
+      logForm, donor, unmatched,
+    };
+  }
+}
+</script>
+</body>
+</html>
