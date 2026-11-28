@@ -1,7 +1,10 @@
 "use client";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { access, can, canAccount, type AccountCapability, type Capability, type Role } from "@sauti/rbac";
-import { ACCOUNTS, CURRENT_USER, WORKSPACES, type Workspace } from "@/mocks/fixtures";
+import { maskPhone, formatDisplay } from "@sauti/phone-ke";
+import { redactionFor } from "@sauti/rbac";
+import { ACCOUNTS, CURRENT_USER, type Workspace } from "@/mocks/fixtures";
+import { useStore } from "@/mocks/store";
 
 interface Session {
   user: typeof CURRENT_USER;
@@ -15,14 +18,17 @@ interface Session {
   /** dev-only role preview (replaces the prototype's "Demo as" switcher) */
   setPreviewRole: (r: Role | null) => void;
   previewRole: Role | null;
+  /** Display a phone for a resource per the rbac redaction rules (the real API masks server-side). */
+  phone: (e164: string, resource?: "Contact" | "Constituent" | "Agent") => string;
 }
 
 const Ctx = createContext<Session | null>(null);
 
 export function SessionProvider({ slug, children }: { slug: string; children: ReactNode }) {
   const [previewRole, setPreviewRole] = useState<Role | null>(null);
+  const workspaces = useStore((st) => st.workspaces);
   const value = useMemo<Session>(() => {
-    const workspace = WORKSPACES.find((w) => w.slug === slug) ?? WORKSPACES[0]!;
+    const workspace = workspaces.find((w) => w.slug === slug) ?? workspaces[0]!;
     const role = previewRole ?? workspace.role;
     const accountRole = ACCOUNTS.find((a) => a.id === workspace.accountId)?.accountRole ?? null;
     return {
@@ -32,8 +38,9 @@ export function SessionProvider({ slug, children }: { slug: string; children: Re
       access: (c) => access(role, c),
       canAccount: (c) => canAccount(accountRole, c),
       setPreviewRole, previewRole,
+      phone: (e164, resource = "Contact") => (redactionFor(role, resource, "phone") === "mask" ? maskPhone(e164) : formatDisplay(e164)),
     };
-  }, [slug, previewRole]);
+  }, [slug, previewRole, workspaces]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

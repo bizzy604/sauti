@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import type { Capability, Role } from "@sauti/rbac";
-import { ACCOUNTS, WORKSPACES, WALLET } from "@/mocks/fixtures";
+import { ACCOUNTS, WALLET } from "@/mocks/fixtures";
 import { useStore } from "@/mocks/store";
 import { useSession } from "@/lib/session";
 import { daysToPoll, n } from "@/lib/format";
@@ -36,7 +36,8 @@ export function Rail() {
   const section = useSection();
   const base = `/w/${s.workspace.slug}`;
   const nav = (s.workspace.kind === "OFFICE" ? OFFICE_NAV : CAMPAIGN_NAV).filter((i) => s.can(i.cap));
-  const office = WORKSPACES.find((w) => w.accountId === s.workspace.accountId && w.kind === "OFFICE" && w.status === "ACTIVE");
+  const workspaces = useStore((st) => st.workspaces);
+  const office = workspaces.find((w) => w.accountId === s.workspace.accountId && w.kind === "OFFICE" && w.status === "ACTIVE");
   const [menu, setMenu] = useState(false);
   return (
     <aside aria-label="Main navigation" style={{ width: 76, flexShrink: 0, background: "var(--card)", borderRight: "1px solid var(--border)", display: "flex", flexDirection: "column", alignItems: "center", padding: "18px 0", gap: 7, position: "sticky", top: 0, height: "100vh", zIndex: 6 }}>
@@ -130,6 +131,7 @@ function TabStrip() {
 function Switcher({ title, sub, dot }: { title: ReactNode; sub: string; dot: string }) {
   const s = useSession();
   const router = useRouter();
+  const workspaces = useStore((st) => st.workspaces);
   const [open, setOpen] = useState(false);
   return (
     <div style={{ position: "relative" }}>
@@ -146,7 +148,7 @@ function Switcher({ title, sub, dot }: { title: ReactNode; sub: string; dot: str
           {ACCOUNTS.map((a) => (
             <div key={a.id}>
               <div className="eyebrow" style={{ padding: "8px 10px 4px" }}>{a.name}</div>
-              {WORKSPACES.filter((w) => w.accountId === a.id).map((w) => (
+              {workspaces.filter((w) => w.accountId === a.id).map((w) => (
                 <button key={w.id} role="menuitem" className="row" onClick={() => { setOpen(false); router.push(`/w/${w.slug}/${w.kind === "OFFICE" ? "crm" : "overview"}`); }}
                   style={{ display: "flex", width: "100%", gap: 10, alignItems: "center", padding: "8px 10px", border: "none", background: w.slug === s.workspace.slug ? "var(--cream)" : "transparent", borderRadius: 8, textAlign: "left" }}>
                   <span style={{ width: 30, height: 30, borderRadius: 8, background: w.markBg, color: w.markFg, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 11 }}>{w.mark}</span>

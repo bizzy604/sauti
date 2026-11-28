@@ -16,8 +16,28 @@ export interface State {
   incidents: typeof F.INCIDENTS;
   fieldLogs: F.FieldLog[];
   members: typeof F.MEMBERS;
-  broadcasts: (typeof F.RECENT_BROADCASTS[number] & { status?: string })[];
+  broadcasts: Broadcast[];
   walletCents: number;
+  /** every workspace the user can see; Settings → Campaigns wizard appends here (session reads it) */
+  workspaces: F.Workspace[];
+  segments: { id: string; name: string; wards: string[]; tags: string[] }[];
+  invites: { id: string; to: string; role: F.Workspace["role"]; sentAt: string }[];
+  senderIds: { value: string; status: string; purpose?: string }[];
+  escalationRoutes: typeof F.ESCALATION_ROUTES;
+  erasureRequests: { id: string; requester: string; phone: string; receivedAt: string; status: "PENDING" | "DONE" }[];
+  /** Field settings + compliance toggles (Settings), read by Messages/CRM/Donors/Mobile */
+  settings: {
+    optInKeyword: string; optOutLine: string; fundraisingGoalKes: number; anonymiseLogs: boolean;
+    crmTemplate: string; wardTargets: Record<string, number>;
+  };
+  /** CRM issues logged in the office workspace stay in `issues`; dev role-preview stays in session */
+}
+
+/** Broadcast as the store keeps it (fixture rows + ones created by the composer). */
+export interface Broadcast {
+  id: string; title: string; at: string; sent: number; rate: string; channel: string; costCents: number;
+  status?: "SCHEDULED" | "SENDING" | "SENT" | "CANCELLED";
+  body?: string; sender?: string; parts?: number; scheduledFor?: string; audienceLabel?: string; wards?: string[];
 }
 
 let state: State = {
@@ -32,6 +52,19 @@ let state: State = {
   members: structuredClone(F.MEMBERS),
   broadcasts: structuredClone(F.RECENT_BROADCASTS),
   walletCents: F.WALLET.balanceCents,
+  workspaces: structuredClone(F.WORKSPACES),
+  segments: [{ id: "seg_youth_central", name: "Youth · Turkana Central", wards: ["Lodwar Township", "Kanamkemer", "Kalokol"], tags: ["youth"] }],
+  invites: [],
+  senderIds: structuredClone(F.SENDER_IDS),
+  escalationRoutes: structuredClone(F.ESCALATION_ROUTES),
+  erasureRequests: [
+    { id: "er1", requester: "Mary Ekomwa", phone: "+254711482097", receivedAt: new Date(F.MOCK_NOW.getTime() - 5 * 3_600_000).toISOString(), status: "PENDING" },
+  ],
+  settings: {
+    optInKeyword: "EKUSI", optOutLine: " STOP? SMS STOP to " + F.WALLET.shortcode, fundraisingGoalKes: 6_000_000, anonymiseLogs: true,
+    crmTemplate: "Habari {first_name}, your {category} request in {ward} has been resolved. Asante, {office_title} {candidate_name}.",
+    wardTargets: {},
+  },
 };
 
 const listeners = new Set<() => void>();
