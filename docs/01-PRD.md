@@ -117,7 +117,7 @@ PRD v1.0 had `OWNER, CAMPAIGN_MANAGER, FIELD_AGENT, PARTY_ADMIN, PLATFORM_ADMIN`
 
 | Principal type | Roles | Authenticates via |
 |---|---|---|
-| **Workspace member** (web) | `OWNER` · `MANAGER` · `FINANCE` · `COORDINATOR` · `VIEWER` | Email/phone + password, JWT; 2FA mandatory for OWNER and FINANCE |
+| **Workspace member** (web) | `OWNER` · `MANAGER` · `FINANCE` · `COORDINATOR` · `VIEWER` | Email/phone + password, JWT; 2FA mandatory per the single list in 02 §7.3 (OWNER, FINANCE, ACCOUNT_OWNER, ACCOUNT_ADMIN, PARTY_ADMIN, PLATFORM_ADMIN) |
 | **Field agent** (non-web) | `AGENT` | Registered phone number + 6-digit PIN (USSD) or verified WhatsApp number. Write-only to field logs for assigned campaigns |
 | **Organisation / internal** | `PARTY_ADMIN` (party parent org) · `PLATFORM_ADMIN` (Sauti staff) | Web + mandatory 2FA. All PLATFORM_ADMIN actions audit-logged |
 
@@ -134,11 +134,12 @@ This matrix becomes `contracts/rbac/rbac.v1.json` and is imported by **both** th
 | `supporters.erase` (DPA hard delete) | ✓ | ✓ | — | — | — |
 | `messages.send` (spend) | ✓ | ✓ | — | — | — |
 | `messages.read` (history, reports) | ✓ | ✓ | — | ✓ | ◐ aggregates only |
-| `fieldops.read` (field logs, incidents, agents roster, escalation routes) | ✓ | ✓ | — | ✓ | ✓ |
+| `fieldops.read` (field logs, incidents, agents roster, escalation routes) | ✓ | ✓ | — | ✓ | ◐ agent phones masked |
 | `fieldops.escalate` (escalate, acknowledge, close incidents) | ✓ | ✓ | — | ✓ | — |
 | `agents.write` | ✓ | ✓ | — | ✓ | — |
 | `events.read` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `events.write` | ✓ | ✓ | — | ✓ | — |
+| `events.confirm_attendance` (candidate confirms on `/m`) | ✓ | — | — | — | — |
 | `geo.read` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `geo.export` | ✓ | ✓ | — | ✓ | — |
 | `donors.ledger.read` | ✓ | — ⚠ D-01 | ✓ | — | — |
@@ -150,7 +151,7 @@ This matrix becomes `contracts/rbac/rbac.v1.json` and is imported by **both** th
 | `crm.resolve_notify` (sends SMS) | ✓ | ✓ | — | — | — |
 | `team.manage` | ✓ | — | — | — | — |
 | `campaign.create` / `campaign.archive` (checked against the **account** role: ACCOUNT_OWNER / ACCOUNT_ADMIN, not the workspace role) | acct | — | — | — | — |
-| `billing.manage` (top-up, plan) | ✓ | — | — | — | — |
+| `billing.manage` (top-up, plan; billing is **account-level**, checked against the account role like `campaign.create`) | acct | — | — | — | — |
 | `compliance.manage` (DPA toggles, audit export) | ✓ | — | — | — | — |
 | `compliance.erasure_queue` | ✓ | ✓ | — | — | — |
 
@@ -170,7 +171,7 @@ These are product invariants. Each has an automated test in both the frontend an
 | ID | Rule |
 |---|---|
 | **R-1 Consent gate** | Only `OPTED_IN`, non-deleted, non-suppressed contacts receive campaign or casework messages (broadcasts, RSVP invites, CRM resolutions) on any channel. Enforced in the database (a delivery row for a non-messageable contact cannot be inserted), not only in app code. **Exhaustive list of exceptions** (04 §6.2): the one double-opt-in request to a `PENDING` contact; the confirmation reply to a STOP/YES the person just sent; operational messages to people acting as agents, staff, escalation contacts or organisers (invites, notices, briefs, OTPs), which go to them in that role, carry no campaign content, and are not covered by supporter consent. Someone who is both a REVOKED supporter and an active agent still receives agent notices; to stop those, the coordinator deactivates the agent. |
-| **R-2 STOP is final** | Every SMS auto-appends ` Reply STOP to opt out.` An inbound STOP sets `REVOKED` and adds the phone hash to the suppression list covering all of the account's campaign workspaces (a STOP replying to a casework SMS suppresses within the office workspace only, because casework consent is a separate purpose). `REVOKED` contacts are permanently unmessageable, survive re-import, survive archive/resume, and no staff member can flip them back. Only a new opt-in **initiated by the data subject** (public opt-in form or SMS keyword, then reply `YES` to the confirmation) restores `OPTED_IN`. Full transition table: 04 §3.2. `OPTED_OUT` means the person declined before ever opting in (replied `NO`/`LA` to a double opt-in, or told staff no); it is unmessageable but, unlike `REVOKED`, staff may later record an in-person opt-in with evidence. |
+| **R-2 STOP is final** | Every SMS to a supporter or constituent ends with an opt-out line naming Sauti's two-way shortcode (default ` STOP? SMS STOP to {shortcode}`; broadcasts come from a one-way alphanumeric sender ID, so the reply path is the shortcode, 02 §8.5). Operational messages to agents and staff carry no opt-out line (R-1 exceptions). An inbound STOP sets `REVOKED` and adds the phone hash to the suppression list covering all of the account's campaign workspaces (a STOP replying to a casework SMS suppresses within the office workspace only, because casework consent is a separate purpose). `REVOKED` contacts are permanently unmessageable, survive re-import, survive archive/resume, and no staff member can flip them back. Only a new opt-in **initiated by the data subject** (public opt-in form or SMS keyword, then reply `YES` to the confirmation) restores `OPTED_IN`. Full transition table: 04 §3.2. `OPTED_OUT` means the person declined before ever opting in (replied `NO`/`LA` to a double opt-in, or told staff no); it is unmessageable but, unlike `REVOKED`, staff may later record an in-person opt-in with evidence. |
 | **R-3 Imports start PENDING** | CSV-imported and form contacts are `PENDING` and receive a double-opt-in SMS. The import cannot proceed without the DPA attestation checkbox. |
 | **R-4 Tenant isolation** | No query, export, map tile, report or log line ever crosses tenants. Postgres RLS is the second line behind app RBAC. |
 | **R-5 Honest cost** | The pre-send estimate is an upper bound that billing never exceeds. It includes the STOP suffix, merge-tag expansion at the audience's longest values and the encoding those values force (see F-04). Billed ≤ estimate always; billed = estimate when every merge value is at its maximum. Any broadcast billed above its estimate is a defect and alerts. |
@@ -214,7 +215,7 @@ Each requirement lists: description, acceptance criteria (AC, testable), and des
 *Moat: switching cost; data gravity starts on day 1.*
 
 **Tenancy model (matches the design: "Each campaign is an isolated workspace", D-03):**
-- An **account** is the principal (a candidate or organisation, e.g. *Ekusi Lore*). Accounts are provisioned by Sauti (platform admin; a CLI script at MVP, F-20 later), which invites the first **account owner**. Account members (`ACCOUNT_OWNER`, `ACCOUNT_ADMIN`) can create and archive the account's workspaces and become OWNER of the workspaces they create. The account holds billing and a **suppression list** of revoked phone hashes that applies to all its campaign workspaces.
+- An **account** is the principal (a candidate or organisation, e.g. *Ekusi Lore*). Accounts are provisioned by Sauti (platform admin; a CLI script at MVP, F-20 later), which invites the first **account owner**. Account members (`ACCOUNT_OWNER`, `ACCOUNT_ADMIN`) can create and archive the account's workspaces and become OWNER of the workspaces they create. The account holds billing (one prepaid KES wallet that all its workspaces draw on; SMS units shown in the header are the wallet balance divided by the current SMS rate; WhatsApp also debits the wallet) and a **suppression list** of revoked phone hashes that applies to all its campaign workspaces.
 - A **workspace** is the tenant and the RLS boundary. Two kinds:
   - `CAMPAIGN`: one seat in one election cycle (*Ekusi Lore — Senate 2027*). Holds supporters, consent, messages, field logs, agents, events, donors, team. Status `ACTIVE` or `ARCHIVED`.
   - `OFFICE`: the sitting official's off-cycle casework space (*Office of Senator Ekusi Lore*). Holds constituents and issues (F-09). Separate from campaign data, which keeps casework consent and campaign consent apart (DPA purpose limitation).
@@ -225,7 +226,7 @@ AC:
 2. An AGENT credential can only create field logs for workspaces it is assigned to; every other endpoint rejects it.
 3. Access tokens carry `sub`, `ws` (workspace), `role`, `cap_ver`; validated on every request before any query runs.
 4. RLS is active on every tenant-scoped table. A raw SQL query without `app.current_workspace_id` set returns zero rows (and never errors), on fresh and on pooled connections.
-5. The OWNER creates a campaign workspace with the **Create Campaign wizard** (Position → Area → Confirm): position sets scope (Governor/Senator/Woman Rep → County; MP → Constituency; MCA → Ward); the area step lists only units of that kind from the national IEBC list; Confirm shows the units to load, takes the workspace name, election date (default: next general election, 2nd Tuesday of August) and an optional *Resume from an archived campaign* choice (F-10). The button says *Create workspace*, as designed.
+5. An account owner/admin creates a campaign workspace with the **Create Campaign wizard** (steps as designed: Position → Scope → Confirm): position sets scope (Governor/Senator/Woman Rep → County; MP → Constituency; MCA → Ward); the Scope step lists only units of that kind from the national IEBC list; Confirm shows the units to load, takes the workspace name, election date (default: next general election, 2nd Tuesday of August) and an optional *Resume from an archived campaign* choice (F-10). The button says *Create workspace*, as designed.
 6. An account may hold several ACTIVE campaign workspaces only if they are different seats (e.g. a party coalition); the same position and area cannot have two ACTIVE workspaces in one account.
 7. Only account owners/admins create or archive workspaces; only a workspace OWNER manages that workspace's team, billing and compliance settings. A new account owner with no workspaces lands on `/start`. Ownership can be transferred to another member (both must confirm; 2FA step-up).
 8. Inviting a member (email or phone) sends an invite link; the invite modal shows role radio cards with plain-language descriptions. Role changes take effect on the member's next request (token `cap_ver` bump forces refresh). Pending invites can be resent or revoked.
@@ -247,7 +248,7 @@ AC:
 
 Create, import, search, filter, update, tag, soft-delete and DPA-erase supporters. Each contact carries a consent profile.
 
-Contact fields: `first_name` (req), `last_name`, `phone` (E.164, unique per workspace), `email`, `ward_id`, `polling_station_id`, `tags[]`, `consent_status` (`OPTED_IN | PENDING | OPTED_OUT | REVOKED`), `consent_at`, `consent_channel` (`SMS | FORM | IN_PERSON | WHATSAPP | USSD`), `consent_evidence` (ref to message/form/attestation), `source` (`IMPORT | MANUAL | FORM | USSD | WHATSAPP`), `deleted_at`.
+Contact fields: `first_name` (req), `last_name`, `phone` (E.164, unique per workspace), `email`, `ward_id`, `polling_station_id`, `tags[]`, `consent_status` (`OPTED_IN | PENDING | OPTED_OUT | REVOKED`), `consent_at`, `consent_channel` (`SMS | FORM | IN_PERSON | WHATSAPP | USSD`), `consent_evidence` (ref to message/form/attestation), `whatsapp_opt_in_at` + `whatsapp_opt_in_evidence` (WhatsApp-specific opt-in, F-12), `source` (`IMPORT | MANUAL | FORM | USSD | WHATSAPP | RESUME | CRM`), `deleted_at`.
 
 AC:
 1. Stat band shows Total / Opted-in (+% consented) / Pending / Revoked from live counts.
@@ -363,7 +364,7 @@ AC:
 *Moat: switching cost; 5 years of history cannot be migrated.*
 
 AC:
-1. OWNER archives a campaign workspace from Settings → Campaigns; a confirmation explains data is retained read-only, permanently. The workspace status becomes `ARCHIVED`; every write endpoint returns `409 workspace-archived`.
+1. An account owner/admin archives a campaign workspace from Settings → Campaigns; a confirmation explains data is retained read-only, permanently. The workspace status becomes `ARCHIVED`; every write endpoint returns `409 workspace-archived`.
 2. Archived workspaces stay in the switcher and in Settings → Campaigns (badge ARCHIVED). Opening one shows the same screens read-only (write controls hidden, "ARCHIVED · READ-ONLY" banner). Because the workspace *is* the campaign, every aggregate is naturally that campaign's.
 3. Analytics exportable as CSV and PDF.
 4. **Resume from archive** (wizard option): shows the archive summary (contacts, agents, events). Creating the new workspace copies all contacts whose status is `OPTED_IN` *at copy time* (with their consent evidence references), copies agents as inactive (to re-invite) with performance history, and links the new workspace to the account suppression list, so every phone revoked in any of the account's campaign workspaces stays blocked (R-2). `REVOKED`, `PENDING` and `OPTED_OUT` contacts are not copied.
@@ -389,7 +390,7 @@ AC:
 1. SMS, WhatsApp or Both from one composer flow (F-04).
 2. WhatsApp broadcasts use **Meta-approved templates** only. **Template manager** (missing from design; 03 §10): list templates with status (Approved / Pending / Rejected), submit new, variables mapping to merge tags. The composer in WhatsApp mode selects a template instead of free text.
 3. Delivery and read receipts via Meta webhooks, shown per recipient (✓ Sent, ✓✓ Read).
-4. Same consent rules as SMS (R-1); WhatsApp opt-out keywords map to REVOKED.
+4. Same consent rules as SMS (R-1) **plus a WhatsApp-specific opt-in**: a contact receives WhatsApp broadcasts only if `whatsapp_opt_in_at` is set with evidence that names WhatsApp (they messaged the campaign's WhatsApp number, ticked a WhatsApp box on the public form, or gave in-person consent naming WhatsApp). Meta's policy and DPA specificity both require it. The composer shows SMS-eligible and WhatsApp-eligible counts separately. WhatsApp opt-out keywords map to REVOKED.
 5. Before build: confirm Meta's current WhatsApp Business policy on political campaigns and candidates, and current Kenyan template pricing (risk register §11). If political broadcasts are disallowed, F-12 is limited to the field bot and SMS stays the broadcast channel.
 
 ### Phase 3 — Network and scale (post-launch)
@@ -419,7 +420,7 @@ Glanceable, phone-first PWA for the OWNER. Two screens, as designed; everything 
 From design exploration Direction C (dark theme): live clock (EAT), SMS queued/throughput, live delivery rate, agents reporting n/N with silent agents, open incidents with critical banner (Escalate / Acknowledge), polling-station status grid (Reporting / Partial / Dark), gateway health, field stream, one-click GOTV broadcast to weak wards. Not in the handoff; requires design completion before build.
 
 #### F-19 Public opt-in page
-Each workspace gets a hosted sign-up form (`/join/:ws`) and a shortcode keyword for SMS opt-in. Captures name, phone, ward, explicit consent checkbox with the controller's identity and purpose stated; creates `PENDING` → double opt-in. This is the legitimate source of `source = FORM` contacts referenced throughout the design.
+Each workspace gets a hosted sign-up form (`/join/:ws`) and a shortcode keyword for SMS opt-in. Captures name, phone, ward, explicit consent checkbox with the controller's identity and purpose stated; creates `PENDING` → double opt-in. Abuse limits (the endpoint is public and every submission costs an SMS): per workspace 200 opt-in SMS/hour and 1,000/day by default (OWNER-adjustable) with an alert at 80%; one opt-in SMS per phone per 30 days across all workspaces; a Cloudflare Turnstile challenge switches on automatically when a workspace's hourly rate passes 50% of its cap. This is the legitimate source of `source = FORM` contacts referenced throughout the design.
 
 #### F-20 Platform admin console
 Internal: tenant provisioning, plan limits, SMS balance adjustments, sender-ID registry, DSR deletions across tenants, health dashboards. All actions audited; 2FA required.
@@ -464,7 +465,7 @@ In-app notification centre + optional SMS/email to staff for: import finished, b
 99.5% monthly uptime. SMS failover AT → Twilio within 30 s. DB RPO < 1 min, RTO < 5 min. If the analytics replica is down, dashboards serve cached data with a staleness indicator; messaging, CRM and field logs are unaffected.
 
 ### 9.4 Security
-JWT RS256, 15-min access / 7-day rotating refresh (refresh in httpOnly cookie, never in JS). RBAC on every route + RLS. Rate limits per user and per workspace (reads 300/min per user and 1,200/min per workspace; writes 60/min per user and 300/min per workspace; auth 10/min per IP). v1.0's 100/50 per tenant would throttle a three-person team using the designed live UI; this change is D-13. TLS 1.3 at edge, mTLS internally. Secrets in GCP Secret Manager. 2FA for OWNER, FINANCE, PARTY_ADMIN, PLATFORM_ADMIN.
+JWT RS256, 15-min access / 7-day rotating refresh (refresh in httpOnly cookie, never in JS). RBAC on every route + RLS. Rate limits per user and per workspace (reads 300/min per user and 1,200/min per workspace; writes 60/min per user and 300/min per workspace); login 10/min per (client IP, email) and 20/hour per account; refresh 30/min per refresh family, never per IP (carrier NAT). Exact rules: 02 §7.3. v1.0's 100/50 per tenant would throttle a three-person team using the designed live UI; this change is D-13. TLS 1.3 at edge, mTLS internally. Secrets in GCP Secret Manager. 2FA per the single list in 02 §7.3.
 
 ### 9.5 Compliance
 DPA 2019: affirmative, specific, revocable consent on every contact; erasure ≤ 24 h (stricter than the 30-day statutory window, D-02); documented retention schedule; field logs anonymised after 12 months by default. Data residency and cross-border transfer: D-05. CA Kenya: registered sender ID before production (≥ 6-month lead time). WhatsApp: pre-approved templates (1–14 days review). Immutable audit trail (R-6).

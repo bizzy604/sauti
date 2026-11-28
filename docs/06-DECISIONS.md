@@ -6,11 +6,11 @@
 |---|---|---|---|
 | D-01 | Who can view the donor ledger | **OPEN** | Sprint 3 |
 | D-02 | Delete semantics and erasure SLA | **OPEN** (default set) | Sprint 3 |
-| D-03 | Tenancy: account → isolated campaign/office workspaces | **OPEN** (default set) | Sprint 3 |
+| D-03 | Tenancy: account → isolated campaign/office workspaces | **OPEN** (default set) | Sprint 1 |
 | D-04 | LLM provider and model in production | **OPEN** | BE-2 (dev uses local Claude Code) |
 | D-05 | Hosting split and data residency | **OPEN** | Before BE-0 deploys real personal data |
 | D-06 | Candidate mobile as PWA, not native | Resolved | — |
-| D-07 | Accessibility colour adjustments to tokens | **OPEN** (default set) | Sprint 3 |
+| D-07 | Accessibility colour adjustments to tokens | **OPEN** (default set) | Sprint 1 |
 | D-08 | Hex cartogram now, boundary map later | Resolved | — |
 | D-09 | Real icons in the nav rail | **OPEN** (default set) | Sprint 1 |
 | D-10 | Legal compliance toggles locked on | Resolved | — |
@@ -19,6 +19,8 @@
 | D-13 | Rate limits per user + workspace | **OPEN** (default set) | Sprint 3 |
 | D-14 | Parallel backend track | **OPEN** (default: serial) | End of Sprint 1 |
 | D-15 | Scope and timeline vs the Aug 2027 election (G7 unreachable) | **OPEN** | End of Sprint 1 |
+| D-16 | Billing wallet at account level | **OPEN** (default set) | Sprint 1 |
+| D-17 | WhatsApp-specific opt-in separate from SMS consent | **OPEN** (default set) | Sprint 3 |
 
 ---
 
@@ -99,7 +101,7 @@ The Donors prototype mentions "Daraja STK". STK push sends a payment prompt to a
 PRD v1.0 sets 100 reads/min and 50 writes/min per tenant. The designed live UI (SSE fallback polling, infinite scroll, estimates, multi-person teams) would hit that during normal use. **Default:**
 - Reads: 300/min per user and 1,200/min per workspace.
 - Writes: 60/min per user and 300/min per workspace.
-- Auth: 10/min per IP.
+- Login: 10/min per (client IP, email) and 20/hour per account. Refresh: 30/min per refresh family. Never per bare IP: Kenyan carrier NAT puts whole offices behind one address.
 
 The frontend also never sends a request per keystroke (03 §6.3). **Ask:** approve.
 
@@ -115,3 +117,10 @@ Options:
 3. *Keep the serial plan and full scope* and accept a ~10-week pilot window before polling day.
 
 Recommendation: 1 + start the CA, AT, Meta and Daraja applications this week, whatever is chosen. Option 2 is the safest for election readiness, but it defers donors, which campaigns use from day one.
+
+### D-16 Billing wallet at account level — OPEN (default set)
+PRD v1.0 does not say where SMS credit lives. **Default:** one prepaid KES wallet per **account**, shared by all its workspaces, with per-workspace spend reporting. Top-up and plan changes need the account role (ACCOUNT_OWNER), so a consultant who is OWNER of one workspace cannot spend or top up another person's account. The header "SMS units" is the wallet balance divided by the current SMS rate (WhatsApp sends debit KES too). Alternative: a wallet per workspace (simpler accounting, but a candidate with two seats tops up twice). **Ask:** confirm.
+
+### D-17 WhatsApp-specific opt-in — OPEN (default set)
+The design treats consent as one status for SMS and WhatsApp. Meta's policy requires an opt-in that names WhatsApp, and DPA consent must be specific. **Default:** keep `consent_status` as the SMS consent and add a separate WhatsApp opt-in with its own evidence; WhatsApp broadcasts reach only contacts with both. Consequence: WhatsApp audiences start small for imported lists. **Ask:** confirm; include it in the legal review.
+
