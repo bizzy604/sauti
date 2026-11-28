@@ -39,6 +39,7 @@ export function createCampaign(input: { accountId: string; position: PositionKey
     position: input.position, scopeLevel: SCOPE_LEVEL[pos.unit], area, electionDate: input.electionDate,
     officeTitle: pos.office, candidateName: name.split(/\s+[—–-]\s+|\s+for\s+/i)[0]!.trim(), role: "OWNER",
     mark: markFor(name), markBg: "#0A3F2A", markFg: "#F2EBDC", contacts: resumed?.contacts ?? 0, team: 1, ussdCode: "*384*27#",
+    ...(resumed ? { resumedFrom: resumed.slug } : {}),
   };
   setState((s) => ({ workspaces: [...s.workspaces, workspace] }));
   return { ok: true, workspace };

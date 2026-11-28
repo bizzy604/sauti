@@ -17,6 +17,8 @@ export interface Workspace {
   scopeLevel: "COUNTY" | "CONSTITUENCY" | "WARD"; area: string; electionDate: string;
   officeTitle: string; candidateName: string; role: Role; mark: string; markBg: string; markFg: string;
   contacts: number; team: number; ussdCode: string;
+  /** slug of the archived workspace this campaign resumed from (wizard step 3) */
+  resumedFrom?: string;
 }
 
 export const ACCOUNTS = [

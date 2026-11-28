@@ -5,7 +5,7 @@ import { kes, now } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import type { Source } from "@/mocks/fixtures";
 import { useStore } from "@/mocks/store";
-import { COMPLIANCE, DONATION_HISTORY, shortDate, type LedgerRow } from "@/features/donors/ledger";
+import { COMPLIANCE, donationHistory, shortDate, type LedgerRow } from "@/features/donors/ledger";
 import { PENDING_RECHECK_MS, recordDonation, verifyMpesaCode } from "@/features/donors/actions";
 import { isValidCode, verifyMessage, type VerifyState } from "@/features/donors/verify";
 
@@ -32,7 +32,7 @@ export function LogDonationModal({ onClose, onSaved }: { onClose: () => void; on
   const [pendingAt, setPendingAt] = useState<number | null>(null);
   const [nowMs, setNowMs] = useState(0);
 
-  const known = useMemo(() => [...new Set([...donations, ...DONATION_HISTORY].map((d) => d.donor).filter((d) => d !== "Anonymous"))].sort(), [donations]);
+  const known = useMemo(() => [...new Set([...donations, ...donationHistory()].map((d) => d.donor).filter((d) => d !== "Anonymous"))].sort(), [donations]);
   const matches = name.trim() ? known.filter((k) => k.toLowerCase().includes(name.trim().toLowerCase())) : known;
   const exact = known.some((k) => k.toLowerCase() === name.trim().toLowerCase());
   const supporter = s.can("contacts.lookup") ? contacts.find((c) => `${c.first} ${c.last}`.toLowerCase() === name.trim().toLowerCase()) : undefined;

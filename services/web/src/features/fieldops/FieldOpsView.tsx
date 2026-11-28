@@ -9,7 +9,7 @@ import type { Agent, FieldLog } from "@/mocks/fixtures";
 import { useStore } from "@/mocks/store";
 import { useQuery } from "@/features/events/query";
 import {
-  ACTIVE_AGENTS_TOTAL, acknowledgeIncident, closeIncident, escalateIncident, fieldStats, useTimeline, type Incident, type IncidentStatus,
+  acknowledgeIncident, closeIncident, escalateIncident, fieldStats, useTimeline, type Incident, type IncidentStatus,
 } from "./actions";
 import { UssdPhone, WaPhone } from "./Simulators";
 
@@ -21,6 +21,7 @@ export function FieldOpsView() {
   const s = useSession();
   const q = useQuery();
   const logs = useStore((st) => st.fieldLogs);
+  const profile = useStore((st) => st.profile);
   const incidents = useStore((st) => st.incidents);
   const agents = useStore((st) => st.agents);
   const workspaces = useStore((st) => st.workspaces);
@@ -39,6 +40,7 @@ export function FieldOpsView() {
     return { ward: ussdAgent?.ward ?? "Kalokol", assignments: [{ id: s.workspace.id, label: label(s.workspace.name) }, ...(other && other.id !== s.workspace.id ? [{ id: other.id, label: label(other.name) }] : [])] };
   }, [workspaces, s.workspace.id, s.workspace.name, ussdAgent?.ward]);
 
+  const field = profile.field;
   if (!s.can("fieldops.read")) return <><AppHeader /><Forbidden what="Field Ops" /></>;
 
   const shown = filter === "incidents" ? logs.filter((l) => l.type === "Incident") : logs;
@@ -47,8 +49,8 @@ export function FieldOpsView() {
 
   const tiles = [
     { label: "Logs today", value: n(stats.logsToday), sub: `+${stats.lastHour} last hour`, color: "var(--ink)" },
-    { label: "Active agents", value: String(ACTIVE_AGENTS_TOTAL), sub: "22 wards", color: "var(--ink)" },
-    { label: "Avg log time", value: "1:48", sub: "under 2 min target", color: "var(--green-700)" },
+    { label: "Active agents", value: String(field.activeAgents), sub: `${field.wardsActive} ward${field.wardsActive === 1 ? "" : "s"}`, color: "var(--ink)" },
+    { label: "Avg log time", value: field.avgLogTime, sub: "under 2 min target", color: "var(--green-700)" },
     { label: "Open incidents", value: String(stats.openIncidents), sub: stats.needReview ? `${stats.needReview} need${stats.needReview === 1 ? "s" : ""} review` : "all handled", color: stats.openIncidents ? "var(--brick)" : "var(--ink)" },
   ];
 
@@ -122,7 +124,7 @@ export function FieldOpsView() {
               <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
                 <section className="card" style={{ overflow: "hidden" }} aria-label="Agent roster">
                   <div className="card-title" style={{ padding: "15px 20px 12px", borderBottom: "1px solid var(--divider-head)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    Agent Roster <span className="mono" style={{ fontSize: 10, color: "var(--faint)", fontWeight: 400 }}>{ACTIVE_AGENTS_TOTAL} ACTIVE</span>
+                    Agent Roster <span className="mono" style={{ fontSize: 10, color: "var(--faint)", fontWeight: 400 }}>{field.activeAgents} ACTIVE</span>
                   </div>
                   {agents.map((a) => (
                     <button key={a.id} onClick={() => setAgentId(a.id)} className="row"

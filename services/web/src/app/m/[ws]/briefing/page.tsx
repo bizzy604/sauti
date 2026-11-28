@@ -4,7 +4,6 @@ import { useState } from "react";
 import { band } from "@/lib/geo";
 import { compact, n } from "@/lib/format";
 import { useSession } from "@/lib/session";
-import { COVERAGE_GAPS, DONOR_SUMMARY, SUPPORTER_STATS, WARDS } from "@/mocks/fixtures";
 import { useStore } from "@/mocks/store";
 import { BottomSheet, MobileAvatar } from "@/features/mobile/MobileKit";
 import { goalPct } from "@/features/mobile/logic";
@@ -18,15 +17,20 @@ export default function Briefing() {
   const broadcasts = useStore((st) => st.broadcasts);
   const logs = useStore((st) => st.fieldLogs);
   const [why, setWhy] = useState(false);
+  const p = useStore((st) => st.profile);
+  const WARDS = p.wards.filter((w) => w.contacts > 0);
+  const COVERAGE_GAPS = p.coverageGaps;
+  const SUPPORTER_STATS = p.supporters;
 
   // "The one thing today": cold-band wards with an agent gap, ranked by supporters at stake (deterministic pick).
   const slipping = [...WARDS].filter((w) => band("coverage", w) === 3 && COVERAGE_GAPS.some(([g]) => g === w.name)).sort((a, b) => b.contacts - a.contacts).slice(0, 2);
   const atStake = Math.round(slipping.reduce((a, w) => a + w.contacts, 0) / 10) * 10;
-  const reach = Math.round(WARDS.reduce((a, w) => a + w.coverage * w.registered, 0) / WARDS.reduce((a, w) => a + w.registered, 0));
+  const reach = Math.round(WARDS.reduce((a, w) => a + w.coverage * w.registered, 0) / Math.max(1, WARDS.reduce((a, w) => a + w.registered, 0)));
   const hot = WARDS.filter((w) => w.coverage < 25).length;
   const bestRally = logs.find((l) => l.type === "Rally");
   const reg = broadcasts.find((b) => b.id === "brd_reg");
-  const pct = goalPct(DONOR_SUMMARY.raisedKes, goal);
+  const raisedKes = p.donor.raisedKes;
+  const pct = goalPct(raisedKes, goal);
   const showChest = s.can("donors.ledger.read") && pct !== null;
 
   const stats = [
@@ -88,7 +92,7 @@ export default function Briefing() {
           <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
             <div>
               <div className="mono" style={{ fontSize: 10, letterSpacing: ".1em", textTransform: "uppercase", color: "#7FB597" }}>War chest · M-Pesa reconciled</div>
-              <div className="serif" style={{ fontWeight: 800, fontSize: 32, marginTop: 6 }}>KES {compact(DONOR_SUMMARY.raisedKes)}</div>
+              <div className="serif" style={{ fontWeight: 800, fontSize: 32, marginTop: 6 }}>KES {compact(raisedKes)}</div>
             </div>
             <div style={{ textAlign: "right", fontSize: 12, color: "var(--hero-muted)" }}>of {compact(goal)} goal<div style={{ fontWeight: 700, fontSize: 15, color: "var(--green-300)", marginTop: 2 }}>{pct}%</div></div>
           </div>

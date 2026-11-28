@@ -102,19 +102,18 @@ export function closeIncident(id: string, resolution: string, by: string): { ok:
   return { ok: true };
 }
 
-/* ---------- stats (prototype baselines + live store deltas) ---------- */
-/** Logs logged today before the six fixture feed rows, and in the hour before them (prototype: 214, +38). */
-const LOGS_TODAY_BASE = 208;
-const LAST_HOUR_BASE = 32;
-export const ACTIVE_AGENTS_TOTAL = 45;
-
-export function fieldStats(logs: FieldLog[], incidents: Incident[]) {
+/* ---------- stats (workspace aggregates + live store deltas) ---------- */
+/**
+ * Logs today = the workspace's logs before the feed rows the store holds, plus those rows
+ * (design dataset: 208 + 6 = 214, +32 + 6 = +38 last hour, as the prototype shows).
+ */
+export function fieldStats(logs: FieldLog[], incidents: Incident[], base: { logsTodayBase: number; logsLastHour: number } = getState().profile.field) {
   const t = now().getTime();
   const lastHour = logs.filter((l) => t - new Date(l.at).getTime() <= 60 * 60_000).length;
   const open = incidents.filter((i) => i.status !== "CLOSED");
   return {
-    logsToday: LOGS_TODAY_BASE + logs.length,
-    lastHour: LAST_HOUR_BASE + lastHour,
+    logsToday: base.logsTodayBase + logs.length,
+    lastHour: base.logsLastHour + lastHour,
     openIncidents: open.length,
     needReview: open.filter((i) => i.status === "OPEN").length,
     viaUssd: logs.filter((l) => l.channel === "USSD").length,

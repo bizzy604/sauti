@@ -57,7 +57,7 @@ function IssueCard({ issue: i, selected, draggable, onSelect, onMove }: { issue:
     <div role="button" tabIndex={0} aria-label={`#${i.id} ${i.title}`} aria-current={selected || undefined} draggable={draggable}
       onDragStart={(e) => { e.dataTransfer.setData("text/issue", i.id); e.dataTransfer.effectAllowed = "move"; }}
       onClick={onSelect} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) onSelect(); }}
-      style={{ position: "relative", background: "var(--card)", border: `1px solid ${selected ? "var(--green-900)" : "var(--border)"}`, borderLeft: `3px solid ${meta.color}`, borderRadius: 11, padding: "14px 15px", cursor: draggable ? "grab" : "pointer", boxShadow: selected ? "0 0 0 2px rgba(10,63,42,.1)" : "none" }}>
+      style={{ position: "relative", background: "var(--card)", borderTop: `1px solid ${selected ? "var(--green-900)" : "var(--border)"}`, borderRight: `1px solid ${selected ? "var(--green-900)" : "var(--border)"}`, borderBottom: `1px solid ${selected ? "var(--green-900)" : "var(--border)"}`, borderLeft: `3px solid ${meta.color}`, borderRadius: 11, padding: "14px 15px", cursor: draggable ? "grab" : "pointer", boxShadow: selected ? "0 0 0 2px rgba(10,63,42,.1)" : "none" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 9, gap: 6 }}>
         <span className="mono" style={{ fontSize: 9, letterSpacing: ".08em", fontWeight: 600, color: meta.color === "#C98A2E" ? "var(--amber-text)" : meta.color === "#B8742A" ? "var(--bronze-text)" : meta.color }}>{meta.label.toUpperCase()}</span>
         <span style={{ display: "flex", alignItems: "center", gap: 4 }}>

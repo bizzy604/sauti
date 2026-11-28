@@ -40,16 +40,20 @@ export function gapRows(gaps: [string, number, number][], fixtureRoster: Agent[]
   });
 }
 
-/** Header stats ("API" values from the fixture, moved by registrations made in this session). */
+/** Header stats for the design dataset ("API" aggregates; per-workspace values live in the store profile). */
 export const AGENT_STATS = { total: 45, newThisWeek: 6, activeWeek: 38, wardsCovered: 22, avgLogs: 9.4 };
-export function agentStats(roster: Agent[]) {
-  const added = Math.max(0, roster.length - AGENTS.length);
-  const total = AGENT_STATS.total + added;
+/**
+ * Header stats: the workspace's aggregates, moved by registrations made in this session
+ * (`seedRoster` = the roster the aggregates already include; `wardTotal` = wards in scope).
+ */
+export function agentStats(roster: Agent[], stats: typeof AGENT_STATS = AGENT_STATS, seedRoster = AGENTS.length, wardTotal = WARDS.length) {
+  const added = Math.max(0, roster.length - seedRoster);
+  const total = stats.total + added;
   return [
-    { label: "Total Agents", value: String(total), sub: `+${AGENT_STATS.newThisWeek + added} this week`, color: "var(--ink)" },
-    { label: "Active this week", value: String(AGENT_STATS.activeWeek), sub: `${Math.round((AGENT_STATS.activeWeek / total) * 100)}% engaged`, color: "var(--green-700)" },
-    { label: "Wards covered", value: `${AGENT_STATS.wardsCovered} / ${WARDS.length}`, sub: `${WARDS.length - AGENT_STATS.wardsCovered} gaps`, color: "var(--amber-text)" },
-    { label: "Avg logs / agent", value: String(AGENT_STATS.avgLogs), sub: "▲ 1.2 vs last wk", color: "var(--green-700)" },
+    { label: "Total Agents", value: String(total), sub: `+${stats.newThisWeek + added} this week`, color: "var(--ink)" },
+    { label: "Active this week", value: String(stats.activeWeek), sub: total ? `${Math.round((stats.activeWeek / total) * 100)}% engaged` : "no agents yet", color: "var(--green-700)" },
+    { label: "Wards covered", value: `${stats.wardsCovered} / ${wardTotal}`, sub: wardTotal > stats.wardsCovered ? `${wardTotal - stats.wardsCovered} gaps` : "all covered", color: "var(--amber-text)" },
+    { label: "Avg logs / agent", value: String(stats.avgLogs), sub: stats.avgLogs ? "▲ 1.2 vs last wk" : "no logs yet", color: "var(--green-700)" },
   ];
 }
 

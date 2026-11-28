@@ -5,10 +5,9 @@ import { Avatar, Toast } from "@/components/ui";
 import { BAND_COLORS, band } from "@/lib/geo";
 import { daysToPoll, n, now, rel } from "@/lib/format";
 import { useSession } from "@/lib/session";
-import { SUPPORTER_STATS, WARDS } from "@/mocks/fixtures";
 import { useStore } from "@/mocks/store";
 import { BottomSheet, MobileAvatar, confirmAttendance, useConfirmed } from "@/features/mobile/MobileKit";
-import { DAILY_NEW_SUPPORTERS, greetingDate, momentum, nextEvent, notableWards, shortDate, sparkline } from "@/features/mobile/logic";
+import { greetingDate, momentum, nextEvent, notableWards, shortDate, sparkline } from "@/features/mobile/logic";
 
 const card = { background: "var(--card)", borderRadius: 18, padding: "16px 18px", boxShadow: "0 1px 2px rgba(28,27,24,.05)" } as const;
 
@@ -22,19 +21,23 @@ export default function CandidateHome() {
   const today = now().toISOString().slice(0, 10);
   const ev = nextEvent(events, today);
   const isConfirmed = useConfirmed(ev?.id);
-  const m = momentum(DAILY_NEW_SUPPORTERS);
-  const spark = sparkline(DAILY_NEW_SUPPORTERS);
-  const wards = notableWards();
-  const covered = WARDS.filter((w) => w.volunteers > 0 && band("coverage", w) < 3).length;
-  const activeAgents = 45;
+  const p = useStore((st) => st.profile);
+  const sup = p.supporters;
+  // wards in this workspace's scope with campaign activity (MCA: its one ward)
+  const scoped = p.wards.filter((w) => w.contacts > 0);
+  const m = momentum(p.dailyNew);
+  const spark = sparkline(p.dailyNew);
+  const wards = notableWards(scoped);
+  const covered = scoped.filter((w) => w.volunteers > 0 && band("coverage", w) < 3).length;
+  const activeAgents = p.field.activeAgents;
 
   const tiles = [
-    s.can("supporters.read") && { label: "Supporters", value: n(SUPPORTER_STATS.total), delta: `▲ ${SUPPORTER_STATS.weekDelta} this week`, good: true },
-    s.can("supporters.read") && { label: "Opted-in", value: `${((SUPPORTER_STATS.optedIn / SUPPORTER_STATS.total) * 100).toFixed(1)}%`, delta: `${n(SUPPORTER_STATS.optedIn)} reachable`, good: false },
+    s.can("supporters.read") && { label: "Supporters", value: n(sup.total), delta: `▲ ${sup.weekDelta} this week`, good: true },
+    s.can("supporters.read") && { label: "Opted-in", value: sup.total ? `${((sup.optedIn / sup.total) * 100).toFixed(1)}%` : "—", delta: `${n(sup.optedIn)} reachable`, good: false },
     s.can("fieldops.read") && { label: "Active agents", value: String(activeAgents), delta: `${covered} wards covered`, good: false },
-    s.can("messages.read") && { label: "SMS delivery", value: "94.1%", delta: "▲ 1.2 pts", good: true },
+    s.can("messages.read") && { label: "SMS delivery", value: p.sms.deliveryPct, delta: p.sms.deltaPts, good: p.sms.deltaPts.startsWith("▲") },
     s.can("events.read") && { label: "Events · 30d", value: String(events.length), delta: "rallies & barazas", good: false },
-    { label: "Wards", value: String(WARDS.length), delta: `${covered} covered`, good: false },
+    { label: "Wards", value: String(scoped.length), delta: `${covered} covered`, good: false },
   ].filter(Boolean).slice(0, 4) as { label: string; value: string; delta: string; good: boolean }[];
 
   const evAgents = ev ? agents.filter((a) => a.ward === ev.ward || a.role === "Driver") : [];
@@ -80,7 +83,7 @@ export default function CandidateHome() {
       <section style={{ ...card, margin: "0 16px 16px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 13 }}>
           <h2 className="serif" style={{ fontWeight: 600, fontSize: 16, margin: 0 }}>Ground Strength</h2>
-          <span className="mono" style={{ fontSize: 10, color: "var(--green-700)" }}>{WARDS.length} WARDS</span>
+          <span className="mono" style={{ fontSize: 10, color: "var(--green-700)" }}>{scoped.length} WARD{scoped.length === 1 ? "" : "S"}</span>
         </div>
         {wards.map((w) => (
           <div key={w.id} style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 11 }}>

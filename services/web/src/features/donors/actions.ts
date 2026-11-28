@@ -1,6 +1,5 @@
 "use client";
 /** Donor mutations against the in-process store; boundaries mirror 04 §5 (`POST /donations`, `/verify-mpesa`, `/payments/{id}/match`). */
-import { C2B } from "@/mocks/fixtures";
 import { getState, setState, uid } from "@/mocks/store";
 import type { LedgerRow } from "./ledger";
 import { normalizeCode, verifyMpesa, type VerifyResult } from "./verify";
@@ -18,7 +17,8 @@ export function verifyMpesaCode(ref: string, amountCents: number, latencyMs = 60
   const p = PENDING[code];
   const arrived = p?.firstSeen !== undefined && Date.now() - p.firstSeen >= PENDING_RECHECK_MS;
   if (p && p.firstSeen === undefined) p.firstSeen = Date.now();
-  const confirmations = arrived ? [...C2B, { ref: code, amountCents: p!.amountCents }] : C2B;
+  const c2b = getState().profile.c2b;
+  const confirmations = arrived ? [...c2b, { ref: code, amountCents: p!.amountCents }] : c2b;
   const pendingRefs = Object.keys(PENDING).filter((k) => !(k === code && arrived));
   const result = verifyMpesa(code, amountCents, { confirmations, donations: getState().donations, pendingRefs });
   return new Promise((res) => setTimeout(() => res(result), latencyMs));

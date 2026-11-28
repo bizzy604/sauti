@@ -6,7 +6,7 @@
  */
 import { useSyncExternalStore } from "react";
 import type { CampaignEvent, EventType } from "@/mocks/fixtures";
-import { WALLET, WARD_OPTED_IN } from "@/mocks/fixtures";
+import { WALLET } from "@/mocks/fixtures";
 import { getState, setState, uid } from "@/mocks/store";
 import { now } from "@/lib/format";
 import { daysBetween, shortDate } from "./calendar";
@@ -82,7 +82,7 @@ export function createEvent(f: NewEvent): CampaignEvent {
 }
 
 export function quoteFor(ev: CampaignEvent): InviteQuote {
-  return inviteQuote(WARD_OPTED_IN[ev.ward] ?? 0, WALLET.smsRateCents, getState().walletCents);
+  return inviteQuote(getState().profile.wardOptedIn[ev.ward] ?? 0, WALLET.smsRateCents, getState().walletCents);
 }
 
 /** Sends the RSVP invite as a one-part broadcast to the ward's opted-in supporters. Returns the broadcast id. */

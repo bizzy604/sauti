@@ -135,7 +135,7 @@ export function ComplianceSection({ toast }: { toast: (m: string) => void }) {
   const pending = requests.filter((r) => r.status === "PENDING").length;
 
   const row = (title: string, desc: string, toggle: React.ReactNode, note?: string) => (
-    <div className="card" style={{ borderRadius: 13, padding: "16px 18px" }}>
+    <div key={title} className="card" style={{ borderRadius: 13, padding: "16px 18px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <div style={{ flex: 1 }}><div style={{ fontSize: 14, fontWeight: 600 }}>{title}</div><div style={{ fontSize: 12, color: "var(--faint)", marginTop: 3, lineHeight: 1.45 }}>{desc}</div></div>
         {toggle}

@@ -6,7 +6,7 @@ import { Toast } from "@/components/ui";
 import { BAND_COLORS, LAYERS, wardStatus, type Layer } from "@/lib/geo";
 import { MONTHS, n, rel } from "@/lib/format";
 import { useSession } from "@/lib/session";
-import { WARDS, type Ward } from "@/mocks/fixtures";
+import type { Ward } from "@/mocks/fixtures";
 import { useStore, type State } from "@/mocks/store";
 import { HexMap } from "./HexMap";
 import { LEVEL_LABEL, place, sizeFor, slug, unitsFor, type Placed } from "./layout";
@@ -27,6 +27,8 @@ export function GeoScreen() {
   const fieldLogs = useStore((st) => st.fieldLogs);
   const events = useStore((st) => st.events);
   const workspaces = useStore((st) => st.workspaces);
+  // ward metrics of the ACTIVE workspace (an MCA campaign has data for its one ward; a new one has none)
+  const WARDS = useStore((st) => st.profile.wards);
   const [table, setTable] = useState(false);
   const [range, setRange] = useState<(typeof RANGES)[number]>("Campaign");
   const [toast, setToast] = useState<string | null>(null);
@@ -36,7 +38,8 @@ export function GeoScreen() {
   const layer: MapLayer = rawLayer && layers.includes(rawLayer) ? rawLayer : layers[0]!;
   const view = resolveView(ws, { level: url.get("level"), parent: url.get("parent"), unit: url.get("unit") });
   const levels = levelsFor(ws.scopeLevel);
-  const mcaWard = scopeWard(ws);
+  const scopeUnit = scopeWard(ws);
+  const mcaWard = scopeUnit ? WARDS.find((w) => w.id === scopeUnit.id) ?? scopeUnit : undefined;
   const areaName = ws.area.replace(/\s+County$/i, "");
 
   const openByWard = useMemo(() => openIssuesByWard(issues), [issues]);

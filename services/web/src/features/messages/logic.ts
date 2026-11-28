@@ -1,9 +1,11 @@
 /**
  * Messages: pure logic (deterministic, unit-tested). Stands in for the estimate endpoint's audience
- * intersection + mergeStats (03 §9.3) until the messaging service exists. No React, no store.
+ * intersection + mergeStats (03 §9.3) until the messaging service exists. No React. Ward counts come from
+ * the ACTIVE workspace's profile (the estimate endpoint is workspace-scoped).
  */
 import { analyzeMessage, detectEncoding, estimate, renderMerge, type Analysis, type MergeStats } from "@sauti/sms-codec";
-import { WARD_OPTED_IN, WARDS, type Contact } from "@/mocks/fixtures";
+import type { Contact } from "@/mocks/fixtures";
+import { getState } from "@/mocks/store";
 
 export type Channel = "sms" | "wa" | "both";
 
@@ -13,14 +15,25 @@ export const DEFAULT_WARDS = ["Kalokol", "Lodwar Township", "Turkwel"];
 export const DEFAULT_TAGS = ["activist"];
 export const MERGE_TAGS = ["{first_name}", "{ward}", "{candidate}"] as const;
 
-/** Composer ward catalogue (prototype order); opted-in counts from the fixture. */
-export const WARD_CATALOG = Object.keys(WARD_OPTED_IN);
+/** Composer ward catalogue of the active workspace (prototype order for the design dataset). */
+export const wardCatalog = (): string[] => Object.keys(getState().profile.wardOptedIn);
 
-/** Opted-in supporters in a ward (fixture; non-catalogue wards fall back to the geo fixture). */
+/** Opted-in supporters in a ward of the active workspace (non-catalogue wards fall back to its map data). */
 export function wardOptedIn(ward: string): number {
-  if (WARD_OPTED_IN[ward] !== undefined) return WARD_OPTED_IN[ward]!;
-  const w = WARDS.find((x) => x.name === ward);
+  const p = getState().profile;
+  if (p.wardOptedIn[ward] !== undefined) return p.wardOptedIn[ward]!;
+  const w = p.wards.find((x) => x.name === ward);
   return w ? Math.round(w.contacts * 0.9) : 0;
+}
+
+/**
+ * Composer defaults for the active workspace: the prototype draft (3 wards × activist = 551) where its
+ * wards exist, otherwise the workspace's own wards with no tag filter and a body naming its candidate.
+ */
+export function composerDefaults(candidate: string): { body: string; wards: string[]; tags: string[] } {
+  const cat = wardCatalog();
+  if (DEFAULT_WARDS.every((w) => cat.includes(w))) return { body: DEFAULT_BODY, wards: DEFAULT_WARDS, tags: DEFAULT_TAGS };
+  return { body: `Hujambo {first_name}! ${candidate} wants to hear from you in {ward}. Karibu to our next baraza. Pamoja tunaweza.`, wards: cat.slice(0, 3), tags: [] };
 }
 
 /** Share of a ward's opted-in supporters carrying a tag (fixture stand-in for the API intersection). */
@@ -73,7 +86,7 @@ export interface Audience {
 
 /** Audience from ward/tag filters. No wards = "All opted-in supporters" across the catalogue. */
 export function filterAudience(wards: string[], tags: string[], candidate: string): Audience {
-  const pool = wards.length ? wards : WARD_CATALOG;
+  const pool = wards.length ? wards : wardCatalog();
   let recipients = 0, wa = 0, ucs2 = 0, longest = "", longestWard = "";
   for (const w of pool) {
     const r = wardRecipients(w, tags);

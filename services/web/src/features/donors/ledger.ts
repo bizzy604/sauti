@@ -2,7 +2,9 @@
  * Donor aggregates (summary band, sources, top donors, donor drawer). Pure functions over the ledger rows the
  * store holds plus older history, so the UI and tests compute the same numbers.
  */
-import { DONATIONS, DONOR_SUMMARY, type Donation, type Source } from "@/mocks/fixtures";
+import type { Donation, Source } from "@/mocks/fixtures";
+import { getState } from "@/mocks/store";
+import { isSeedDonation } from "@/mocks/workspace-seed";
 
 /** A ledger row; donations created in-app may carry the donor kind chosen in "New donor". */
 export type LedgerRow = Donation & { kind?: "person" | "organisation" };
@@ -24,9 +26,14 @@ export const DONATION_HISTORY: LedgerRow[] = [
   { id: "h_akiru_1", donor: "Akiru Lokol", amountCents: 200_000, source: "Cash", ref: null, date: "Apr 18", createdBy: "usr_akiru" },
 ];
 
-const FIXTURE_IDS = new Set(DONATIONS.map((d) => d.id));
+/** Older-gift history per workspace (the archived 2022 campaign shares the same donors). */
+const HISTORY_BY_WS: Record<string, LedgerRow[]> = { "ekusi-senate-2027": DONATION_HISTORY, "turkana-caucus": DONATION_HISTORY };
+export const donationHistory = (): LedgerRow[] => HISTORY_BY_WS[getState().activeSlug] ?? [];
+
 /** Donations recorded in this session (not part of the server aggregates yet). */
-export const addedSince = (rows: LedgerRow[]) => rows.filter((d) => !FIXTURE_IDS.has(d.id));
+export const addedSince = (rows: LedgerRow[]) => rows.filter((d) => !isSeedDonation(d.id));
+/** Server aggregates of the active workspace (`GET /donations/summary`). */
+const agg = () => getState().profile.donor;
 
 const ORG = /\b(Ltd|Limited|SACCO|Forum|Holdings|Traders|Group|Company|Association|Chamber|Foundation)\b/i;
 export function donorKind(name: string, rows: LedgerRow[] = []): "person" | "organisation" | "anonymous" {
@@ -39,31 +46,32 @@ export const initialsOf = (name: string) => (name === "Anonymous" ? "··" : nam
 
 /** Weekly inflow (KES thousands), last 8 weeks; the current week includes in-session donations. */
 export function weeklyTimeline(rows: LedgerRow[]): { label: string; kesK: number; current: boolean }[] {
-  const base = [180, 240, 210, 320, 290, 360, 410, 214];
+  const base = agg().weeklyK;
   const extra = addedSince(rows).reduce((a, d) => a + d.amountCents, 0) / 100_000;
   return base.map((v, i) => ({ label: `W${i + 1}`, kesK: i === base.length - 1 ? Math.round(v + extra) : v, current: i === base.length - 1 }));
 }
 
 /** Source split: server totals this cycle plus in-session donations. Percentages are of the total. */
 export function sourceSplit(rows: LedgerRow[]): { name: Source; kes: number; pct: number; color: string }[] {
-  const base: Record<Source, number> = { "M-Pesa": 1_720_000, Cash: 410_000, EFT: 198_000, Cheque: 92_000 };
+  const base: Record<Source, number> = { ...agg().sourceBase };
   for (const d of addedSince(rows)) base[d.source] += d.amountCents / 100;
   const total = Object.values(base).reduce((a, b) => a + b, 0);
   const colors: Record<Source, string> = { "M-Pesa": "#0E5A3B", Cash: "#2E7D55", EFT: "#C98A2E", Cheque: "#B5AC99" };
-  return (Object.keys(base) as Source[]).map((name) => ({ name, kes: base[name], pct: Math.round((base[name] / total) * 100), color: colors[name] }));
+  return (Object.keys(base) as Source[]).map((name) => ({ name, kes: base[name], pct: total ? Math.round((base[name] / total) * 100) : 0, color: colors[name] }));
 }
 
 export function summary(rows: LedgerRow[]) {
   const added = addedSince(rows);
   const addedKes = added.reduce((a, d) => a + d.amountCents, 0) / 100;
-  const raisedKes = DONOR_SUMMARY.raisedKes + addedKes;
-  const donations = DONOR_SUMMARY.donations + added.length;
+  const a = agg();
+  const raisedKes = a.raisedKes + addedKes;
+  const donations = a.donations + added.length;
   const split = sourceSplit(rows);
   const top = [...split].sort((a, b) => b.kes - a.kes)[0]!;
   return {
-    raisedKes, weekKes: 214_000 + addedKes, donations,
-    avgGiftKes: added.length ? Math.round(raisedKes / donations) : DONOR_SUMMARY.avgGiftKes,
-    medianKes: DONOR_SUMMARY.medianKes, topSource: top.name, topSourcePct: top.pct,
+    raisedKes, weekKes: a.weekKes + addedKes, donations,
+    avgGiftKes: added.length ? Math.round(raisedKes / donations) : a.avgGiftKes,
+    medianKes: a.medianKes, topSource: top.name, topSourcePct: top.pct,
   };
 }
 
@@ -73,7 +81,7 @@ const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "O
 const dayKey = (d: string) => { const [m, day] = d.split(" "); return MONTH.indexOf(m ?? "") * 100 + Number(day ?? 0); };
 
 export function donorProfile(name: string, rows: LedgerRow[]): DonorProfile {
-  const all = [...rows, ...DONATION_HISTORY];
+  const all = [...rows, ...donationHistory()];
   const gifts = all.filter((d) => d.donor === name).sort((a, b) => dayKey(b.date) - dayKey(a.date));
   const lifetimeCents = gifts.reduce((a, d) => a + d.amountCents, 0);
   const first = gifts[gifts.length - 1];
@@ -86,7 +94,7 @@ export function donorProfile(name: string, rows: LedgerRow[]): DonorProfile {
 
 /** Top 5 named donors by lifetime giving (anonymous gifts excluded). */
 export function topDonors(rows: LedgerRow[]): DonorProfile[] {
-  const names = new Set([...rows, ...DONATION_HISTORY].map((d) => d.donor).filter((n) => n !== "Anonymous"));
+  const names = new Set([...rows, ...donationHistory()].map((d) => d.donor).filter((n) => n !== "Anonymous"));
   return [...names].map((n) => donorProfile(n, rows)).sort((a, b) => b.lifetimeCents - a.lifetimeCents).slice(0, 5);
 }
 
@@ -98,9 +106,8 @@ export function complianceNote(p: DonorProfile): { tone: "green" | "amber"; icon
 }
 
 /** Reconciliation rate: Daraja auto-matched M-Pesa donations vs the ones awaiting manual review. */
-export const AUTO_MATCHED_BASE = 212;
 export function matchRate(unmatchedCount: number, manuallyMatched: number) {
-  const matched = AUTO_MATCHED_BASE + manuallyMatched;
+  const matched = agg().autoMatched + manuallyMatched;
   const total = matched + unmatchedCount;
   return { matched, total, pct: total ? (matched / total) * 100 : 100 };
 }

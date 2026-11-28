@@ -4,11 +4,15 @@ import { Suspense, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AppHeader, Page, SmsUnitsPill } from "@/components/shell";
 import { Avatar, Modal, ModalFoot, ModalHead, Toast } from "@/components/ui";
-import { BAND_COLORS, LAYERS, band, type Layer } from "@/lib/geo";
-import { compact, daysToPoll, kes, n, rel } from "@/lib/format";
+import { BAND_COLORS, LAYERS, type Layer } from "@/lib/geo";
+import { daysToPoll, kes, n, now, rel } from "@/lib/format";
+import { nextEvent, shortDate } from "@/features/mobile/logic";
 import { Gate, useSession } from "@/lib/session";
-import { DONOR_SUMMARY, SUPPORTER_STATS, WARDS } from "@/mocks/fixtures";
+import { WARDS } from "@/mocks/fixtures";
 import { useStore } from "@/mocks/store";
+import { seedWorkspace } from "@/mocks/workspace-seed";
+import { summary } from "@/features/donors/ledger";
+import { NO_DATA, electionLabel, hero, kpiTiles, onboarding, weakest as weakestUnits } from "@/features/overview/model";
 
 const HERO_LAYERS: [Layer, string][] = [["coverage", "Coverage"], ["sms", "SMS rate"], ["volunteers", "Density"]];
 
@@ -23,28 +27,34 @@ function Overview() {
   const router = useRouter();
   const path = usePathname();
   const q = sp.get("layer");
-  const layer: Layer = HERO_LAYERS.some(([k]) => k === q) ? (q as Layer) : "coverage";
+  const profile = useStore((st) => st.profile);
+  const layerOk = (k: string | null) => HERO_LAYERS.some(([x]) => x === k) && (s.workspace.scopeLevel !== "WARD" || k === "coverage");
+  const layer: Layer = layerOk(q) ? (q as Layer) : "coverage";
   const setLayer = (l: Layer) => router.replace(l === "coverage" ? path : `${path}?layer=${l}`, { scroll: false });
   const [brief, setBrief] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const logs = useStore((st) => st.fieldLogs).slice(0, 4);
-  const last = useStore((st) => st.broadcasts)[0];
+  const allLogs = useStore((st) => st.fieldLogs);
+  const logs = allLogs.slice(0, 4);
+  const broadcasts = useStore((st) => st.broadcasts);
+  const last = broadcasts[0];
   const events = useStore((st) => st.events);
   const agents = useStore((st) => st.agents);
-  const next = events[0];
-  const strongPct = Math.round((WARDS.filter((w) => band("coverage", w) === 0).length / WARDS.length) * 100);
-  const weakest = [...WARDS].sort((a, b) => a.coverage - b.coverage).slice(0, 4);
+  const contacts = useStore((st) => st.contacts);
+  const members = useStore((st) => st.members);
+  const invites = useStore((st) => st.invites);
+  const donations = useStore((st) => st.donations);
+  const next = nextEvent(events, now().toISOString().slice(0, 10));
+  const h = hero(s.workspace, profile, layer);
+  const weak = weakestUnits(s.workspace, profile);
+  const seedAgents = seedWorkspace(s.workspace).agents.length;
+  const setup = onboarding(base, { contacts: contacts.length, teamInvited: members.length > 1 || invites.length > 0, agents: agents.length, broadcasts: broadcasts.length });
 
   // Each KPI tile needs its own capability; fallbacks keep the strip at 4 (03 §9.1).
-  const tiles = [
-    s.can("supporters.read") && { label: "Supporters", value: n(SUPPORTER_STATS.total), delta: `▲ ${SUPPORTER_STATS.weekDelta} / wk`, good: true },
-    s.can("messages.read") && { label: "SMS Delivery", value: "94.1%", delta: "▲ 1.2 pts", good: true },
-    s.can("fieldops.read") && { label: "Agents", value: String(45), delta: "22 wards", good: false },
-    s.can("donors.ledger.read") && { label: "Raised", value: compact(DONOR_SUMMARY.raisedKes), delta: "KES · M-Pesa", good: false },
-    s.can("events.read") && { label: "Events · 30d", value: String(events.length), delta: "rallies & barazas", good: false },
-    { label: "Wards covered", value: `22 / ${WARDS.length}`, delta: "8 gaps", good: false },
-    { label: "Days to poll", value: String(daysToPoll(s.workspace.electionDate)), delta: "10 Aug 2027", good: false },
-  ].filter(Boolean).slice(0, 4) as { label: string; value: string; delta: string; good: boolean }[];
+  const tiles = kpiTiles({
+    can: (c) => s.can(c), p: profile, raisedKes: summary(donations).raisedKes, agentsAdded: Math.max(0, agents.length - seedAgents),
+    events: events.length, wardTotal: s.workspace.scopeLevel === "WARD" ? 1 : WARDS.length,
+    daysToPoll: daysToPoll(s.workspace.electionDate), electionLabel: electionLabel(s.workspace.electionDate),
+  });
 
   return (
     <>
@@ -55,23 +65,24 @@ function Overview() {
       <Page>
         <div style={{ display: "grid", gridTemplateColumns: "1.55fr 1fr", gap: 22, alignItems: "start" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            {/* hero cartogram */}
+            {profile.empty ? <Onboarding steps={setup.steps} done={setup.done} /> : (
+            /* hero cartogram */
             <section style={{ background: "var(--green-900)", borderRadius: 16, padding: "22px 24px", color: "var(--cream-2)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20 }}>
                 <div>
                   <div className="mono" style={{ fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--hero-eyebrow)" }}>Geo-Intelligence</div>
-                  <h2 className="serif" style={{ fontWeight: 700, fontSize: 23, margin: "5px 0 0" }}>Turkana Coverage Map</h2>
+                  <h2 className="serif" style={{ fontWeight: 700, fontSize: 23, margin: "5px 0 0" }}>{h.title}</h2>
                 </div>
                 <div role="group" aria-label="Map layer" style={{ display: "flex", gap: 6 }}>
-                  {HERO_LAYERS.map(([k, l]) => (
+                  {HERO_LAYERS.filter(([k]) => h.layers.includes(k)).map(([k, l]) => (
                     <button key={k} aria-pressed={layer === k} onClick={() => setLayer(k)} className="mono" style={{ padding: "6px 11px", borderRadius: 6, fontSize: 10, border: "none", cursor: "pointer", background: layer === k ? "var(--cream-2)" : "rgba(255,255,255,.08)", color: layer === k ? "var(--green-900)" : "var(--hero-muted)", fontWeight: layer === k ? 600 : 400 }}>{l}</button>
                   ))}
                 </div>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(10, 1fr)", gap: 3 }}>
-                {WARDS.map((w) => (
-                  <Link key={w.id} href={`${base}/geo?unit=${w.id}`} title={`${w.name} · ${LAYERS[layer].display(w)}`} aria-label={`${w.name} ${LAYERS[layer].display(w)}`}
-                    style={{ aspectRatio: "1", borderRadius: 2, background: BAND_COLORS[band(layer, w)], transition: "transform .12s" }} />
+              <div style={{ display: "grid", gridTemplateColumns: `repeat(${h.unitWord === "stations" ? Math.min(h.cells.length, 8) : 10}, 1fr)`, gap: 3 }}>
+                {h.cells.map((c) => (
+                  <Link key={c.id} href={`${base}/geo?unit=${c.unitParam}`} title={`${c.name} · ${c.label}`} aria-label={`${c.name} ${c.label}`}
+                    style={{ aspectRatio: "1", borderRadius: 2, background: c.color, transition: "transform .12s" }} />
                 ))}
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 18, fontSize: 11.5, color: "var(--hero-muted)" }}>
@@ -79,10 +90,12 @@ function Overview() {
                   {LAYERS[layer].legend.map((l, i) => (
                     <span key={l} style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 11, height: 11, borderRadius: 3, background: BAND_COLORS[i] }} />{l}</span>
                   ))}
+                  {h.cells.some((c) => c.color === NO_DATA) && <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 11, height: 11, borderRadius: 3, background: NO_DATA }} />No data</span>}
                 </div>
-                <span className="mono" style={{ color: "var(--cream-2)" }}>{WARDS.length} wards · {strongPct}% strong</span>
+                <span className="mono" style={{ color: "var(--cream-2)" }}>{h.cells.length} {h.unitWord} · {h.strongPct}% strong</span>
               </div>
             </section>
+            )}
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
               {tiles.map((k) => (
@@ -96,15 +109,16 @@ function Overview() {
 
             <section className="card" style={{ overflow: "hidden" }}>
               <div style={{ padding: "16px 20px 13px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <h3 className="card-title" style={{ margin: 0 }}>Weakest Wards</h3>
+                <h3 className="card-title" style={{ margin: 0 }}>{weak.heading}</h3>
                 <span className="mono" style={{ fontSize: 10, color: "var(--faint)", letterSpacing: ".06em" }}>NEEDS ATTENTION</span>
               </div>
-              <div className="thead" style={{ display: "grid", gridTemplateColumns: "1.5fr .8fr .8fr .8fr .5fr", padding: "0 20px 9px", borderBottom: "1px solid var(--divider-head)" }}><div>Ward</div><div>Reach</div><div>Agents</div><div>SMS</div><div /></div>
-              {weakest.map((w) => (
-                <Link key={w.id} href={`${base}/geo?unit=${w.id}`} className="row" style={{ display: "grid", gridTemplateColumns: "1.5fr .8fr .8fr .8fr .5fr", padding: "13px 20px", borderBottom: "1px solid var(--divider)", fontSize: 13, alignItems: "center", color: "var(--ink)", textDecoration: "none" }}>
+              <div className="thead" style={{ display: "grid", gridTemplateColumns: "1.5fr .8fr .8fr .8fr .5fr", padding: "0 20px 9px", borderBottom: "1px solid var(--divider-head)" }}>{weak.cols.map((c) => <div key={c}>{c}</div>)}<div /></div>
+              {weak.rows.length === 0 && <div style={{ padding: "16px 20px", fontSize: 13, color: "var(--faint)" }}>No coverage data yet. Ward reach appears once agents start logging canvassing.</div>}
+              {weak.rows.map((w) => (
+                <Link key={w.id} href={`${base}/geo?unit=${w.unitParam}`} className="row" style={{ display: "grid", gridTemplateColumns: "1.5fr .8fr .8fr .8fr .5fr", padding: "13px 20px", borderBottom: "1px solid var(--divider)", fontSize: 13, alignItems: "center", color: "var(--ink)", textDecoration: "none" }}>
                   <div style={{ fontWeight: 600 }}>{w.name}</div>
-                  <div style={{ color: w.coverage < 38 ? "var(--brick)" : "var(--amber-text)", fontWeight: 600 }}>{w.coverage}%</div>
-                  <div>{w.volunteers}</div><div>{w.sms}%</div>
+                  <div style={{ color: w.reach < 38 ? "var(--brick)" : w.reach < 70 ? "var(--amber-text)" : "var(--green-700)", fontWeight: 600 }}>{w.reach}%</div>
+                  <div>{w.c2}</div><div>{w.c3}</div>
                   <div className="mono" style={{ textAlign: "right", color: "var(--fainter-deco)" }}>→</div>
                 </Link>
               ))}
@@ -128,7 +142,7 @@ function Overview() {
                     <div className="mono" style={{ fontSize: 10, color: "var(--faint)" }}>{rel(f.at)}</div>
                   </div>
                 ))}
-                <Link href={`${base}/field-ops`} style={{ display: "block", textAlign: "center", padding: 12, fontSize: 12, fontWeight: 600, color: "var(--green-700)", textDecoration: "none" }}>View all 3,200 logs →</Link>
+                <Link href={`${base}/field-ops`} style={{ display: "block", textAlign: "center", padding: 12, fontSize: 12, fontWeight: 600, color: "var(--green-700)", textDecoration: "none" }}>{profile.field.logsTodayBase || allLogs.length ? "View all field logs →" : "No field logs yet · open Field Ops →"}</Link>
               </section>
             </Gate>
 
@@ -147,7 +161,7 @@ function Overview() {
 
             {next && (
               <section style={{ background: "var(--brick)", borderRadius: 14, padding: "18px 20px", color: "#F7EFE3" }}>
-                <div className="mono" style={{ fontSize: 10, letterSpacing: ".12em", textTransform: "uppercase", color: "#F2D3CC", marginBottom: 9 }}>Next Rally · Thu Jul 02</div>
+                <div className="mono" style={{ fontSize: 10, letterSpacing: ".12em", textTransform: "uppercase", color: "#F2D3CC", marginBottom: 9 }}>Next {next.type} · {shortDate(next.date)}</div>
                 <div className="serif" style={{ fontWeight: 700, fontSize: 20 }}>{next.title}</div>
                 <div style={{ fontSize: 12, color: "#F2D3CC", marginTop: 5 }}>{next.ward} · {n(next.expected)} expected · {next.organiser}</div>
                 <Gate cap="events.write">
@@ -181,5 +195,29 @@ function Cell({ v, l, green }: { v: string; l: string; green?: boolean }) {
       <div style={{ fontWeight: 700, fontSize: 19, color: green ? "var(--green-700)" : "var(--ink)" }}>{v}</div>
       <div className="mono" style={{ fontSize: 9, color: green ? "var(--sms-pill-text)" : "var(--faint)", textTransform: "uppercase", letterSpacing: ".06em", marginTop: 2 }}>{l}</div>
     </div>
+  );
+}
+
+function Onboarding({ steps, done }: { steps: ReturnType<typeof onboarding>["steps"]; done: number }) {
+  return (
+    <section aria-label="Set up this campaign" style={{ background: "var(--green-900)", borderRadius: 16, padding: "22px 24px", color: "var(--cream-2)" }}>
+      <div className="mono" style={{ fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--hero-eyebrow)" }}>Getting started · {done} of {steps.length} done</div>
+      <h2 className="serif" style={{ fontWeight: 700, fontSize: 23, margin: "5px 0 14px" }}>Set up this campaign</h2>
+      <div style={{ height: 6, background: "rgba(255,255,255,.1)", borderRadius: 4, overflow: "hidden", marginBottom: 16 }}>
+        <div style={{ width: `${(done / steps.length) * 100}%`, height: "100%", background: "var(--green-300)" }} />
+      </div>
+      <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
+        {steps.map((st, i) => (
+          <li key={st.key} style={{ display: "flex", alignItems: "center", gap: 13, background: "rgba(255,255,255,.05)", border: "1px solid rgba(255,255,255,.08)", borderRadius: 11, padding: "12px 14px" }}>
+            <span aria-hidden className="mono" style={{ width: 26, height: 26, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11.5, fontWeight: 600, flexShrink: 0, background: st.done ? "var(--green-300)" : "rgba(255,255,255,.1)", color: st.done ? "var(--green-900)" : "var(--cream-2)" }}>{st.done ? "✓" : i + 1}</span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", fontWeight: 600, fontSize: 14, textDecoration: st.done ? "line-through" : "none", opacity: st.done ? 0.7 : 1 }}>{st.label}</span>
+              <span style={{ display: "block", fontSize: 12, color: "var(--hero-muted)", marginTop: 2 }}>{st.detail}</span>
+            </span>
+            {!st.done && <Link href={st.href} className="btn" style={{ background: "var(--cream-2)", color: "var(--green-900)", fontSize: 12.5, padding: "8px 13px" }}>{st.cta} →</Link>}
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

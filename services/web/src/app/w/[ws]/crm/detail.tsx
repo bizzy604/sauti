@@ -3,14 +3,15 @@ import { useState } from "react";
 import { Menu, MenuItem, Seg } from "@/components/ui";
 import { initials } from "@/lib/format";
 import { useSession } from "@/lib/session";
-import { CAT_META, MEMBERS } from "@/mocks/fixtures";
+import { CAT_META } from "@/mocks/fixtures";
+import { useStore } from "@/mocks/store";
 import { STATUSES, resolveMode, statusLabel, type CrmIssue } from "@/features/crm/model";
 import { addAgency, assignIssue, moveIssue, setPriority, useAgencies } from "@/features/crm/actions";
 
-const OFFICE_TEAM = MEMBERS.slice(0, 3).map((m) => m.name);
 
 /** Issue detail (pinned panel at ≥ 1440 px, drawer below). Footer states per 03 §9.9. */
 export function IssueDetail({ issue: d, onResolve, onClose }: { issue: CrmIssue; onResolve: () => void; onClose?: () => void }) {
+  const officeTeam = useStore((st) => st.members).map((m) => m.name);
   const s = useSession();
   const write = s.can("crm.write");
   const notify = s.can("crm.resolve_notify");
@@ -81,7 +82,7 @@ export function IssueDetail({ issue: d, onResolve, onClose }: { issue: CrmIssue;
               style={{ fontWeight: 600, fontSize: 13, border: "1px solid var(--border-warm)", borderRadius: 7, padding: "5px 8px", background: "var(--input)", fontFamily: "var(--font-sans)", maxWidth: 200 }}>
               <option value="Unassigned">Unassigned</option>
               <optgroup label="Agencies">{agencies.map((a) => <option key={a}>{a}</option>)}</optgroup>
-              <optgroup label="Office team">{OFFICE_TEAM.map((m) => <option key={m}>{m}</option>)}</optgroup>
+              <optgroup label="Office team">{officeTeam.map((m) => <option key={m}>{m}</option>)}</optgroup>
               <option value="__add">＋ Add agency…</option>
             </select>
           ) : <span style={{ fontWeight: 600 }}>{d.assignee}</span>}

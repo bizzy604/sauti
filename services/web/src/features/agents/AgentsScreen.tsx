@@ -5,7 +5,8 @@ import { AppHeader, Page } from "@/components/shell";
 import { Avatar, Drawer, Modal, ModalFoot, ModalHead, Note, PhoneInput, StatTile, Toast } from "@/components/ui";
 import { rel } from "@/lib/format";
 import { useSession } from "@/lib/session";
-import { AGENTS, COVERAGE_GAPS, WARDS, type Agent, type AgentRole } from "@/mocks/fixtures";
+import { WARDS, type Agent, type AgentRole } from "@/mocks/fixtures";
+import { seedWorkspace } from "@/mocks/workspace-seed";
 import { useStore } from "@/mocks/store";
 import { useUrlState } from "@/features/geo/useParams";
 import { reassignAgent, registerAgent } from "./actions";
@@ -27,7 +28,11 @@ export function AgentsScreen() {
   const counts = roleCounts(agents);
   const visible = filterAgents(agents, role, q);
   const selected = agents.find((a) => a.id === url.get("agent")) ?? null;
-  const gaps = gapRows(COVERAGE_GAPS, AGENTS, agents);
+  const profile = useStore((st) => st.profile);
+  // the aggregates already count the seeded roster; only this session's changes move them
+  const seedRoster = useMemo(() => seedWorkspace(s.workspace).agents, [s.workspace]);
+  const gaps = gapRows(profile.coverageGaps, seedRoster, agents);
+  const wardTotal = s.workspace.scopeLevel === "WARD" ? 1 : WARDS.length;
   const canWrite = s.can("agents.write");
   const defaultWard = s.workspace.scopeLevel === "WARD" ? s.workspace.area.replace(/\s+Ward$/i, "") : "Kerio Delta";
 
@@ -38,7 +43,7 @@ export function AgentsScreen() {
         actions={canWrite ? <button className="btn btn-primary" onClick={() => setRegister({ ward: defaultWard })}>＋ Register Agent</button> : undefined} />
       <Page max={1620} pad="22px 32px 40px">
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
-          {agentStats(agents).map((st) => <StatTile key={st.label} label={st.label} value={st.value} sub={st.sub} color={st.color} />)}
+          {agentStats(agents, profile.agents, seedRoster.length, wardTotal).map((st) => <StatTile key={st.label} label={st.label} value={st.value} sub={st.sub} color={st.color} />)}
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 22, alignItems: "start", marginTop: 20 }}>
@@ -83,6 +88,7 @@ export function AgentsScreen() {
             <section className="card" style={{ padding: "16px 18px" }}>
               <h3 className="card-title" style={{ margin: "0 0 4px" }}>Coverage Gaps</h3>
               <div style={{ fontSize: 12, color: "var(--faint)", marginBottom: 14 }}>Wards needing more agents</div>
+              {gaps.length === 0 && <div style={{ fontSize: 12.5, color: "var(--muted)" }}>{agents.length ? "Every ward in scope meets its agent target." : "Targets apply once agents are registered."}</div>}
               {gaps.map((g) => (
                 <div key={g.ward} style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 12 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>

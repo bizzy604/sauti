@@ -11,9 +11,9 @@ import { TAGS, WALLET } from "@/mocks/fixtures";
 import { useStore } from "@/mocks/store";
 import { createBroadcast, saveSegment, useTemplates } from "./actions";
 import {
-  aiVariants, DEFAULT_BODY, DEFAULT_TAGS, DEFAULT_WARDS, draftEstimate, filterAudience, isSchedulable, MERGE_TAGS,
+  aiVariants, composerDefaults, draftEstimate, filterAudience, isSchedulable, MERGE_TAGS,
   parseAudienceParam, reviewBlocker, SCHEDULE_TIMES, scheduleDates, scheduleInstant, scheduleSummary, selectionAudience,
-  WARD_CATALOG, wardOptedIn, type Channel, type Variant,
+  wardCatalog, wardOptedIn, type Channel, type Variant,
 } from "./logic";
 import { fillTemplate, templateVarCount } from "./templates";
 import { darkSeg, SmsBubble, SummaryRow, WaBubble } from "./ui";
@@ -40,11 +40,12 @@ export function Composer() {
   const deepIds = parseAudienceParam(params.get("audience"));
   const deepWard = params.get("ward");
   const [selectionIds, setSelectionIds] = useState<string[] | null>(deepIds);
-  const [wards, setWards] = useState<string[]>(deepWard ? [deepWard] : deepIds ? [] : DEFAULT_WARDS);
-  const [tags, setTags] = useState<string[]>(deepWard || deepIds ? [] : DEFAULT_TAGS);
+  const [defaults] = useState(() => composerDefaults(candidate));
+  const [wards, setWards] = useState<string[]>(deepWard ? [deepWard] : deepIds ? [] : defaults.wards);
+  const [tags, setTags] = useState<string[]>(deepWard || deepIds ? [] : defaults.tags);
   const [segmentId, setSegmentId] = useState("");
 
-  const [body, setBody] = useState(DEFAULT_BODY);
+  const [body, setBody] = useState(defaults.body);
   const [channel, setChannel] = useState<Channel>("sms");
   const approved = senderIds.filter((x) => x.status === "APPROVED");
   const [sender, setSender] = useState(approved[0]?.value ?? "");
@@ -132,7 +133,8 @@ export function Composer() {
     router.push(`${base}/messages/${id}`);
   };
 
-  const catalog = [...WARD_CATALOG, ...wards.filter((w) => !WARD_CATALOG.includes(w))];
+  const wardList = wardCatalog();
+  const catalog = [...wardList, ...wards.filter((w) => !wardList.includes(w))];
   const allActive = !selected && !wards.length && !tags.length && !segmentId;
   const counterColor = est.counter.parts > 1 ? "var(--brick)" : est.counter.remainingInPart < 20 ? "var(--amber-text)" : "var(--green-700)";
 
@@ -277,7 +279,7 @@ export function Composer() {
                 <div className="mono" style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 6 }}>
                   {n(audience.selected ?? 0)} selected · <span style={{ color: "var(--green-700)", fontWeight: 600 }}>{n(audience.recipients)} opted-in will receive</span> · <span style={{ color: (audience.skipped ?? 0) ? "var(--brick)" : "var(--faint)" }}>{n(audience.skipped ?? 0)} skipped (pending/revoked)</span>
                 </div>
-                <button type="button" onClick={() => { setSelectionIds(null); setWards(DEFAULT_WARDS); setTags(DEFAULT_TAGS); router.replace(`${base}/messages`); }} style={{ marginTop: 10, border: "none", background: "none", padding: 0, color: "var(--green-700)", fontWeight: 600, fontSize: 12, cursor: "pointer", textDecoration: "underline" }}>Use ward & tag filters instead</button>
+                <button type="button" onClick={() => { setSelectionIds(null); setWards(defaults.wards); setTags(defaults.tags); router.replace(`${base}/messages`); }} style={{ marginTop: 10, border: "none", background: "none", padding: 0, color: "var(--green-700)", fontWeight: 600, fontSize: 12, cursor: "pointer", textDecoration: "underline" }}>Use ward & tag filters instead</button>
               </div>
             ) : (
               <>

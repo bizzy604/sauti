@@ -3,7 +3,7 @@
  * GET /broadcasts/{id} and /deliveries until the messaging service exists).
  */
 import type { Broadcast } from "@/mocks/store";
-import { CONTACTS } from "@/mocks/fixtures";
+import { getState } from "@/mocks/store";
 import { wardOptedIn } from "./logic";
 
 /** Fields the composer adds on top of the store's Broadcast shape. */
@@ -68,7 +68,7 @@ export interface DeliveryRow { i: number; name: string; phone: string; ward: str
  * on familiar names; the rest are generated deterministically. Exactly `failed` rows fail.
  */
 export function deliveryRow(i: number, m: ReportModel): DeliveryRow {
-  const optedIn = CONTACTS.filter((c) => c.consent === "OPTED_IN");
+  const optedIn = getState().contacts.filter((c) => c.consent === "OPTED_IN");
   let name: string, phone: string, ward: string;
   if (i < optedIn.length) {
     const c = optedIn[i]!;

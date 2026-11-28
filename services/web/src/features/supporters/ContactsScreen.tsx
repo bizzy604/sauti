@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
-import { MOCK_NOW, SUPPORTER_STATS, TAGS, type Consent, type Contact } from "@/mocks/fixtures";
+import { MOCK_NOW, TAGS, type Consent, type Contact } from "@/mocks/fixtures";
 import { useStore } from "@/mocks/store";
 import { AppHeader, Page } from "@/components/shell";
 import { Avatar, Checkbox, ConsentBadge, EmptyState, Forbidden, Menu, MenuItem, Note, StatTile, Toast, consentPalette } from "@/components/ui";
@@ -37,6 +37,7 @@ export function ContactsScreen({ mode }: { mode: Mode }) {
   const src = sourceFor(mode);
   const all = src.use();
   const workspaces = useStore((st) => st.workspaces);
+  const supStats = useStore((st) => st.profile.supporters);
   const casework = mode === "constituents";
   const resource = casework ? "Constituent" : "Contact";
 
@@ -131,10 +132,10 @@ export function ContactsScreen({ mode }: { mode: Mode }) {
       { label: "Withdrawn", value: n(tally("REVOKED") + tally("OPTED_OUT")), sub: "blocked from messaging", color: "var(--brick)" },
     ]
     : [
-      { label: "Total Supporters", value: n(SUPPORTER_STATS.total), sub: `+${SUPPORTER_STATS.weekDelta} this week`, color: "var(--ink)" },
-      { label: "Opted-in", value: n(SUPPORTER_STATS.optedIn), sub: `${((SUPPORTER_STATS.optedIn / SUPPORTER_STATS.total) * 100).toFixed(1)}% consented`, color: "var(--green-700)" },
-      { label: "Pending consent", value: n(SUPPORTER_STATS.pending), sub: "awaiting reply", color: "var(--amber)" },
-      { label: "Revoked", value: n(SUPPORTER_STATS.revoked), sub: "blocked from messaging", color: "var(--brick)" },
+      { label: "Total Supporters", value: n(supStats.total), sub: `+${supStats.weekDelta} this week`, color: "var(--ink)" },
+      { label: "Opted-in", value: n(supStats.optedIn), sub: `${supStats.total ? ((supStats.optedIn / supStats.total) * 100).toFixed(1) : "0"}% consented`, color: "var(--green-700)" },
+      { label: "Pending consent", value: n(supStats.pending), sub: "awaiting reply", color: "var(--amber)" },
+      { label: "Revoked", value: n(supStats.revoked), sub: "blocked from messaging", color: "var(--brick)" },
     ];
 
   const cols = bulkOn ? "40px 2fr 1.4fr 1.2fr 1fr" : "2fr 1.4fr 1.2fr 1fr";

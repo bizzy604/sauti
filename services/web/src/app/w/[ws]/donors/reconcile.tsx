@@ -4,7 +4,7 @@ import { Modal, Seg } from "@/components/ui";
 import { kes } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import { useStore } from "@/mocks/store";
-import { DONATION_HISTORY, type LedgerRow } from "@/features/donors/ledger";
+import { donationHistory, type LedgerRow } from "@/features/donors/ledger";
 import { matchPayment } from "@/features/donors/actions";
 
 /** Daraja payments with no ledger entry → match to a donor (03 §9.8). Payer is shown as Daraja provides it (masked). */
@@ -19,7 +19,7 @@ export function ReconcileModal({ onClose, onMatched }: { onClose: () => void; on
   const [pick, setPick] = useState("");
   const [newName, setNewName] = useState("");
   const [kind, setKind] = useState<"person" | "organisation">("person");
-  const donors = useMemo(() => [...new Set([...donations, ...DONATION_HISTORY].map((d) => d.donor).filter((d) => d !== "Anonymous"))].sort(), [donations]);
+  const donors = useMemo(() => [...new Set([...donations, ...donationHistory()].map((d) => d.donor).filter((d) => d !== "Anonymous"))].sort(), [donations]);
 
   function confirm(id: string) {
     const donor = mode === "existing" ? pick : newName.trim();
