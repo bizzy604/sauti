@@ -109,6 +109,8 @@ function CreateWizard({ onClose }: { onClose: () => void }) {
   const [area, setArea] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [name, setName] = useState("");
+  /** the suggested name follows position/area until the user types their own */
+  const [nameEdited, setNameEdited] = useState(false);
   const [electionDate, setElectionDate] = useState(() => nextGeneralElection(MOCK_NOW));
   const [resume, setResume] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -127,7 +129,7 @@ function CreateWizard({ onClose }: { onClose: () => void }) {
     if (step === 1) { setStep(2); return; }
     if (!area) return;
     if (step === 2) {
-      if (!name) setName(`${s.workspace.candidateName} — ${area} ${pos.office} ${electionDate.slice(0, 4)}`);
+      if (!nameEdited) setName(`${s.workspace.candidateName} — ${area} ${pos.office} ${electionDate.slice(0, 4)}`);
       setStep(3); return;
     }
     const r = createCampaign({ accountId: s.workspace.accountId, position: pos.key, area, name, electionDate, resumeFrom: resume });
@@ -186,7 +188,7 @@ function CreateWizard({ onClose }: { onClose: () => void }) {
         {step === 3 && pos && area && (
           <>
             <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 14, marginBottom: 16 }}>
-              <Field label="Candidate / campaign name"><input className="input" autoFocus value={name} onChange={(e) => { setName(e.target.value); setError(null); }} placeholder="e.g. Nasike for Kalokol MCA" /></Field>
+              <Field label="Candidate / campaign name"><input className="input" autoFocus value={name} onChange={(e) => { setName(e.target.value); setNameEdited(true); setError(null); }} placeholder="e.g. Nasike for Kalokol MCA" /></Field>
               <Field label="Election date"><input className="input mono" type="date" value={electionDate} onChange={(e) => setElectionDate(e.target.value)} /></Field>
             </div>
             <div className="card" style={{ borderRadius: 13, overflow: "hidden" }}>

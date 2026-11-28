@@ -130,6 +130,7 @@ export function ComplianceSection({ toast }: { toast: (m: string) => void }) {
   const manage = s.can("compliance.manage");
   const queue = s.can("compliance.erasure_queue");
   const [from, setFrom] = useState("2026-06-01");
+  const [erasing, setErasing] = useState<(typeof requests)[number] | null>(null);
   const [to, setTo] = useState(now().toISOString().slice(0, 10));
   const pending = requests.filter((r) => r.status === "PENDING").length;
 
@@ -179,13 +180,26 @@ export function ComplianceSection({ toast }: { toast: (m: string) => void }) {
                   <div className="mono" style={{ fontSize: 11.5, fontWeight: 600, color: done ? "var(--faint)" : d.overdue ? "var(--brick)" : d.msLeft < 4 * 3_600_000 ? "var(--amber-badge-text)" : "var(--green-700)" }}>{done ? "—" : d.label}</div>
                   <div><span className={`badge ${done ? "b-green" : d.overdue ? "b-red" : "b-amber"}`}>{done ? "ERASED" : "PENDING"}</span></div>
                   <div style={{ textAlign: "right" }}>
-                    {!done && <button className="btn btn-ghost" style={{ fontSize: 12, padding: "6px 10px", color: "var(--brick)" }} onClick={() => { markErasureDone(r.id); toast(`${r.requester} erased · phone kept on suppression list`); }}>Erase now</button>}
+                    {!done && <button className="btn btn-ghost" style={{ fontSize: 12, padding: "6px 10px", color: "var(--brick)" }} onClick={() => setErasing(r)}>Erase now</button>}
                   </div>
                 </div>
               );
             })}
           </div>
         </>
+      )}
+      {erasing && (
+        <Modal label="Confirm erasure" onClose={() => setErasing(null)} width={460}>
+          <ModalHead eyebrow="DPA erasure · cannot be undone" title={`Erase ${erasing.requester}?`} onClose={() => setErasing(null)} />
+          <div style={{ padding: "14px 24px 0", display: "flex", flexDirection: "column", gap: 12, fontSize: 13.5, color: "var(--muted)", lineHeight: 1.5 }}>
+            <div>The contact record and all message history for <strong className="mono">{s.phone(erasing.phone)}</strong> are hard-deleted now. This cannot be reversed.</div>
+            <Note tone="info" icon="🔒">The phone number stays on the suppression list so it is never re-imported or messaged again.</Note>
+          </div>
+          <ModalFoot>
+            <button className="btn btn-ghost btn-lg" style={{ flex: 1 }} onClick={() => setErasing(null)}>Keep</button>
+            <button className="btn btn-primary btn-lg" style={{ flex: 1.4 }} onClick={() => { markErasureDone(erasing.id); toast(`${erasing.requester} erased · phone kept on suppression list`); setErasing(null); }}>Erase permanently</button>
+          </ModalFoot>
+        </Modal>
       )}
     </>
   );

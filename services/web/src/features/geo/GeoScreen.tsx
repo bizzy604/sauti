@@ -114,7 +114,8 @@ export function GeoScreen() {
       <div style={{ flex: 1, display: "grid", gridTemplateColumns: "minmax(0,1fr) 372px", minHeight: 0 }}>
         {/* MAP */}
         <section aria-label="Map" style={{ position: "relative", overflow: "hidden", display: "flex", flexDirection: "column", background: "radial-gradient(circle at 40% 30%, #0C4730, #08321F)" }}>
-          <div style={{ position: "absolute", top: 20, left: 24, right: 24, display: "flex", alignItems: "center", gap: 8, zIndex: 5, flexWrap: "wrap" }}>
+          {/* toolbar + breadcrumb sit in normal flow so they stack instead of overlapping when the chips wrap (< 1280 px) */}
+          <div style={{ position: "relative", padding: "20px 24px 0", display: "flex", alignItems: "center", gap: 8, zIndex: 5, flexWrap: "wrap" }}>
             <div className="mono" style={{ fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: "#7FA890", marginRight: 4 }}>Layer</div>
             <div role="group" aria-label="Map layer" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {layers.map((l) => (
@@ -136,7 +137,7 @@ export function GeoScreen() {
             </div>
           )}
 
-          <nav aria-label="Breadcrumb" className="mono" style={{ position: "absolute", top: 58, left: 24, display: "flex", alignItems: "center", gap: 7, zIndex: 5, fontSize: 11, color: "#C7D2C9" }}>
+          <nav aria-label="Breadcrumb" className="mono" style={{ position: "relative", padding: "12px 24px 0", display: "flex", alignItems: "center", gap: 7, zIndex: 5, fontSize: 11, color: "#C7D2C9", flexWrap: "wrap" }}>
             {crumbs.map((c, i) => (
               <span key={c.label} style={{ display: "flex", gap: 7 }}>
                 {c.onClick && !c.current
@@ -147,7 +148,7 @@ export function GeoScreen() {
             ))}
           </nav>
 
-          <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "96px 32px 84px", minHeight: 0 }}>
+          <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px 32px 84px", minHeight: 0 }}>
             {table ? (
               <GeoTable rows={rows} layer={layer} selectedId={selectedId} onActivate={activate} />
             ) : (

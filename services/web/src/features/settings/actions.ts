@@ -67,8 +67,15 @@ export function updateSettings(patch: Partial<State["settings"]>) {
   setState((s) => ({ settings: { ...s.settings, ...patch } }));
 }
 
+/** Completes a DPA erasure: the request is marked DONE and the matching contact is hard-deleted from the list. */
 export function markErasureDone(id: string) {
-  setState((s) => ({ erasureRequests: s.erasureRequests.map((r) => (r.id === id ? { ...r, status: "DONE" as const } : r)) }));
+  setState((s) => {
+    const req = s.erasureRequests.find((r) => r.id === id);
+    return {
+      erasureRequests: s.erasureRequests.map((r) => (r.id === id ? { ...r, status: "DONE" as const } : r)),
+      contacts: req ? s.contacts.filter((c) => c.phone !== req.phone) : s.contacts,
+    };
+  });
 }
 
 export function saveRoute(route: Route) {

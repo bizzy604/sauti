@@ -15,7 +15,10 @@ export function AgentsScreen() {
   const s = useSession();
   const url = useUrlState();
   const agents = useStore((st) => st.agents);
-  const [register, setRegister] = useState<{ ward: string } | null>(null);
+  // `?ward=` (from the candidate briefing's "Assign agents") opens Register prefilled with that ward
+  const wardParam = url.get("ward");
+  const [register, setRegister] = useState<{ ward: string } | null>(() =>
+    wardParam && s.can("agents.write") && WARDS.some((w) => w.name === wardParam) ? { ward: wardParam } : null);
   const [toast, setToast] = useState<string | null>(null);
 
   const roleParam = url.get("role") as AgentRole | null;
@@ -116,9 +119,9 @@ export function AgentsScreen() {
 
       {selected && <AgentDrawer agent={selected} canWrite={canWrite} onClose={() => url.set({ agent: null })} onReassigned={setToast} />}
       {register && (
-        <RegisterModal initialWard={register.ward} onClose={() => setRegister(null)}
-          onOpenExisting={(id) => { setRegister(null); url.set({ agent: id }); }}
-          onDone={(a) => { setRegister(null); url.set({ role: null, q: null, agent: a.id }); setToast(`Invite sent to ${a.name} · USSD PIN by SMS`); }} />
+        <RegisterModal initialWard={register.ward} onClose={() => { setRegister(null); if (wardParam) url.set({ ward: null }); }}
+          onOpenExisting={(id) => { setRegister(null); url.set({ agent: id, ward: null }); }}
+          onDone={(a) => { setRegister(null); url.set({ role: null, q: null, ward: null, agent: a.id }); setToast(`Invite sent to ${a.name} · USSD PIN by SMS`); }} />
       )}
       <Toast msg={toast} onDone={() => setToast(null)} />
     </>
