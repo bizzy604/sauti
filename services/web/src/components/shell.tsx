@@ -8,6 +8,8 @@ import { useStore } from "@/mocks/store";
 import { useSession } from "@/lib/session";
 import { daysToPoll, n } from "@/lib/format";
 import { Icon } from "./icons";
+import { GlobalSearch } from "@/features/search/GlobalSearch";
+import { NotificationsBell } from "@/features/notifications/NotificationsBell";
 
 interface NavItem { key: string; label: string; icon: string; cap: Capability; tab?: boolean }
 const CAMPAIGN_NAV: NavItem[] = [
@@ -72,6 +74,7 @@ function AccountMenu({ onClose }: { onClose: () => void }) {
         <div style={{ fontWeight: 600, fontSize: 13 }}>{s.user.name}</div>
         <div className="mono" style={{ fontSize: 11, color: "var(--faint)" }}>{s.user.email}</div>
       </div>
+      <Link href="/account/profile" className="row" style={{ display: "block", padding: "9px 10px", fontSize: 13, color: "var(--ink)", textDecoration: "none", borderRadius: 7 }}>Profile</Link>
       <Link href="/account/security" className="row" style={{ display: "block", padding: "9px 10px", fontSize: 13, color: "var(--ink)", textDecoration: "none", borderRadius: 7 }}>Security · 2FA · sessions</Link>
       <div style={{ padding: "8px 10px 4px" }} className="eyebrow">Preview as role (dev)</div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 4, padding: "0 8px 8px" }}>
@@ -84,7 +87,11 @@ function AccountMenu({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function AppHeader({ search, actions, tabs = true, title, subtitle, dotColor }: { search?: { placeholder: string; value: string; onChange: (v: string) => void }; actions?: ReactNode; tabs?: boolean; title?: ReactNode; subtitle?: string; dotColor?: string }) {
+/**
+ * Per-route header (03 §4). `search` is a scoped list filter; `globalSearch` shows the global search field
+ * (Overview). Ctrl K opens global search on every screen; the notifications bell is always present.
+ */
+export function AppHeader({ search, globalSearch, actions, tabs = true, title, subtitle, dotColor }: { search?: { placeholder: string; value: string; onChange: (v: string) => void }; globalSearch?: boolean; actions?: ReactNode; tabs?: boolean; title?: ReactNode; subtitle?: string; dotColor?: string }) {
   const s = useSession();
   const w = s.workspace;
   const status = w.status === "ARCHIVED" ? "ARCHIVED · READ-ONLY" : "ACTIVE";
@@ -100,6 +107,8 @@ export function AppHeader({ search, actions, tabs = true, title, subtitle, dotCo
             <input aria-label={search.placeholder} placeholder={search.placeholder} value={search.value} onChange={(e) => search.onChange(e.target.value)} style={{ border: "none", background: "transparent", outline: "none", flex: 1, fontSize: 13, color: "var(--ink)", fontFamily: "var(--font-sans)" }} />
           </label>
         )}
+        <GlobalSearch showField={!!globalSearch && !search} />
+        <NotificationsBell />
         {actions}
       </header>
       {w.status === "ARCHIVED" && (

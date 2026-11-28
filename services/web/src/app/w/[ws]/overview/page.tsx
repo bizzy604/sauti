@@ -59,7 +59,7 @@ function Overview() {
   return (
     <>
       <AppHeader
-        search={{ placeholder: "Search supporters, wards, agents…", value: "", onChange: () => {} }}
+        globalSearch
         actions={<><SmsUnitsPill /><Gate cap="messages.send"><Link href={`${base}/messages`} className="btn btn-primary">＋ Compose</Link></Gate></>}
       />
       <Page>

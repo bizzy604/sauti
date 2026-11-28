@@ -11,23 +11,28 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@sauti/design-tokens": "workspace:*",
+    "@sauti/phone-ke": "workspace:*",
+    "@sauti/provisioning": "workspace:*",
+    "@sauti/rbac": "workspace:*",
+    "@sauti/sms-codec": "workspace:*",
+    "@sauti/ui": "workspace:*",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "@sauti/sms-codec": "workspace:*",
-    "@sauti/phone-ke": "workspace:*",
-    "@sauti/rbac": "workspace:*",
-    "@sauti/ui": "workspace:*",
-    "@sauti/provisioning": "workspace:*",
-    "@sauti/design-tokens": "workspace:*"
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@playwright/test": "1.56.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/pngjs": "6.0.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "pixelmatch": "7.1.0",
+    "pngjs": "7.0.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "3.2.4"
