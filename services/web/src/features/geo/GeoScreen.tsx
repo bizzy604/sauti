@@ -117,7 +117,7 @@ export function GeoScreen() {
 
       <div style={{ flex: 1, display: "grid", ...rg("minmax(0,1fr) 372px", { lg: "1fr" }), minHeight: 0 }}>
         {/* MAP */}
-        <section aria-label="Map" style={{ position: "relative", overflow: "hidden", display: "flex", flexDirection: "column", background: "radial-gradient(circle at 40% 30%, #0C4730, #08321F)" }}>
+        <section aria-label="Map" className="geo-map" style={{ position: "relative", overflow: "hidden", display: "flex", flexDirection: "column", background: "radial-gradient(circle at 40% 30%, #0C4730, #08321F)" }}>
           {/* toolbar + breadcrumb sit in normal flow so they stack instead of overlapping when the chips wrap (< 1280 px) */}
           <div style={{ position: "relative", padding: "20px 24px 0", display: "flex", alignItems: "center", gap: 8, zIndex: 5, flexWrap: "wrap" }}>
             <div className="mono" style={{ fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: "#7FA890", marginRight: 4 }}>Layer</div>

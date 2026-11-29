@@ -1,7 +1,7 @@
 # Page snapshot
 
 ```yaml
-- generic [ref=e1]:
+- generic [active] [ref=e1]:
   - generic [ref=e2]:
     - complementary "Main navigation" [ref=e3]:
       - link "Sauti home" [ref=e4] [cursor=pointer]:
@@ -70,206 +70,179 @@
           - /url: /w/ekusi-senate-2027/donors
       - generic [ref=e64]:
         - generic [ref=e65]:
-          - generic [ref=e66]: New Broadcast
-          - heading "Compose a message" [level=1] [ref=e67]
-        - generic [ref=e68]:
-          - link "WhatsApp templates →" [ref=e69] [cursor=pointer]:
-            - /url: /w/ekusi-senate-2027/messages/templates
-          - generic "Steps" [ref=e70]:
-            - generic [ref=e71]: ●
-            - text: Compose
-            - generic [ref=e72]: →
-            - text: Audience
-            - generic [ref=e73]: →
-            - text: Review
-      - generic [ref=e74]:
-        - generic [ref=e75]:
-          - generic [ref=e76]:
-            - generic [ref=e77]:
-              - generic [ref=e78]: Channel
-              - group "Channel" [ref=e79]:
-                - button "✉ SMS" [pressed] [ref=e80] [cursor=pointer]
-                - button "⬤ WhatsApp" [ref=e81] [cursor=pointer]
-                - button "Both" [ref=e82] [cursor=pointer]
-            - generic [ref=e83]:
-              - generic [ref=e84]:
-                - text: Sender ID ·
-                - combobox "Sender ID" [ref=e85]:
-                  - option "EKUSI2027" [selected]
-                  - option "SAUTI"
-                  - option "LORE4TK · pending CA approval" [disabled]
-              - button "✦ AI assist" [ref=e87] [cursor=pointer]
-            - textbox "Message body" [ref=e88]: "Hujambo {first_name}! Join Senator Ekusi Lore this Saturday at Lodwar Stadium, 10am. Pamoja tunaweza."
-            - generic [ref=e89]:
-              - generic [ref=e90]:
-                - generic [ref=e91]: 123 chars incl. opt-out
-                - generic [ref=e92]: up to 1 SMS part
-                - generic [ref=e93]: GSM-7
-              - generic [ref=e94]: STOP line auto-appended
-            - generic [ref=e95]:
-              - generic [ref=e96]: QUICK FIELDS
-              - 'button "{first_name}" [ref=e97] [cursor=pointer]'
-              - 'button "{ward}" [ref=e98] [cursor=pointer]'
-              - 'button "{candidate}" [ref=e99] [cursor=pointer]'
-          - generic [ref=e100]:
-            - generic [ref=e101]:
-              - heading "Audience" [level=2] [ref=e102]
-              - generic [ref=e103]: 🔒 OPTED-IN ONLY · DPA enforced
-            - button "All opted-in supporters 2,690" [ref=e105] [cursor=pointer]:
-              - text: All opted-in supporters
-              - generic [ref=e106]: 2,690
-            - generic [ref=e107]: Wards · tap to include
-            - generic [ref=e108]:
-              - button "Kalokol 412" [pressed] [ref=e109] [cursor=pointer]:
-                - text: Kalokol
-                - generic [ref=e110]: "412"
-              - button "Lodwar Township 980" [pressed] [ref=e111] [cursor=pointer]:
-                - text: Lodwar Township
-                - generic [ref=e112]: "980"
-              - button "Turkwel 356" [pressed] [ref=e113] [cursor=pointer]:
-                - text: Turkwel
-                - generic [ref=e114]: "356"
-              - button "Kerio Delta 288" [ref=e115] [cursor=pointer]:
-                - text: Kerio Delta
-                - generic [ref=e116]: "288"
-              - button "Kang'atotha 244" [ref=e117] [cursor=pointer]:
-                - text: Kang'atotha
-                - generic [ref=e118]: "244"
-              - button "Lokichar 410" [ref=e119] [cursor=pointer]:
-                - text: Lokichar
-                - generic [ref=e120]: "410"
-            - generic [ref=e121]: Tags
-            - generic [ref=e122]:
-              - button "#activist" [pressed] [ref=e123] [cursor=pointer]
-              - button "#youth" [ref=e124] [cursor=pointer]
-              - button "#women_leader" [ref=e125] [cursor=pointer]
-              - button "#elder" [ref=e126] [cursor=pointer]
-              - button "#canvasser" [ref=e127] [cursor=pointer]
-              - button "#organiser" [ref=e128] [cursor=pointer]
-              - button "#driver" [ref=e129] [cursor=pointer]
-            - generic [ref=e130]:
-              - combobox "Segment" [ref=e131]:
-                - option "Segment…" [selected]
-                - option "Youth · Turkana Central"
-              - button "Save as segment" [ref=e132] [cursor=pointer]
-            - generic [ref=e133]:
-              - generic [ref=e134]:
-                - strong [ref=e135]: "551"
-                - text: SMS-eligible
-              - generic [ref=e136]:
-                - strong [ref=e137]: "269"
-                - text: WhatsApp-eligible
-        - generic [ref=e138]:
-          - region "Estimate" [ref=e139]:
-            - generic [ref=e140]: Estimate
-            - generic [ref=e141]:
-              - generic [ref=e142]: "551"
-              - generic [ref=e143]: recipients
-            - generic [ref=e145]:
-              - generic [ref=e146]:
-                - generic [ref=e147]: Channel
-                - generic [ref=e148]: SMS
-              - generic [ref=e149]:
-                - generic [ref=e150]: SMS parts each
-                - generic [ref=e151]: up to 1
-              - generic [ref=e152]:
-                - generic [ref=e153]: Total segments
-                - generic [ref=e154]: "551"
-              - generic [ref=e155]:
-                - generic [ref=e156]: Estimated cost
-                - generic [ref=e157]: KES 221
-            - generic [ref=e158]:
-              - generic [ref=e159]: Dispatch
-              - group "Dispatch" [ref=e160]:
-                - button "Send now" [pressed] [ref=e161] [cursor=pointer]
-                - button "Schedule" [ref=e162] [cursor=pointer]
-            - button "Review & Send →" [ref=e163] [cursor=pointer]
-            - generic [ref=e164]: Scheduled sends are cancellable up to 5 min before dispatch
-          - generic [ref=e165]:
-            - generic [ref=e166]: Preview · Akiru, Kalokol
-            - generic [ref=e168]:
-              - generic [ref=e169]: EKUSI2027 · now
-              - generic [ref=e170]: Hujambo Akiru! Join Senator Ekusi Lore this Saturday at Lodwar Stadium, 10am. Pamoja tunaweza. STOP? SMS STOP to 20384
-          - generic [ref=e171]:
-            - generic [ref=e172]: Recent Broadcasts
-            - link "Untitled broadcast SENDING 551 sent — delivered SMS" [ref=e173] [cursor=pointer]:
-              - /url: /w/ekusi-senate-2027/messages/brd_101
-              - generic [ref=e174]:
-                - generic [ref=e175]: Untitled broadcast
-                - generic [ref=e176]: SENDING
-              - generic [ref=e177]:
-                - generic [ref=e178]: 551 sent
-                - generic [ref=e179]: — delivered
-                - generic [ref=e180]: SMS
-            - link "Lodwar Stadium rally invite 2d ago 847 sent 99.3% delivered SMS" [ref=e181] [cursor=pointer]:
-              - /url: /w/ekusi-senate-2027/messages/brd_rally
-              - generic [ref=e182]:
-                - generic [ref=e183]: Lodwar Stadium rally invite
-                - generic [ref=e184]: 2d ago
-              - generic [ref=e185]:
-                - generic [ref=e186]: 847 sent
-                - generic [ref=e187]: 99.3% delivered
-                - generic [ref=e188]: SMS
-            - link "Voter registration reminder 6d ago 4,210 sent 96.1% delivered SMS + WA" [ref=e189] [cursor=pointer]:
-              - /url: /w/ekusi-senate-2027/messages/brd_reg
-              - generic [ref=e190]:
-                - generic [ref=e191]: Voter registration reminder
-                - generic [ref=e192]: 6d ago
-              - generic [ref=e193]:
-                - generic [ref=e194]: 4,210 sent
-                - generic [ref=e195]: 96.1% delivered
-                - generic [ref=e196]: SMS + WA
-      - dialog "Confirm before sending" [ref=e198]:
-        - generic [ref=e199]:
-          - generic [ref=e200]:
-            - generic [ref=e201]: Step 3 · Review
-            - generic [ref=e202]: Confirm before sending
-          - button "Close" [ref=e203] [cursor=pointer]: ×
-        - generic [ref=e204]:
-          - generic [ref=e206]:
-            - generic [ref=e207]: EKUSI2027 · now
-            - generic [ref=e208]: Hujambo Akiru! Join Senator Ekusi Lore this Saturday at Lodwar Stadium, 10am. Pamoja tunaweza. STOP? SMS STOP to 20384
-          - generic [ref=e209]:
-            - generic [ref=e210]: Broadcast name (for reports)
-            - textbox "Broadcast name (for reports)" [ref=e211]: Untitled broadcast
-          - generic [ref=e212]:
-            - generic [ref=e213]:
-              - generic [ref=e214]: Channel
-              - generic [ref=e215]: SMS
-            - generic [ref=e216]:
-              - generic [ref=e217]: Sender ID
-              - generic [ref=e218]: EKUSI2027
-            - generic [ref=e219]:
-              - generic [ref=e220]: Recipients
-              - generic [ref=e221]: 551 opted-in
-            - generic [ref=e222]:
-              - generic [ref=e223]: SMS parts each
-              - generic [ref=e224]: up to 1 · GSM-7
-            - generic [ref=e225]:
-              - generic [ref=e226]: Dispatch
-              - generic [ref=e227]:
-                - text: Send immediately
-                - button "Edit" [ref=e228] [cursor=pointer]
-            - generic [ref=e229]:
-              - generic [ref=e230]: Estimated cost
-              - generic [ref=e231]: KES 221
+          - generic [ref=e66]:
+            - generic [ref=e69]: SENDING…
+            - heading "Dispatching your broadcast" [level=1] [ref=e70]
+            - generic [ref=e71]:
+              - strong [ref=e72]: Untitled broadcast
+              - text: · Handing 551 messages to Africa's Talking gateway…
+          - generic [ref=e73]:
+            - link "＋ New message" [ref=e74] [cursor=pointer]:
+              - /url: /w/ekusi-senate-2027/messages
+            - button "Stop remaining" [ref=e75] [cursor=pointer]
+        - generic [ref=e76]:
+          - generic [ref=e77]:
+            - generic [ref=e78]: Handoff to Africa's Talking gateway
+            - generic [ref=e79]: 18%
+          - progressbar "Dispatch progress" [ref=e80]
+        - generic [ref=e82]:
+          - generic [ref=e83]:
+            - generic [ref=e84]: Recipients
+            - generic [ref=e85]: "551"
+            - generic [ref=e86]: opted-in
+          - generic [ref=e87]:
+            - generic [ref=e88]: Delivered
+            - generic [ref=e89]: "97"
+            - generic [ref=e90]: 18% complete
+          - generic [ref=e91]:
+            - generic [ref=e92]: Failed
+            - generic [ref=e93]: "3"
+            - generic [ref=e94]: invalid / unreachable
+        - generic [ref=e95]:
+          - generic [ref=e96]:
+            - generic [ref=e97]:
+              - heading "Per-recipient status" [level=2] [ref=e98]
+              - generic [ref=e99]:
+                - combobox "Filter by status" [ref=e100]:
+                  - option "All" [selected]
+                  - option "Delivered"
+                  - option "Sending"
+                  - option "Queued"
+                  - option "Failed"
+                  - option "Cancelled"
+                - textbox "Search recipients" [ref=e101]:
+                  - /placeholder: Search name or phone
+            - generic [ref=e102]:
+              - generic [ref=e103]: Contact
+              - generic [ref=e104]: Phone
+              - generic [ref=e105]: Status
+              - generic [ref=e106]: Ward
+            - generic [ref=e107]:
+              - generic [ref=e108]: Akiru Lokol
+              - generic [ref=e109]: +254 712 004 118
+              - generic [ref=e111]: Failed
+              - generic [ref=e112]: Kalokol
+            - generic [ref=e113]:
+              - generic [ref=e114]: Ekitela Emaniman
+              - generic [ref=e115]: +254 720 551 902
+              - generic [ref=e117]: Sending
+              - generic [ref=e118]: Kalokol
+            - generic [ref=e119]:
+              - generic [ref=e120]: Joseph Ngikatap
+              - generic [ref=e121]: +254 701 920 334
+              - generic [ref=e123]: Sending
+              - generic [ref=e124]: Turkwel
+            - generic [ref=e125]:
+              - generic [ref=e126]: Asha Akolong
+              - generic [ref=e127]: +254 740 663 215
+              - generic [ref=e129]: Delivered
+              - generic [ref=e130]: Kerio Delta
+            - generic [ref=e131]:
+              - generic [ref=e132]: Peter Lokwawi
+              - generic [ref=e133]: +254 729 305 661
+              - generic [ref=e135]: Sending
+              - generic [ref=e136]: Lokichar
+            - generic [ref=e137]:
+              - generic [ref=e138]: Nasike Churo
+              - generic [ref=e139]: +254 749 596 705
+              - generic [ref=e141]: Sending
+              - generic [ref=e142]: Turkwel
+            - generic [ref=e143]:
+              - generic [ref=e144]: Nakwawi Emaniman
+              - generic [ref=e145]: +254 757 516 046
+              - generic [ref=e147]: Sending
+              - generic [ref=e148]: Kalokol
+            - generic [ref=e149]:
+              - generic [ref=e150]: Ekal Lopeyok
+              - generic [ref=e151]: +254 765 435 387
+              - generic [ref=e153]: Sending
+              - generic [ref=e154]: Lodwar Township
+            - generic [ref=e155]:
+              - generic [ref=e156]: Lotukoi Ewoi
+              - generic [ref=e157]: +254 773 354 728
+              - generic [ref=e159]: Sending
+              - generic [ref=e160]: Turkwel
+            - generic [ref=e161]:
+              - generic [ref=e162]: Joseph Lokol
+              - generic [ref=e163]: +254 781 274 069
+              - generic [ref=e165]: Sending
+              - generic [ref=e166]: Kalokol
+            - generic [ref=e167]:
+              - generic [ref=e168]: Napeyok Nakaye
+              - generic [ref=e169]: +254 789 193 410
+              - generic [ref=e171]: Sending
+              - generic [ref=e172]: Lodwar Township
+            - generic [ref=e173]:
+              - generic [ref=e174]: Akai Lokwawi
+              - generic [ref=e175]: +254 797 112 751
+              - generic [ref=e177]: Delivered
+              - generic [ref=e178]: Turkwel
+            - generic [ref=e179]:
+              - generic [ref=e180]: Asha Nangiro
+              - generic [ref=e181]: +254 715 032 093
+              - generic [ref=e183]: Sending
+              - generic [ref=e184]: Kalokol
+            - generic [ref=e185]:
+              - generic [ref=e186]: Esekon Ekiru
+              - generic [ref=e187]: +254 722 951 434
+              - generic [ref=e189]: Sending
+              - generic [ref=e190]: Lodwar Township
+            - generic [ref=e191]:
+              - generic [ref=e192]: Ebei Akolong
+              - generic [ref=e193]: +254 730 870 775
+              - generic [ref=e195]: Sending
+              - generic [ref=e196]: Turkwel
+            - generic [ref=e197]:
+              - generic [ref=e198]: Peter Erupe
+              - generic [ref=e199]: +254 738 790 116
+              - generic [ref=e201]: Sending
+              - generic [ref=e202]: Kalokol
+            - generic [ref=e203]:
+              - generic [ref=e204]: Lomuria Lomongin
+              - generic [ref=e205]: +254 746 709 457
+              - generic [ref=e207]: Sending
+              - generic [ref=e208]: Lodwar Township
+            - generic [ref=e209]:
+              - generic [ref=e210]: Lokwang Ngikatap
+              - generic [ref=e211]: +254 754 628 798
+              - generic [ref=e213]: Sending
+              - generic [ref=e214]: Turkwel
+            - generic [ref=e215]:
+              - generic [ref=e216]: Grace Lotiir
+              - generic [ref=e217]: +254 762 548 139
+              - generic [ref=e219]: Sending
+              - generic [ref=e220]: Kalokol
+            - generic [ref=e221]:
+              - generic [ref=e222]: Achuka Ekeno
+              - generic [ref=e223]: +254 770 467 480
+              - generic [ref=e225]: Delivered
+              - generic [ref=e226]: Lodwar Township
+            - generic [ref=e227]:
+              - generic [ref=e228]: 551 of 551 recipients
+              - generic [ref=e229]:
+                - button "‹ Prev" [disabled] [ref=e230]
+                - text: 1 / 28
+                - button "Next ›" [ref=e231] [cursor=pointer]
           - generic [ref=e232]:
-            - generic [ref=e233]: 🔒
-            - generic [ref=e234]:
-              - text: All 551 recipients have
-              - strong [ref=e235]: consent_status = OPTED_IN
-              - text: . Revoked and pending contacts are automatically excluded. The opt-out line
-              - generic [ref=e236]: “STOP? SMS STOP to 20384”
-              - text: is appended.
-        - generic [ref=e237]:
-          - button "Back to edit" [ref=e238] [cursor=pointer]
-          - button "Send to 551" [active] [ref=e239] [cursor=pointer]
-  - button "Open Next.js Dev Tools" [ref=e245] [cursor=pointer]:
-    - generic [ref=e248]:
-      - text: Compiling
-      - generic [ref=e249]:
-        - generic [ref=e250]: .
-        - generic [ref=e251]: .
-        - generic [ref=e252]: .
-  - alert [ref=e253]
+            - generic [ref=e233]:
+              - heading "Delivery by ward" [level=2] [ref=e234]
+              - generic [ref=e235]:
+                - generic [ref=e236]: Kalokol
+                - generic [ref=e239]: 17%
+              - generic [ref=e240]:
+                - generic [ref=e241]: Lodwar Township
+                - generic [ref=e244]: 17%
+              - generic [ref=e245]:
+                - generic [ref=e246]: Turkwel
+                - generic [ref=e249]: 17%
+            - generic [ref=e250]:
+              - generic [ref=e251]: Billed
+              - generic [ref=e252]:
+                - generic [ref=e253]: KES 221
+                - generic [ref=e254]: 551 segments
+              - generic [ref=e255]: Wallet balance · 47,657 SMS units
+              - generic [ref=e256]: "Audience · 3 wards · #activist · EKUSI2027"
+  - button "Open Next.js Dev Tools" [ref=e262] [cursor=pointer]:
+    - img [ref=e263]
+  - alert [ref=e266]: Dispatching your broadcast
 ```

@@ -219,3 +219,11 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-sans
   .set-body { padding: 20px !important; }
 }
 @media (max-width: 767px) { .set-body { padding: 16px !important; } }
+
+/* Geo: when the 372px panel stacks under the map (< 1280) the map keeps a usable height */
+@media (max-width: 1279px) { .geo-map { min-height: 560px; } }
+@media (max-width: 767px) { .geo-map { min-height: 460px; } }
+
+/* fieldsets default to min-width: min-content, which pushes forms wider than a phone */
+fieldset { min-width: 0; }
+@media (max-width: 1279px) { .r-detail .r-detail-head { padding-top: 52px !important; border-radius: 0 !important; } }

@@ -271,7 +271,7 @@ export function ContactsScreen({ mode }: { mode: Mode }) {
               <aside className="card r-detail" data-open={detailOpen} aria-label="Contact detail" style={{ overflow: "visible", position: "sticky", top: 96 }}>
                 <button className="r-detail-close" aria-label="Close contact detail" onClick={() => setDetailOpen(false)}
                   style={{ position: "absolute", left: 12, top: 12, zIndex: 2, border: "none", background: "rgba(255,255,255,.14)", color: "var(--cream-2)", width: 30, height: 30, borderRadius: 8, cursor: "pointer", alignItems: "center", justifyContent: "center" }}>×</button>
-                <div style={{ background: "var(--green-900)", padding: "22px 22px 18px", color: "var(--cream-2)", borderRadius: "14px 14px 0 0", position: "relative" }}>
+                <div className="r-detail-head" style={{ background: "var(--green-900)", padding: "22px 22px 18px", color: "var(--cream-2)", borderRadius: "14px 14px 0 0", position: "relative" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
                     <Avatar text={initialsOf(selected)} bg="var(--brick)" fg="var(--cream-2)" size={52} radius={13} />
                     <div style={{ flex: 1, minWidth: 0 }}>

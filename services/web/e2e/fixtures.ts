@@ -12,7 +12,7 @@ export const OFFICE = "office-ekusi-lore";
 export const test = base.extend<{ anonPage: Page }>({
   page: async ({ page, context, baseURL }, use) => {
     await context.addCookies([{ name: "sauti_session", value: "1", url: baseURL! }]);
-    await page.clock.setFixedTime(MOCK_NOW);
+    if (!process.env.E2E_REAL_CLOCK) await page.clock.setFixedTime(MOCK_NOW);
     await use(page);
   },
   anonPage: async ({ browser }, use) => {
@@ -48,8 +48,8 @@ export async function tab(page: Page, label: string) {
   const link = page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: label, exact: true });
   const href = await link.getAttribute("href");
   await link.click();
-  if (href) await page.waitForURL((u) => u.pathname === href, { timeout: 45_000 });
+  if (href) await page.waitForURL((u) => u.pathname === href, { timeout: 90_000 });
 }
 
 /** First paint of a route can include a dev-server compile; allow for it. */
-export const SLOW = { timeout: 45_000 };
+export const SLOW = { timeout: 90_000 };

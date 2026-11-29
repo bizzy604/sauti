@@ -35,7 +35,7 @@ export default function AccountsPage() {
           <StatTile label="Plan revenue / month" value={`KES ${n(mrr)}`} sub="active accounts, invoiced" />
         </div>
 
-        <section className="card" style={{ overflow: "hidden" }}>
+        <section className="card" style={{ overflowX: "auto" }}>
           <div style={{ display: "flex", gap: 10, alignItems: "center", padding: "14px 16px", borderBottom: "1px solid var(--divider-head)", flexWrap: "wrap" }}>
             {FILTERS.map((k) => <button key={k} className="chip chip-sm" aria-pressed={f === k} onClick={() => setF(k)}>{k === "ALL" ? `All ${accounts.length}` : `${k[0]}${k.slice(1).toLowerCase()} ${count(k)}`}</button>)}
             <div style={{ flex: 1 }} />

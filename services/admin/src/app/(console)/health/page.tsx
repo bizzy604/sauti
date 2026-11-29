@@ -23,7 +23,7 @@ export default function HealthPage() {
             </section>
           ))}
         </div>
-        <section className="card" style={{ overflow: "hidden" }}>
+        <section className="card" style={{ overflowX: "auto" }}>
           <div style={{ padding: "14px 18px", borderBottom: "1px solid var(--divider-head)" }}><h2 className="card-title" style={{ margin: 0 }}>Queues</h2></div>
           <table className="tbl">
             <thead><tr><th>Queue</th><th>Depth</th><th>Oldest job</th><th>Workers</th><th>State</th></tr></thead>

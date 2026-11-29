@@ -73,7 +73,7 @@ function Overview({ a }: { a: AdminAccount }) {
   const seats = Math.max(0, ...a.workspaces.map((w) => w.members));
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr", gap: 20, alignItems: "start" }}>
-      <section className="card" style={{ overflow: "hidden" }}>
+      <section className="card" style={{ overflowX: "auto" }}>
         <div style={{ padding: "14px 18px", borderBottom: "1px solid var(--divider-head)" }}><h2 className="card-title" style={{ margin: 0 }}>Workspaces</h2></div>
         {a.workspaces.length === 0 ? (
           <EmptyState title="No workspaces yet" body={a.status === "INVITED" ? "The owner creates the first campaign after accepting the invite." : "The owner hasn't created a campaign yet."} />
@@ -117,7 +117,7 @@ function Usage({ label, used, cap }: { label: string; used: number; cap: number 
 function Invites({ a, toast }: { a: AdminAccount; toast: (m: string) => void }) {
   const invites = useStore((s) => s.invites).filter((v) => v.accountId === a.id);
   return (
-    <section className="card" style={{ overflow: "hidden" }}>
+    <section className="card" style={{ overflowX: "auto" }}>
       <div style={{ padding: "14px 18px", borderBottom: "1px solid var(--divider-head)", display: "flex", alignItems: "center", gap: 12 }}>
         <h2 className="card-title" style={{ margin: 0, flex: 1 }}>Owner invites</h2>
         {a.status === "INVITED" && <button className="btn btn-secondary" onClick={() => { resendInvite(a.id); toast(`New invite sent to ${contact(a.ownerContact)}`); }}>↻ Resend invite</button>}
@@ -209,7 +209,7 @@ function WalletTab({ a, toast }: { a: AdminAccount; toast: (m: string) => void }
           <button className="btn btn-primary" disabled={!amount} onClick={() => { const r = adjustWallet(a.id, cents, reason); if (r.ok) { toast(`${signedKes(cents)} recorded`); setAmount(""); setReason(""); } else setErr(r.error); }}>{amount ? `${dir === "credit" ? "Credit" : "Debit"} KES ${n(Number(amount))}` : "Enter an amount"}</button>
         </section>
       </div>
-      <section className="card" style={{ overflow: "hidden" }}>
+      <section className="card" style={{ overflowX: "auto" }}>
         <div style={{ padding: "14px 18px", borderBottom: "1px solid var(--divider-head)" }}><h2 className="card-title" style={{ margin: 0 }}>Wallet ledger</h2></div>
         {ledger.length === 0 ? <EmptyState title="No wallet movements yet" /> : (
           <table className="tbl">
@@ -227,7 +227,7 @@ function WalletTab({ a, toast }: { a: AdminAccount; toast: (m: string) => void }
 function SenderTab({ a }: { a: AdminAccount }) {
   const rows = useStore((s) => s.senderIds).filter((x) => x.accountId === a.id);
   return (
-    <section className="card" style={{ overflow: "hidden", maxWidth: 900 }}>
+    <section className="card" style={{ overflowX: "auto", maxWidth: 900 }}>
       <div style={{ padding: "14px 18px", borderBottom: "1px solid var(--divider-head)" }}><h2 className="card-title" style={{ margin: 0 }}>Sender IDs</h2><div style={{ fontSize: 12, color: "var(--faint)", marginTop: 3 }}>Decisions are recorded in the cross-account registry (Sender IDs in the sidebar).</div></div>
       {rows.length === 0 ? <EmptyState title="No sender ID requests" body="Messages go out under the shared SAUTI sender until one is approved." /> : (
         <table className="tbl"><thead><tr><th>Sender ID</th><th>Purpose</th><th>Submitted</th><th>CA ref</th><th>Status</th></tr></thead>
@@ -272,7 +272,7 @@ function SupportTab({ a }: { a: AdminAccount }) {
   const rows = useStore((s) => s.accessRequests).filter((r) => r.accountId === a.id);
   return (
     <>
-      <Note tone="info" icon="🔑" style={{ marginBottom: 14 }}>Staff can't see this account's supporter data. Break-glass access is read-only, time-boxed, approved by a second staff member, and the owner is emailed when it starts.</Note>
+      <Note tone="info" icon="🔑" style={{ marginBottom: 14 }}>Staff can&apos;t see this account&apos;s supporter data. Break-glass access is read-only, time-boxed, approved by a second staff member, and the owner is emailed when it starts.</Note>
       <AccessTable rows={rows} />
     </>
   );

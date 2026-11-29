@@ -1,7 +1,7 @@
 # Page snapshot
 
 ```yaml
-- generic [ref=e1]:
+- generic [active] [ref=e1]:
   - generic [ref=e2]:
     - complementary "Main navigation" [ref=e3]:
       - link "Sauti home" [ref=e4] [cursor=pointer]:
@@ -182,9 +182,9 @@
               - generic [ref=e159]: Dispatch
               - group "Dispatch" [ref=e160]:
                 - button "Send now" [ref=e161] [cursor=pointer]
-                - button "Schedule" [active] [pressed] [ref=e162] [cursor=pointer]
+                - button "Schedule" [pressed] [ref=e162] [cursor=pointer]
               - generic [ref=e163]:
-                - text: Tomorrow at 12:00 · EAT
+                - text: Thu Jul 02 at 10:00 · EAT
                 - button "Change" [ref=e164] [cursor=pointer]
             - button "Review & Send →" [ref=e165] [cursor=pointer]
             - generic [ref=e166]: Scheduled sends are cancellable up to 5 min before dispatch
@@ -222,38 +222,57 @@
                 - generic [ref=e196]: 612 sent
                 - generic [ref=e197]: 98.0% delivered
                 - generic [ref=e198]: WhatsApp
-      - dialog "Schedule dispatch" [ref=e200]:
+      - dialog "Confirm before sending" [ref=e200]:
         - generic [ref=e201]:
           - generic [ref=e202]:
-            - generic [ref=e203]: Dispatch
-            - generic [ref=e204]: Schedule dispatch
+            - generic [ref=e203]: Step 3 · Review
+            - generic [ref=e204]: Confirm before sending
           - button "Close" [ref=e205] [cursor=pointer]: ×
-        - generic [ref=e206]: Cancellable up to 5 minutes before send.
-        - generic [ref=e207]:
-          - generic [ref=e208]: Date
-          - generic [ref=e209]:
-            - button "Today" [ref=e210] [cursor=pointer]
-            - button "Tomorrow" [pressed] [ref=e211] [cursor=pointer]
-            - button "Thu Jul 02" [ref=e212] [cursor=pointer]
-            - button "Mon Jul 06" [ref=e213] [cursor=pointer]
-          - generic [ref=e214]: Time
-          - generic [ref=e215]:
-            - button "08:00" [ref=e216] [cursor=pointer]
-            - button "10:00" [ref=e217] [cursor=pointer]
-            - button "12:00" [pressed] [ref=e218] [cursor=pointer]
-            - button "17:00" [ref=e219] [cursor=pointer]
-            - button "19:00" [ref=e220] [cursor=pointer]
+        - generic [ref=e206]:
+          - generic [ref=e208]:
+            - generic [ref=e209]: EKUSI2027 · Thu Jul 02 at 10:00
+            - generic [ref=e210]: Hujambo Akiru! Join Senator Ekusi Lore this Saturday at Lodwar Stadium, 10am. Pamoja tunaweza. STOP? SMS STOP to 20384
+          - generic [ref=e211]:
+            - generic [ref=e212]: Broadcast name (for reports)
+            - textbox "Broadcast name (for reports)" [ref=e213]: Untitled broadcast
+          - generic [ref=e214]:
+            - generic [ref=e215]:
+              - generic [ref=e216]: Channel
+              - generic [ref=e217]: SMS
+            - generic [ref=e218]:
+              - generic [ref=e219]: Sender ID
+              - generic [ref=e220]: EKUSI2027
             - generic [ref=e221]:
-              - text: Custom
-              - textbox "Custom time" [ref=e222]: 12:00
-          - generic [ref=e223]:
-            - text: Will send
-            - strong [ref=e224]: Tomorrow at 12:00
-            - text: · EAT (GMT+3)
-        - generic [ref=e225]:
-          - button "Cancel" [ref=e226] [cursor=pointer]
-          - button "Set schedule" [ref=e227] [cursor=pointer]
-  - button "Open Next.js Dev Tools" [ref=e233] [cursor=pointer]:
-    - img [ref=e234]
-  - alert [ref=e237]
+              - generic [ref=e222]: Recipients
+              - generic [ref=e223]: 551 opted-in
+            - generic [ref=e224]:
+              - generic [ref=e225]: SMS parts each
+              - generic [ref=e226]: up to 1 · GSM-7
+            - generic [ref=e227]:
+              - generic [ref=e228]: Dispatch
+              - generic [ref=e229]:
+                - text: Scheduled · Thu Jul 02 at 10:00
+                - button "Edit" [ref=e230] [cursor=pointer]
+            - generic [ref=e231]:
+              - generic [ref=e232]: Estimated cost
+              - generic [ref=e233]: KES 221
+          - generic [ref=e234]:
+            - generic [ref=e235]: 🔒
+            - generic [ref=e236]:
+              - text: All 551 recipients have
+              - strong [ref=e237]: consent_status = OPTED_IN
+              - text: . Revoked and pending contacts are automatically excluded. The opt-out line
+              - generic [ref=e238]: “STOP? SMS STOP to 20384”
+              - text: is appended.
+        - generic [ref=e239]:
+          - button "Back to edit" [ref=e240] [cursor=pointer]
+          - button "Schedule send" [ref=e241] [cursor=pointer]
+  - button "Open Next.js Dev Tools" [ref=e247] [cursor=pointer]:
+    - generic [ref=e250]:
+      - text: Compiling
+      - generic [ref=e251]:
+        - generic [ref=e252]: .
+        - generic [ref=e253]: .
+        - generic [ref=e254]: .
+  - alert [ref=e255]
 ```

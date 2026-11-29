@@ -17,7 +17,7 @@ export function InvoiceTable({ rows, showAccount }: { rows: Invoice[]; showAccou
   const [toast, setToast] = useState<string | null>(null);
   if (!rows.length) return <section className="card"><EmptyState title="No invoices" body="Generate this month's invoices from the Billing page." /></section>;
   return (
-    <section className="card" style={{ overflow: "hidden" }}>
+    <section className="card" style={{ overflowX: "auto" }}>
       <table className="tbl">
         <thead><tr><th>Invoice</th>{showAccount && <th>Account</th>}<th>Period</th><th style={{ textAlign: "right" }}>Plan fee</th><th style={{ textAlign: "right" }}>SMS on credit</th><th style={{ textAlign: "right" }}>Total</th><th>Due</th><th>Status</th><th /></tr></thead>
         <tbody>

@@ -21,7 +21,7 @@ export default function RequestsPage() {
       <ConsoleHeader title="Data requests" sub="Erasure requests from every workspace. Each must be completed within 24 hours of receipt (DPA 2019, product rule R-6)." />
       <Body>
         <Note tone="info" icon="ℹ" style={{ marginBottom: 16 }}>Campaign owners and managers handle most requests in their own Settings → Compliance. This queue is for requests escalated to Sauti, suspended accounts, and anything nearing its deadline.</Note>
-        <section className="card" style={{ overflow: "hidden" }}>
+        <section className="card" style={{ overflowX: "auto" }}>
           {dsrs.length === 0 ? <EmptyState title="No requests" /> : (
             <table className="tbl">
               <thead><tr><th>Requester</th><th>Workspace</th><th>Received</th><th>Deadline</th><th>Status</th><th /></tr></thead>

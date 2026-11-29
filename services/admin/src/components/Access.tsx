@@ -20,7 +20,7 @@ export function AccessTable({ rows, showAccount }: { rows: AccessRequest[]; show
   const [err, setErr] = useState<string | null>(null);
   if (!rows.length) return <section className="card"><EmptyState title="No support access requests" body="Staff request time-boxed, read-only access here; a second staff member approves it." /></section>;
   return (
-    <section className="card" style={{ overflow: "hidden" }}>
+    <section className="card" style={{ overflowX: "auto" }}>
       {err && <div style={{ padding: "10px 16px 0" }}><Note tone="red" icon="⚠">{err}</Note></div>}
       <table className="tbl">
         <thead><tr><th>Ticket</th>{showAccount && <th>Account</th>}<th>Workspace · scope</th><th>Requested</th><th>Decision</th><th>Status</th><th /></tr></thead>

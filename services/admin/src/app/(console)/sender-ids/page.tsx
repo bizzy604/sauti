@@ -20,7 +20,7 @@ export default function SenderIdsPage() {
     <>
       <ConsoleHeader title="Sender IDs" sub={`${pending.length} waiting on the Communications Authority. CA approval can take several months; campaigns send as SAUTI until then.`} />
       <Body>
-        <section className="card" style={{ overflow: "hidden" }}>
+        <section className="card" style={{ overflowX: "auto" }}>
           {sorted.length === 0 ? <EmptyState title="No sender ID requests" /> : (
             <table className="tbl">
               <thead><tr><th>Sender ID</th><th>Account</th><th>Purpose</th><th>Submitted</th><th>CA ref</th><th>Status</th><th /></tr></thead>

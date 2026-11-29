@@ -27,12 +27,16 @@ Sign in with any `@sauti.co.ke` address, any password and any 6-digit code (`000
 | Account detail | `/accounts/[id]` | overview (metadata + usage vs plan), invites, plan & limits, wallet, sender IDs, audit, suspend |
 | Sender IDs | `/sender-ids` | cross-account registry, record CA decisions with the CA reference |
 | Data requests | `/requests` | cross-tenant erasure queue, 24 h deadline |
+| Access requests | `/access` | break-glass support access: read-only, time-boxed (30 min / 1 h / 4 h), ticket + reason, **four-eyes** (a second staff member approves; the requester can't), owner emailed on approval, live countdown, revoke early, auto-expiry. Request it from an account's header; per-account list in its *Support access* tab |
+| Billing | `/billing` | manual monthly invoices: generate the month's drafts (idempotent, deterministic numbering), send (14-day terms), record payment (M-Pesa / EFT / cheque ref), overdue flag with a *Suspend* shortcut; per-account list in its *Billing* tab |
 | Health | `/health` | gateways and queues |
 | Audit log | `/audit` | every staff action, newest first |
 
 ## Code
 
 - `src/lib/actions.ts`: every console mutation, each writes an audit entry. Stands in for `/v1/admin/...`. Tests: `src/lib/actions.test.ts`.
+- `src/lib/access.ts` (break-glass rules) and `src/lib/billing.ts` (invoice rules): pure, tested in `access.test.ts` / `billing.test.ts`; `src/lib/support.ts` applies them to the store with audit entries.
+- Dev-only **Acting as** switcher (sidebar footer) swaps between two staff identities so one reviewer can demo the four-eyes approval. Production uses the signed-in staff member.
 - `src/mocks/`: fixtures (same frozen clock as the candidate app) and the in-process store.
 - Shared with `services/web`: `@sauti/provisioning` (plans, invite contract), `@sauti/ui` (components), `packages/design-tokens/sauti.css` (tokens).
 

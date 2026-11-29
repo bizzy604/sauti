@@ -8,7 +8,8 @@ test.describe("Messages (03 §9.3)", () => {
 
   test("default draft: 551 recipients, KES 221 (canonical estimate)", async ({ page }) => {
     const estimate = page.getByRole("region", { name: "Estimate" });
-    await expect(estimate.getByText("551", { exact: true })).toBeVisible();
+    // recipients and total segments both read 551 for a 1-part draft
+    await expect(estimate.getByText("551", { exact: true })).toHaveCount(2);
     await expect(estimate.getByText("KES 221")).toBeVisible();
   });
 
@@ -26,16 +27,18 @@ test.describe("Messages (03 §9.3)", () => {
   });
 
   test("schedule → scheduled report → cancel releases nothing billed", async ({ page }) => {
-    await page.getByRole("button", { name: "Schedule", exact: true }).click();
-    await page.getByRole("button", { name: /Review & Send/ }).click();
-    const d = dialog(page);
-    await d.getByRole("button", { name: "Edit" }).click();
+    // choosing "Schedule" opens the picker straight away
+    await page.getByRole("group", { name: "Dispatch" }).getByRole("button", { name: "Schedule", exact: true }).click();
     const picker = dialog(page);
+    await expect(picker.getByText("Schedule dispatch").first()).toBeVisible();
     await expect(picker.getByText("EAT (GMT+3)", { exact: false })).toBeVisible();
     await picker.getByRole("button", { name: "Thu Jul 02" }).click();
     await picker.getByRole("button", { name: "10:00" }).click();
     await picker.getByRole("button", { name: "Set schedule" }).click();
-    await dialog(page).getByRole("button", { name: "Schedule send" }).click();
+    await page.getByRole("button", { name: /Review & Send/ }).click();
+    const review = dialog(page);
+    await expect(review.getByText(/Thu Jul 02 at 10:00/).first()).toBeVisible();
+    await review.getByRole("button", { name: "Schedule send" }).click();
     await expect(page.getByText("Broadcast scheduled")).toBeVisible(SLOW);
     await expect(page.getByText("48,210")).toBeVisible();
     await page.getByRole("main").getByRole("button", { name: "Cancel", exact: true }).click();
@@ -44,7 +47,7 @@ test.describe("Messages (03 §9.3)", () => {
   });
 
   test("AI assist offers variants; Use this + Undo restores the draft", async ({ page }) => {
-    const body = page.getByRole("textbox").first();
+    const body = page.getByLabel("Message body");
     const original = await body.inputValue();
     await page.getByRole("button", { name: /AI assist/ }).click();
     await page.getByRole("button", { name: "Use this" }).first().click();

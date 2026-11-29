@@ -20,7 +20,7 @@ test.describe("Supporters (03 §9.2)", () => {
     await expect(d.getByRole("button", { name: "Confirm the attestation" })).toBeDisabled();
     await d.getByRole("checkbox", { name: "DPA attestation" }).click();
     await d.getByRole("button", { name: "Continue" }).click();
-    await expect(d.getByText("READY", { exact: true })).toBeVisible();
+    await expect(d.getByText("Ready", { exact: true })).toBeVisible();
     await d.getByRole("button", { name: "Import 10 contacts" }).click();
     await expect(d.getByText("10 contacts imported")).toBeVisible();
     await d.getByRole("button", { name: "Done" }).click();
@@ -65,7 +65,7 @@ test.describe("Supporters (03 §9.2)", () => {
 
   test("bulk Message hands the selection to the composer and reports skipped contacts", async ({ page }) => {
     for (const name of ["Akiru Lokol", "Mary Ekomwa", "Grace Ewoi"]) {
-      await page.getByRole("main").getByText(name, { exact: true }).locator("xpath=ancestor::*[.//*[@role='checkbox']][1]").getByRole("checkbox").click();
+      await page.getByRole("row", { name: new RegExp(`^Select ${name}`) }).getByRole("checkbox").click();
     }
     await expect(page.getByText("3 selected")).toBeVisible();
     await page.getByRole("button", { name: /✉ Message/ }).click();
