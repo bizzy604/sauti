@@ -1,0 +1,230 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - complementary "Main navigation" [ref=e3]:
+      - link "Sauti home" [ref=e4] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/overview
+        - text: S
+      - link "Overview" [ref=e5] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/overview
+        - img [ref=e6]
+      - link "Supporters" [ref=e8] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/supporters
+        - img [ref=e9]
+      - link "Messages" [ref=e11] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/messages
+        - img [ref=e12]
+      - link "Field Ops" [ref=e15] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/field-ops
+        - img [ref=e16]
+      - link "Events" [ref=e18] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/events
+        - img [ref=e19]
+      - link "Agents" [ref=e21] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/agents
+        - img [ref=e22]
+      - link "Geo-Intelligence" [ref=e24] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/geo
+        - img [ref=e25]
+      - link "Donors" [ref=e27] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/donors
+        - img [ref=e28]
+      - link "Constituent CRM" [ref=e30] [cursor=pointer]:
+        - /url: /w/office-ekusi-lore/crm
+        - img [ref=e31]
+      - link "Settings" [ref=e33] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/settings
+        - img [ref=e34]
+      - button "Account menu" [ref=e37] [cursor=pointer]: AL
+    - main [ref=e38]:
+      - generic [ref=e39]:
+        - button "Ekusi Lore — Senate 2027 TURKANA COUNTY · ACTIVE · 408 DAYS TO POLL ⌄" [ref=e41] [cursor=pointer]:
+          - generic [ref=e43]:
+            - generic [ref=e44]: Ekusi Lore — Senate 2027
+            - generic [ref=e45]: TURKANA COUNTY · ACTIVE · 408 DAYS TO POLL
+          - generic [ref=e46]: ⌄
+        - button "Notifications, 4 unread" [ref=e48] [cursor=pointer]:
+          - img [ref=e49]
+          - generic [ref=e51]: "4"
+        - generic [ref=e52]:
+          - generic [ref=e53]: 48,210
+          - generic [ref=e54]: SMS UNITS
+      - navigation "Sections" [ref=e55]:
+        - link "Overview" [ref=e56] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/overview
+        - link "Supporters" [ref=e57] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/supporters
+        - link "Messages" [ref=e58] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/messages
+        - link "Field Ops" [ref=e59] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/field-ops
+        - link "Events" [ref=e60] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/events
+        - link "Agents" [ref=e61] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/agents
+        - link "Geo-Intelligence" [ref=e62] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/geo
+        - link "Donors" [ref=e63] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/donors
+      - generic [ref=e64]:
+        - generic [ref=e65]:
+          - generic [ref=e66]: New Broadcast
+          - heading "Compose a message" [level=1] [ref=e67]
+        - generic [ref=e68]:
+          - link "WhatsApp templates →" [ref=e69] [cursor=pointer]:
+            - /url: /w/ekusi-senate-2027/messages/templates
+          - generic "Steps" [ref=e70]:
+            - generic [ref=e71]: ●
+            - text: Compose
+            - generic [ref=e72]: →
+            - text: Audience
+            - generic [ref=e73]: →
+            - text: Review
+      - generic [ref=e74]:
+        - generic [ref=e75]:
+          - generic [ref=e76]:
+            - generic [ref=e77]:
+              - generic [ref=e78]: Channel
+              - group "Channel" [ref=e79]:
+                - button "✉ SMS" [pressed] [ref=e80] [cursor=pointer]
+                - button "⬤ WhatsApp" [ref=e81] [cursor=pointer]
+                - button "Both" [ref=e82] [cursor=pointer]
+            - generic [ref=e83]:
+              - generic [ref=e84]:
+                - text: Sender ID ·
+                - combobox "Sender ID" [ref=e85]:
+                  - option "EKUSI2027" [selected]
+                  - option "SAUTI"
+                  - option "LORE4TK · pending CA approval" [disabled]
+              - button "✦ AI assist" [ref=e87] [cursor=pointer]
+            - textbox "Message body" [ref=e88]: "Hujambo {first_name}! Join Senator Ekusi Lore this Saturday at Lodwar Stadium, 10am. Pamoja tunaweza."
+            - generic [ref=e89]:
+              - generic [ref=e90]:
+                - generic [ref=e91]: 123 chars incl. opt-out
+                - generic [ref=e92]: up to 1 SMS part
+                - generic [ref=e93]: GSM-7
+              - generic [ref=e94]: STOP line auto-appended
+            - generic [ref=e95]:
+              - generic [ref=e96]: QUICK FIELDS
+              - 'button "{first_name}" [ref=e97] [cursor=pointer]'
+              - 'button "{ward}" [ref=e98] [cursor=pointer]'
+              - 'button "{candidate}" [ref=e99] [cursor=pointer]'
+          - generic [ref=e100]:
+            - generic [ref=e101]:
+              - heading "Audience" [level=2] [ref=e102]
+              - generic [ref=e103]: 🔒 OPTED-IN ONLY · DPA enforced
+            - button "All opted-in supporters 2,690" [ref=e105] [cursor=pointer]:
+              - text: All opted-in supporters
+              - generic [ref=e106]: 2,690
+            - generic [ref=e107]: Wards · tap to include
+            - generic [ref=e108]:
+              - button "Kalokol 412" [pressed] [ref=e109] [cursor=pointer]:
+                - text: Kalokol
+                - generic [ref=e110]: "412"
+              - button "Lodwar Township 980" [pressed] [ref=e111] [cursor=pointer]:
+                - text: Lodwar Township
+                - generic [ref=e112]: "980"
+              - button "Turkwel 356" [pressed] [ref=e113] [cursor=pointer]:
+                - text: Turkwel
+                - generic [ref=e114]: "356"
+              - button "Kerio Delta 288" [ref=e115] [cursor=pointer]:
+                - text: Kerio Delta
+                - generic [ref=e116]: "288"
+              - button "Kang'atotha 244" [ref=e117] [cursor=pointer]:
+                - text: Kang'atotha
+                - generic [ref=e118]: "244"
+              - button "Lokichar 410" [ref=e119] [cursor=pointer]:
+                - text: Lokichar
+                - generic [ref=e120]: "410"
+            - generic [ref=e121]: Tags
+            - generic [ref=e122]:
+              - button "#activist" [pressed] [ref=e123] [cursor=pointer]
+              - button "#youth" [ref=e124] [cursor=pointer]
+              - button "#women_leader" [ref=e125] [cursor=pointer]
+              - button "#elder" [ref=e126] [cursor=pointer]
+              - button "#canvasser" [ref=e127] [cursor=pointer]
+              - button "#organiser" [ref=e128] [cursor=pointer]
+              - button "#driver" [ref=e129] [cursor=pointer]
+            - generic [ref=e130]:
+              - combobox "Segment" [ref=e131]:
+                - option "Segment…" [selected]
+                - option "Youth · Turkana Central"
+              - button "Save as segment" [ref=e132] [cursor=pointer]
+            - generic [ref=e133]:
+              - generic [ref=e134]:
+                - strong [ref=e135]: "551"
+                - text: SMS-eligible
+              - generic [ref=e136]:
+                - strong [ref=e137]: "269"
+                - text: WhatsApp-eligible
+        - generic [ref=e138]:
+          - region "Estimate" [ref=e139]:
+            - generic [ref=e140]: Estimate
+            - generic [ref=e141]:
+              - generic [ref=e142]: "551"
+              - generic [ref=e143]: recipients
+            - generic [ref=e145]:
+              - generic [ref=e146]:
+                - generic [ref=e147]: Channel
+                - generic [ref=e148]: SMS
+              - generic [ref=e149]:
+                - generic [ref=e150]: SMS parts each
+                - generic [ref=e151]: up to 1
+              - generic [ref=e152]:
+                - generic [ref=e153]: Total segments
+                - generic [ref=e154]: "551"
+              - generic [ref=e155]:
+                - generic [ref=e156]: Estimated cost
+                - generic [ref=e157]: KES 221
+            - generic [ref=e158]:
+              - generic [ref=e159]: Dispatch
+              - group "Dispatch" [ref=e160]:
+                - button "Send now" [pressed] [ref=e161] [cursor=pointer]
+                - button "Schedule" [ref=e162] [cursor=pointer]
+            - button "Review & Send →" [ref=e163] [cursor=pointer]
+            - generic [ref=e164]: Scheduled sends are cancellable up to 5 min before dispatch
+          - generic [ref=e165]:
+            - generic [ref=e166]: Preview · Akiru, Kalokol
+            - generic [ref=e168]:
+              - generic [ref=e169]: EKUSI2027 · now
+              - generic [ref=e170]: Hujambo Akiru! Join Senator Ekusi Lore this Saturday at Lodwar Stadium, 10am. Pamoja tunaweza. STOP? SMS STOP to 20384
+          - generic [ref=e171]:
+            - generic [ref=e172]: Recent Broadcasts
+            - link "Lodwar Stadium rally invite 2d ago 847 sent 99.3% delivered SMS" [ref=e173] [cursor=pointer]:
+              - /url: /w/ekusi-senate-2027/messages/brd_rally
+              - generic [ref=e174]:
+                - generic [ref=e175]: Lodwar Stadium rally invite
+                - generic [ref=e176]: 2d ago
+              - generic [ref=e177]:
+                - generic [ref=e178]: 847 sent
+                - generic [ref=e179]: 99.3% delivered
+                - generic [ref=e180]: SMS
+            - link "Voter registration reminder 6d ago 4,210 sent 96.1% delivered SMS + WA" [ref=e181] [cursor=pointer]:
+              - /url: /w/ekusi-senate-2027/messages/brd_reg
+              - generic [ref=e182]:
+                - generic [ref=e183]: Voter registration reminder
+                - generic [ref=e184]: 6d ago
+              - generic [ref=e185]:
+                - generic [ref=e186]: 4,210 sent
+                - generic [ref=e187]: 96.1% delivered
+                - generic [ref=e188]: SMS + WA
+            - link "Kalokol baraza notice 19 Jun ago 612 sent 98.0% delivered WhatsApp" [ref=e189] [cursor=pointer]:
+              - /url: /w/ekusi-senate-2027/messages/brd_kalokol
+              - generic [ref=e190]:
+                - generic [ref=e191]: Kalokol baraza notice
+                - generic [ref=e192]: 19 Jun ago
+              - generic [ref=e193]:
+                - generic [ref=e194]: 612 sent
+                - generic [ref=e195]: 98.0% delivered
+                - generic [ref=e196]: WhatsApp
+  - button "Open Next.js Dev Tools" [ref=e202] [cursor=pointer]:
+    - generic [ref=e205]:
+      - text: Compiling
+      - generic [ref=e206]:
+        - generic [ref=e207]: .
+        - generic [ref=e208]: .
+        - generic [ref=e209]: .
+  - alert [ref=e210]
+```

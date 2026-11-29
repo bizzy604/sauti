@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg } from "@sauti/ui";
 /** Broadcast composer (03 §9.3, prototype "Sauti Messages.dc.html" compose view). */
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -153,7 +154,7 @@ export function Composer() {
         </div>
       </div>
 
-      <div style={{ padding: "20px 32px 40px", display: "grid", gridTemplateColumns: "minmax(0,1.5fr) minmax(320px,1fr)", gap: 22, alignItems: "start", maxWidth: 1620, width: "100%" }}>
+      <div style={{ padding: "20px 32px 40px", display: "grid", ...rg("minmax(0,1.5fr) minmax(320px,1fr)", { lg: "1fr" }), gap: 22, alignItems: "start", maxWidth: 1620, width: "100%" }}>
         {/* LEFT */}
         <div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
           <section className="card" style={{ padding: "20px 22px" }}>

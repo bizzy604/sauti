@@ -136,3 +136,86 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-sans
 .toggle span { width: 18px; height: 18px; border-radius: 50%; background: #fff; }
 
 :focus-visible { outline: 2px solid var(--green-700); outline-offset: 2px; }
+
+/* ===== Responsive layer (03 §4): ≥1280 design · 1024–1279 one column + panels as drawers · 768–1023 rail + scrolling tabs · <768 bottom nav, sheets ===== */
+/* Grids: inline style sets --cols (desktop) and optionally --cols-lg (≤1279), --cols-md (≤1023), --cols-sm (≤767, default 1fr). */
+.r-grid { display: grid; grid-template-columns: var(--cols); }
+@media (max-width: 1279px) { .r-grid { grid-template-columns: var(--cols-lg, var(--cols)); } }
+@media (max-width: 1023px) { .r-grid { grid-template-columns: var(--cols-md, var(--cols-lg, var(--cols))); } }
+@media (max-width: 767px) { .r-grid { grid-template-columns: var(--cols-sm, 1fr); } }
+
+/* Table-like rows: below 768 the block scrolls sideways instead of squashing (rows keep their columns). */
+@media (max-width: 767px) {
+  .r-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .r-scroll > * { min-width: var(--minw, 640px); }
+}
+
+/* Detail panels (Supporters detail, CRM issue): sticky column ≥1280, slide-in drawer below when opened. */
+.r-detail-close { display: none; }
+@media (max-width: 1279px) {
+  .r-detail { position: fixed !important; top: 0 !important; right: 0; bottom: 0; width: min(440px, 100%) !important; max-height: none !important; z-index: 55; overflow-y: auto !important; transform: translateX(105%); transition: transform .22s ease-out; box-shadow: var(--shadow-modal); border-radius: 0 !important; background: var(--paper); }
+  .r-detail[data-open="true"] { transform: none; }
+  .r-detail-scrim { position: fixed; inset: 0; background: var(--overlay); z-index: 54; }
+  .r-detail-close { display: inline-flex; }
+}
+@media (min-width: 1280px) { .r-detail-scrim { display: none; } }
+@media (prefers-reduced-motion: reduce) { .r-detail { transition: none; } }
+
+/* Visibility helpers */
+@media (max-width: 767px) { .hide-sm { display: none !important; } }
+@media (min-width: 768px) { .show-sm { display: none !important; } }
+@media (max-width: 1023px) { .hide-md { display: none !important; } }
+
+/* Page padding + header */
+.r-page { padding: 24px 32px 40px; }
+@media (max-width: 1023px) { .r-page { padding: 20px 20px 32px !important; } }
+@media (max-width: 767px) {
+  .r-page { padding: 16px 16px 24px !important; }
+  .app-main { padding-bottom: 72px; }
+  .app-header { padding: 12px 16px !important; gap: 10px !important; flex-wrap: wrap; }
+  .app-header .hdr-search { display: none !important; }
+  .app-header .hdr-title { font-size: 15px !important; }
+  .app-header .hdr-sub { font-size: 9px !important; white-space: normal; }
+  .app-header .hdr-switch { max-width: calc(100vw - 150px); }
+  .app-header .btn { padding: 8px 11px; font-size: 12px; }
+  .app-tabs { padding: 0 16px !important; gap: 20px !important; }
+  .h1 { font-size: 22px; }
+}
+.hdr-switch { min-width: 0; }
+.hdr-title, .hdr-sub { overflow: hidden; text-overflow: ellipsis; }
+
+/* Bottom nav (<768) */
+.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; background: var(--card); border-top: 1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.bottom-nav a, .bottom-nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; border: none; background: none; color: var(--faint-deco); font-size: 10.5px; font-family: var(--font-sans); text-decoration: none; cursor: pointer; border-radius: 9px; }
+.bottom-nav [aria-current="page"] { color: var(--green-900); font-weight: 700; }
+
+/* Modals and drawers become full-screen sheets on phones */
+@media (max-width: 767px) {
+  .overlay { padding: 0; align-items: stretch; }
+  .modal { width: 100% !important; max-width: 100% !important; max-height: 100% !important; height: 100%; border-radius: 0; }
+  .drawer { width: 100% !important; }
+  .toast { bottom: 84px; max-width: calc(100vw - 32px); }
+}
+
+/* Any element whose inline style sets --cols (via `cols()` in @sauti/ui) gets the responsive template. */
+[style*="--cols"] { grid-template-columns: var(--cols); }
+@media (max-width: 1279px) { [style*="--cols"] { grid-template-columns: var(--cols-lg, var(--cols)); } }
+@media (max-width: 1023px) { [style*="--cols"] { grid-template-columns: var(--cols-md, var(--cols-lg, var(--cols))); } }
+@media (max-width: 767px) {
+  [style*="--cols"] { grid-template-columns: var(--cols-sm, 1fr); }
+  /* rows that keep their columns on phones scroll inside an .r-x container */
+  [style*="--minw"] { min-width: var(--minw); }
+  .r-x { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 767px) {
+  /* a card holding fixed-column rows scrolls sideways instead of clipping or widening the page */
+  .card:has([style*="--minw"]) { overflow-x: auto !important; }
+}
+
+/* Settings: sub-nav becomes a horizontal strip below 1024; body padding tightens */
+@media (max-width: 1023px) {
+  .set-nav { flex-direction: row !important; overflow-x: auto; border-right: none !important; border-bottom: 1px solid var(--border); padding: 8px 12px !important; }
+  .set-nav a { white-space: nowrap; }
+  .set-body { padding: 20px !important; }
+}
+@media (max-width: 767px) { .set-body { padding: 16px !important; } }

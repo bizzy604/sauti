@@ -1,24 +1,33 @@
 "use client";
-import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useParams, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { PLANS, type PlanKey } from "@sauti/provisioning";
 import { Bar, EmptyState, Field, Modal, ModalFoot, ModalHead, Note, Seg, StatTile, Toast } from "@sauti/ui";
 import { Body, ConsoleHeader } from "@/components/shell";
 import { AuditTable } from "@/components/AuditTable";
+import { AccessTable, RequestAccessModal } from "@/components/Access";
+import { InvoiceTable } from "@/components/Invoices";
 import { CANDIDATE_APP_URL, type AdminAccount } from "@/mocks/fixtures";
 import { useStore } from "@/mocks/store";
 import { adjustWallet, applyTopup, changePlan, inviteUrl, limitsOf, markInviteAccepted, resendInvite, revokeInvite, setSuspended } from "@/lib/actions";
 import { contact, date, kes, n, rel, signedKes, STATUS_BADGE } from "@/lib/format";
 
-const TABS = ["Overview", "Invites", "Plan & limits", "Wallet", "Sender IDs", "Audit"] as const;
+const TABS = ["Overview", "Invites", "Plan & limits", "Wallet", "Billing", "Sender IDs", "Support access", "Audit"] as const;
 type Tab = (typeof TABS)[number];
 
-export default function AccountPage() {
+export default function AccountPageRoute() {
+  return <Suspense><AccountPage /></Suspense>;
+}
+
+function AccountPage() {
   const { id } = useParams<{ id: string }>();
+  const sp = useSearchParams();
   const a = useStore((s) => s.accounts.find((x) => x.id === id));
   const [tab, setTab] = useState<Tab>("Overview");
   const [toast, setToast] = useState<string | null>(null);
-  const [suspend, setSuspend] = useState(false);
+  // `?suspend=1` comes from the Billing page's overdue shortcut
+  const [suspend, setSuspend] = useState(() => sp.get("suspend") === "1");
+  const [access, setAccess] = useState(false);
 
   if (!a) {
     return (<><ConsoleHeader title="Account not found" back={{ href: "/accounts", label: "Accounts" }} /><Body><EmptyState title="No such account" body={`There is no account with id ${id}.`} /></Body></>);
@@ -29,7 +38,10 @@ export default function AccountPage() {
       <ConsoleHeader back={{ href: "/accounts", label: "Accounts" }}
         title={<span style={{ display: "inline-flex", alignItems: "center", gap: 12 }}>{a.name} <span className={`badge ${STATUS_BADGE[a.status]}`}>{a.status}</span></span>}
         sub={`${a.kind === "CANDIDATE" ? "Candidate" : "Organisation"} · ${PLANS[a.plan].label} plan · owner ${a.ownerName} (${contact(a.ownerContact)}) · since ${date(a.createdAt)}`}
-        actions={<button className={`btn ${suspended ? "btn-confirm" : "btn-ghost"}`} style={suspended ? undefined : { color: "var(--brick)" }} onClick={() => setSuspend(true)}>{suspended ? "Reactivate account" : "Suspend account"}</button>} />
+        actions={<>
+          <button className="btn btn-secondary" onClick={() => setAccess(true)}>🔑 Request support access</button>
+          <button className={`btn ${suspended ? "btn-confirm" : "btn-ghost"}`} style={suspended ? undefined : { color: "var(--brick)" }} onClick={() => setSuspend(true)}>{suspended ? "Reactivate account" : "Suspend account"}</button>
+        </>} />
       <nav aria-label="Account sections" style={{ display: "flex", gap: 26, padding: "0 32px", borderBottom: "1px solid var(--border)", background: "var(--card)", fontSize: 13.5 }}>
         {TABS.map((t) => (
           <button key={t} onClick={() => setTab(t)} aria-current={tab === t ? "page" : undefined}
@@ -42,9 +54,12 @@ export default function AccountPage() {
         {tab === "Invites" && <Invites a={a} toast={setToast} />}
         {tab === "Plan & limits" && <PlanTab a={a} toast={setToast} />}
         {tab === "Wallet" && <WalletTab a={a} toast={setToast} />}
+        {tab === "Billing" && <BillingTab a={a} />}
         {tab === "Sender IDs" && <SenderTab a={a} />}
+        {tab === "Support access" && <SupportTab a={a} />}
         {tab === "Audit" && <AuditTab a={a} />}
       </Body>
+      {access && <RequestAccessModal account={a} onClose={() => setAccess(false)} done={(m) => { setAccess(false); setTab("Support access"); setToast(m); }} />}
       {suspend && <SuspendModal a={a} onClose={() => setSuspend(false)} done={(m) => { setSuspend(false); setToast(m); }} />}
       <Toast msg={toast} onDone={() => setToast(null)} />
     </>
@@ -245,5 +260,20 @@ function SuspendModal({ a, onClose, done }: { a: AdminAccount; onClose: () => vo
         <button className={`btn ${suspending ? "btn-primary" : "btn-confirm"} btn-lg`} style={{ flex: 1.4 }} onClick={() => { const r = setSuspended(a.id, suspending, reason); if (r.ok) done(suspending ? `${a.name} suspended` : `${a.name} reactivated`); else setErr(r.error); }}>{suspending ? "Suspend" : "Reactivate"}</button>
       </ModalFoot>
     </Modal>
+  );
+}
+
+function BillingTab({ a }: { a: AdminAccount }) {
+  const rows = useStore((s) => s.invoices).filter((i) => i.accountId === a.id).sort((x, y) => y.number.localeCompare(x.number));
+  return <InvoiceTable rows={rows} />;
+}
+
+function SupportTab({ a }: { a: AdminAccount }) {
+  const rows = useStore((s) => s.accessRequests).filter((r) => r.accountId === a.id);
+  return (
+    <>
+      <Note tone="info" icon="🔑" style={{ marginBottom: 14 }}>Staff can't see this account's supporter data. Break-glass access is read-only, time-boxed, approved by a second staff member, and the owner is emailed when it starts.</Note>
+      <AccessTable rows={rows} />
+    </>
   );
 }

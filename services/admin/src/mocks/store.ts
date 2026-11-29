@@ -14,12 +14,20 @@ export interface State {
   senderIds: F.SenderIdRequest[];
   dsrs: F.Dsr[];
   audit: F.AuditEntry[];
+  accessRequests: F.AccessRequest[];
+  invoices: F.Invoice[];
+  /** dev-only "Acting as" staff identity (four-eyes demo); production uses the signed-in staff member */
+  actingStaffId: string;
 }
 
 const initial = (): State => ({
   accounts: structuredClone(F.ACCOUNTS), invites: structuredClone(F.INVITES), ledger: structuredClone(F.LEDGER),
   topups: structuredClone(F.TOPUPS), senderIds: structuredClone(F.SENDER_IDS), dsrs: structuredClone(F.DSRS), audit: structuredClone(F.AUDIT),
+  accessRequests: structuredClone(F.ACCESS_REQUESTS), invoices: structuredClone(F.INVOICES), actingStaffId: F.STAFF.id,
 });
+
+/** The staff member performing actions right now. */
+export const actingStaff = () => F.STAFF_MEMBERS.find((m) => m.id === state.actingStaffId) ?? F.STAFF;
 
 let state: State = initial();
 const listeners = new Set<() => void>();

@@ -1,0 +1,328 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - complementary "Main navigation" [ref=e3]:
+      - link "Sauti home" [ref=e4] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/overview
+        - text: S
+      - link "Overview" [ref=e5] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/overview
+        - img [ref=e6]
+      - link "Supporters" [ref=e8] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/supporters
+        - img [ref=e9]
+      - link "Messages" [ref=e12] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/messages
+        - img [ref=e13]
+      - link "Field Ops" [ref=e15] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/field-ops
+        - img [ref=e16]
+      - link "Events" [ref=e18] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/events
+        - img [ref=e19]
+      - link "Agents" [ref=e21] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/agents
+        - img [ref=e22]
+      - link "Geo-Intelligence" [ref=e24] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/geo
+        - img [ref=e25]
+      - link "Donors" [ref=e27] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/donors
+        - img [ref=e28]
+      - link "Constituent CRM" [ref=e30] [cursor=pointer]:
+        - /url: /w/office-ekusi-lore/crm
+        - img [ref=e31]
+      - link "Settings" [ref=e33] [cursor=pointer]:
+        - /url: /w/ekusi-senate-2027/settings
+        - img [ref=e34]
+      - button "Account menu" [ref=e37] [cursor=pointer]: AL
+    - main [ref=e38]:
+      - generic [ref=e39]:
+        - button "Ekusi Lore — Senate 2027 TURKANA COUNTY · ACTIVE · 408 DAYS TO POLL ⌄" [ref=e41] [cursor=pointer]:
+          - generic [ref=e43]:
+            - generic [ref=e44]: Ekusi Lore — Senate 2027
+            - generic [ref=e45]: TURKANA COUNTY · ACTIVE · 408 DAYS TO POLL
+          - generic [ref=e46]: ⌄
+        - generic [ref=e47]:
+          - generic [ref=e48]: ⌕
+          - textbox "Search supporters by name or phone…" [ref=e49]
+        - button "Notifications, 4 unread" [ref=e51] [cursor=pointer]:
+          - img [ref=e52]
+          - generic [ref=e54]: "4"
+        - button "↑ Import CSV" [ref=e55] [cursor=pointer]
+        - button "＋ Add Contact" [ref=e56] [cursor=pointer]
+      - navigation "Sections" [ref=e57]:
+        - link "Overview" [ref=e58] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/overview
+        - link "Supporters" [ref=e59] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/supporters
+        - link "Messages" [ref=e60] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/messages
+        - link "Field Ops" [ref=e61] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/field-ops
+        - link "Events" [ref=e62] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/events
+        - link "Agents" [ref=e63] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/agents
+        - link "Geo-Intelligence" [ref=e64] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/geo
+        - link "Donors" [ref=e65] [cursor=pointer]:
+          - /url: /w/ekusi-senate-2027/donors
+      - generic [ref=e66]:
+        - generic [ref=e67]:
+          - generic [ref=e68]:
+            - generic [ref=e69]: Total Supporters
+            - generic [ref=e70]: 12,400
+            - generic [ref=e71]: +318 this week
+          - generic [ref=e72]:
+            - generic [ref=e73]: Opted-in
+            - generic [ref=e74]: 11,210
+            - generic [ref=e75]: 90.4% consented
+          - generic [ref=e76]:
+            - generic [ref=e77]: Pending consent
+            - generic [ref=e78]: "960"
+            - generic [ref=e79]: awaiting reply
+          - generic [ref=e80]:
+            - generic [ref=e81]: Revoked
+            - generic [ref=e82]: "230"
+            - generic [ref=e83]: blocked from messaging
+        - generic [ref=e84]:
+          - region "Supporters" [ref=e85]:
+            - generic [ref=e86]:
+              - generic [ref=e87]: CONSENT
+              - button "All 8" [pressed] [ref=e88] [cursor=pointer]:
+                - text: All
+                - generic [ref=e89]: "8"
+              - button "Opted-in 5" [ref=e90] [cursor=pointer]:
+                - text: Opted-in
+                - generic [ref=e91]: "5"
+              - button "Pending 2" [ref=e92] [cursor=pointer]:
+                - text: Pending
+                - generic [ref=e93]: "2"
+              - button "Revoked 1" [ref=e94] [cursor=pointer]:
+                - text: Revoked
+                - generic [ref=e95]: "1"
+              - combobox "Filter by tag" [ref=e96] [cursor=pointer]:
+                - 'option "Tag: any" [selected]'
+                - option "activist"
+                - option "canvasser"
+                - option "driver"
+                - option "elder"
+                - option "inactive"
+                - option "new"
+                - option "organiser"
+                - option "women_leader"
+                - option "youth"
+              - combobox "Filter by ward" [ref=e97] [cursor=pointer]:
+                - 'option "Ward: any" [selected]'
+                - option "Kalokol"
+                - option "Kang'atotha"
+                - option "Kerio Delta"
+                - option "Lodwar Township"
+                - option "Lokichar"
+                - option "Turkwel"
+              - generic [ref=e98]: 8 shown
+            - row "Select all 8 shown Contact Phone Ward Consent" [ref=e99]:
+              - checkbox "Select all 8 shown" [ref=e101] [cursor=pointer]
+              - generic [ref=e102]: Contact
+              - generic [ref=e103]: Phone
+              - generic [ref=e104]: Ward
+              - generic [ref=e105]: Consent
+            - row "Select Akiru Lokol AL Akiru Lokol activist · youth +254 712 004 118 Kalokol OPTED_IN" [selected] [ref=e106] [cursor=pointer]:
+              - checkbox "Select Akiru Lokol" [ref=e108]
+              - generic [ref=e109]:
+                - generic [ref=e110]: AL
+                - generic [ref=e111]:
+                  - generic [ref=e112]: Akiru Lokol
+                  - generic [ref=e113]: activist · youth
+              - generic [ref=e114]: +254 712 004 118
+              - generic [ref=e115]: Kalokol
+              - generic [ref=e117]: OPTED_IN
+            - row "Select Ekitela Emaniman EE Ekitela Emaniman canvasser +254 720 551 902 Kalokol OPTED_IN" [ref=e118] [cursor=pointer]:
+              - checkbox "Select Ekitela Emaniman" [ref=e120]
+              - generic [ref=e121]:
+                - generic [ref=e122]: EE
+                - generic [ref=e123]:
+                  - generic [ref=e124]: Ekitela Emaniman
+                  - generic [ref=e125]: canvasser
+              - generic [ref=e126]: +254 720 551 902
+              - generic [ref=e127]: Kalokol
+              - generic [ref=e129]: OPTED_IN
+            - row "Select Nakwawi Lochoro NL Nakwawi Lochoro rally organiser +254 733 118 740 Lodwar Township PENDING" [ref=e130] [cursor=pointer]:
+              - checkbox "Select Nakwawi Lochoro" [ref=e132]
+              - generic [ref=e133]:
+                - generic [ref=e134]: NL
+                - generic [ref=e135]:
+                  - generic [ref=e136]: Nakwawi Lochoro
+                  - generic [ref=e137]: rally organiser
+              - generic [ref=e138]: +254 733 118 740
+              - generic [ref=e139]: Lodwar Township
+              - generic [ref=e141]: PENDING
+            - row "Select Joseph Ngikatap JN Joseph Ngikatap rally organiser +254 701 920 334 Turkwel OPTED_IN" [ref=e142] [cursor=pointer]:
+              - checkbox "Select Joseph Ngikatap" [ref=e144]
+              - generic [ref=e145]:
+                - generic [ref=e146]: JN
+                - generic [ref=e147]:
+                  - generic [ref=e148]: Joseph Ngikatap
+                  - generic [ref=e149]: rally organiser
+              - generic [ref=e150]: +254 701 920 334
+              - generic [ref=e151]: Turkwel
+              - generic [ref=e153]: OPTED_IN
+            - row "Select Asha Akolong AA Asha Akolong canvasser · women_leader +254 740 663 215 Kerio Delta OPTED_IN" [ref=e154] [cursor=pointer]:
+              - checkbox "Select Asha Akolong" [ref=e156]
+              - generic [ref=e157]:
+                - generic [ref=e158]: AA
+                - generic [ref=e159]:
+                  - generic [ref=e160]: Asha Akolong
+                  - generic [ref=e161]: canvasser · women_leader
+              - generic [ref=e162]: +254 740 663 215
+              - generic [ref=e163]: Kerio Delta
+              - generic [ref=e165]: OPTED_IN
+            - row "Select Mary Ekomwa ME Mary Ekomwa former supporter +254 711 482 097 Lodwar Township REVOKED" [ref=e166] [cursor=pointer]:
+              - checkbox "Select Mary Ekomwa" [ref=e168]
+              - generic [ref=e169]:
+                - generic [ref=e170]: ME
+                - generic [ref=e171]:
+                  - generic [ref=e172]: Mary Ekomwa
+                  - generic [ref=e173]: former supporter
+              - generic [ref=e174]: +254 711 482 097
+              - generic [ref=e175]: Lodwar Township
+              - generic [ref=e177]: REVOKED
+            - row "Select Peter Lokwawi PL Peter Lokwawi youth +254 729 305 661 Lokichar OPTED_IN" [ref=e178] [cursor=pointer]:
+              - checkbox "Select Peter Lokwawi" [ref=e180]
+              - generic [ref=e181]:
+                - generic [ref=e182]: PL
+                - generic [ref=e183]:
+                  - generic [ref=e184]: Peter Lokwawi
+                  - generic [ref=e185]: youth
+              - generic [ref=e186]: +254 729 305 661
+              - generic [ref=e187]: Lokichar
+              - generic [ref=e189]: OPTED_IN
+            - row "Select Grace Ewoi GE Grace Ewoi pending review +254 706 771 200 Kang'atotha PENDING" [ref=e190] [cursor=pointer]:
+              - checkbox "Select Grace Ewoi" [ref=e192]
+              - generic [ref=e193]:
+                - generic [ref=e194]: GE
+                - generic [ref=e195]:
+                  - generic [ref=e196]: Grace Ewoi
+                  - generic [ref=e197]: pending review
+              - generic [ref=e198]: +254 706 771 200
+              - generic [ref=e199]: Kang'atotha
+              - generic [ref=e201]: PENDING
+          - complementary "Contact detail" [ref=e202]:
+            - generic [ref=e203]:
+              - generic [ref=e204]:
+                - generic [ref=e205]: AL
+                - generic [ref=e206]:
+                  - generic [ref=e207]: Akiru Lokol
+                  - generic [ref=e208]: +254 712 004 118 · Kalokol
+                - button "More actions" [ref=e210] [cursor=pointer]: ⋯
+              - generic [ref=e211]:
+                - link "✉ Message" [ref=e212] [cursor=pointer]:
+                  - /url: /w/ekusi-senate-2027/messages?audience=contact:ctc_akiru
+                - button "Edit" [ref=e213] [cursor=pointer]
+            - generic [ref=e214]:
+              - generic [ref=e215]: DPA Consent Profile
+              - generic [ref=e216]:
+                - generic [ref=e217]:
+                  - generic [ref=e218]: OPTED IN
+                  - generic [ref=e219]: ✓
+                - generic [ref=e220]:
+                  - generic [ref=e221]:
+                    - generic [ref=e222]: Channel
+                    - generic [ref=e223]: IN_PERSON
+                  - generic [ref=e224]:
+                    - generic [ref=e225]: Date
+                    - generic [ref=e226]: 2026-03-12
+                  - generic [ref=e227]:
+                    - generic [ref=e228]: Source
+                    - generic [ref=e229]: MANUAL
+              - generic [ref=e230]: Tags
+              - generic [ref=e231]:
+                - generic [ref=e232]:
+                  - text: activist
+                  - button "Remove tag activist" [ref=e233] [cursor=pointer]: ×
+                - generic [ref=e234]:
+                  - text: youth
+                  - button "Remove tag youth" [ref=e235] [cursor=pointer]: ×
+                - generic [ref=e236]:
+                  - text: women_leader
+                  - button "Remove tag women_leader" [ref=e237] [cursor=pointer]: ×
+              - generic [ref=e238]: Activity
+              - generic [ref=e239]:
+                - generic [ref=e242]:
+                  - generic [ref=e243]: Received "Lodwar Stadium rally invite"
+                  - generic [ref=e244]: 2 days ago
+                - generic [ref=e247]:
+                  - generic [ref=e248]: Replied YES to attendance poll
+                  - generic [ref=e249]: 2 days ago
+                - generic [ref=e252]:
+                  - generic [ref=e253]: "Added to segment: activist"
+                  - generic [ref=e254]: Mar 12
+      - dialog "Import contacts from CSV" [ref=e256]:
+        - generic [ref=e257]:
+          - generic [ref=e258]: Import contacts from CSV
+          - generic [ref=e259]:
+            - generic [ref=e260]:
+              - generic [ref=e261]: ✓
+              - generic [ref=e262]: Upload
+            - generic [ref=e264]:
+              - generic [ref=e265]: ✓
+              - generic [ref=e266]: Map
+            - generic [ref=e268]:
+              - generic [ref=e269]: ✓
+              - generic [ref=e270]: Consent
+            - generic [ref=e272]:
+              - generic [ref=e273]: "4"
+              - generic [ref=e274]: Preview
+            - generic [ref=e276]:
+              - generic [ref=e277]: "5"
+              - generic [ref=e278]: Done
+        - generic [ref=e279]:
+          - generic [ref=e280]:
+            - generic [ref=e281]:
+              - generic [ref=e282]: "10"
+              - generic [ref=e283]: Ready
+            - generic [ref=e284]:
+              - generic [ref=e285]: "2"
+              - generic [ref=e286]: Duplicates
+            - generic [ref=e287]:
+              - generic [ref=e288]: "2"
+              - generic [ref=e289]: Invalid or revoked
+          - generic [ref=e290]:
+            - generic [ref=e291]:
+              - generic [ref=e292]: Name
+              - generic [ref=e293]: Phone
+              - generic [ref=e294]: Ward
+            - generic [ref=e295]:
+              - generic [ref=e296]: Lokiru Ekal
+              - generic [ref=e297]: +254 712 887 220
+              - generic [ref=e298]: Kalokol
+            - generic [ref=e299]:
+              - generic [ref=e300]: Esinyen Apolot
+              - generic [ref=e301]: +254 733 091 884
+              - generic [ref=e302]: Turkwel
+            - generic [ref=e303]:
+              - generic [ref=e304]: Lochodo Aemun
+              - generic [ref=e305]: +254 720 445 109
+              - generic [ref=e306]: Lokichar
+            - generic [ref=e307]:
+              - generic [ref=e308]: Ekai Nakiru
+              - generic [ref=e309]: +254 722 310 554
+              - generic [ref=e310]: Lodwar Township
+            - generic [ref=e311]:
+              - generic [ref=e312]: Amina Lotukoi
+              - generic [ref=e313]: +254 741 882 019
+              - generic [ref=e314]: Kanamkemer
+          - generic [ref=e315]:
+            - generic [ref=e316]: 4 rows won't be imported (previously revoked (suppressed), invalid phone, already a contact, duplicate in file).
+            - link "↓ Rejected rows CSV" [ref=e317] [cursor=pointer]:
+              - /url: data:text/csv;charset=utf-8,Full%20Name%2CMobile%2CLocation%2CNotes%2Creason%0ANapeyok%20Ewoton%2C0711%20482%20097%2CLodwar%20Township%2C%2Cpreviously%20revoked%20(suppressed)%0ALomulen%20Ekidor%2C12345%2CKerio%20Delta%2C%2Cinvalid%20phone%0AAkai%20Lopeyok%2C0712%20004%20118%2CKalokol%2Cactivist%2Calready%20a%20contact%0AEbei%20Loiyang%2C0733887412%2CKibish%2C%2Cduplicate%20in%20file
+        - generic [ref=e318]:
+          - button "Back" [ref=e319] [cursor=pointer]
+          - button "Import 10 contacts" [active] [ref=e320] [cursor=pointer]
+  - button "Open Next.js Dev Tools" [ref=e326] [cursor=pointer]:
+    - img [ref=e327]
+  - alert [ref=e330]
+```

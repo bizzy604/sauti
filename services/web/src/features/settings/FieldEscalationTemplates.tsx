@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg, minw } from "@sauti/ui";
 import { useMemo, useState } from "react";
 import { analyze, analyzeMessage, renderMerge } from "@sauti/sms-codec";
 import { Field, Modal, ModalFoot, ModalHead, Note } from "@/components/ui";
@@ -45,7 +46,7 @@ export function FieldSection({ toast }: { toast: (m: string) => void }) {
         action={edit && <button className="btn btn-confirm" disabled={!!problem} onClick={save}>{problem ? "Fix errors to save" : "Save changes"}</button>} />
       {!edit && <ReadOnlyNote>READ-ONLY · ONLY THE OWNER CHANGES WORKSPACE SETTINGS</ReadOnlyNote>}
       <fieldset disabled={!edit} style={{ border: "none", padding: 0, margin: 0 }}>
-        <div className="card" style={{ padding: "18px 20px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        <div className="card" style={{ padding: "18px 20px", display: "grid", ...rg("1fr 1fr"), gap: 16 }}>
           <Field label="SMS opt-in keyword" hint={kwProblem ? <span style={{ color: "var(--amber-badge-text)", fontWeight: 600 }}>⚠ {kwProblem}</span> : <>Supporters text <strong className="mono">JOIN {keyword}</strong> to {WALLET.shortcode}. Unique across Sauti.</>}>
             <input className="input mono" value={keyword} maxLength={12} onChange={(e) => setKeyword(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} />
           </Field>
@@ -66,7 +67,7 @@ export function FieldSection({ toast }: { toast: (m: string) => void }) {
 
         <SubHead title="Agent targets per ward" desc="Default is max(2, ⌈registered voters ÷ 2,000⌉). Override any ward; Coverage Gaps on Agents uses these." />
         <div className="card" style={{ overflow: "hidden" }}>
-          <div className="thead" style={{ display: "grid", gridTemplateColumns: "1.6fr 1.4fr 1fr 1fr 1fr", padding: "12px 18px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}>
+          <div className="thead" style={{ display: "grid", ...rg("1.6fr 1.4fr 1fr 1fr 1fr", { sm: "1.6fr 1.4fr 1fr 1fr 1fr" }), ...minw(600), padding: "12px 18px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}>
             <div>Ward</div><div>Constituency</div><div style={{ textAlign: "right" }}>Registered</div><div style={{ textAlign: "right" }}>Default</div><div style={{ textAlign: "right" }}>Target</div>
           </div>
           <div style={{ maxHeight: 360, overflowY: "auto" }}>
@@ -74,7 +75,7 @@ export function FieldSection({ toast }: { toast: (m: string) => void }) {
               const def = defaultWardTarget(w.registered);
               const v = targets[w.name] ?? "";
               return (
-                <div key={w.id} style={{ display: "grid", gridTemplateColumns: "1.6fr 1.4fr 1fr 1fr 1fr", padding: "8px 18px", borderBottom: "1px solid var(--divider)", alignItems: "center", fontSize: 13 }}>
+                <div key={w.id} style={{ display: "grid", ...rg("1.6fr 1.4fr 1fr 1fr 1fr", { sm: "1.6fr 1.4fr 1fr 1fr 1fr" }), ...minw(600), padding: "8px 18px", borderBottom: "1px solid var(--divider)", alignItems: "center", fontSize: 13 }}>
                   <div style={{ fontWeight: 600 }}>{w.name}</div>
                   <div style={{ color: "var(--faint)" }}>{w.constituency}</div>
                   <div className="mono" style={{ textAlign: "right", fontSize: 12 }}>{n(w.registered)}</div>
@@ -174,7 +175,7 @@ export function TemplatesSection({ toast }: { toast: (m: string) => void }) {
       <SectionHead title="Message templates" desc={<>The SMS sent when a casework issue is resolved with notification. WhatsApp templates live in Messages → Templates.</>}
         action={edit && <button className="btn btn-confirm" disabled={!!problem || body === settings.crmTemplate} onClick={() => { updateSettings({ crmTemplate: body }); toast("Resolution template saved"); }}>{problem ?? (body === settings.crmTemplate ? "Saved" : "Save template")}</button>} />
       {!edit && <ReadOnlyNote>READ-ONLY · OWNER OR MANAGER EDITS TEMPLATES</ReadOnlyNote>}
-      <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 16, alignItems: "start" }}>
+      <div style={{ display: "grid", ...rg("1.3fr 1fr", { lg: "1fr" }), gap: 16, alignItems: "start" }}>
         <div className="card" style={{ padding: "18px 20px" }}>
           <Field label="CRM resolution SMS">
             <textarea className="input" rows={5} value={body} readOnly={!edit} onChange={(e) => setBody(e.target.value)} style={{ resize: "vertical", lineHeight: 1.5 }} />

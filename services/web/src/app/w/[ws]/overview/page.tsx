@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg } from "@sauti/ui";
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -63,7 +64,7 @@ function Overview() {
         actions={<><SmsUnitsPill /><Gate cap="messages.send"><Link href={`${base}/messages`} className="btn btn-primary">＋ Compose</Link></Gate></>}
       />
       <Page>
-        <div style={{ display: "grid", gridTemplateColumns: "1.55fr 1fr", gap: 22, alignItems: "start" }}>
+        <div style={{ display: "grid", ...rg("1.55fr 1fr", { lg: "1fr" }), gap: 22, alignItems: "start" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             {profile.empty ? <Onboarding steps={setup.steps} done={setup.done} /> : (
             /* hero cartogram */
@@ -97,7 +98,7 @@ function Overview() {
             </section>
             )}
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
+            <div style={{ display: "grid", ...rg("repeat(4,1fr)", { md: "repeat(2,1fr)", sm: "repeat(2,1fr)" }), gap: 14 }}>
               {tiles.map((k) => (
                 <div key={k.label} className="card" style={{ borderRadius: 12, padding: "16px 17px" }}>
                   <div className="eyebrow">{k.label}</div>

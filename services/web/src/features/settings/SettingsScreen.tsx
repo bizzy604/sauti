@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg } from "@sauti/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
@@ -23,8 +24,8 @@ export function SettingsScreen({ section, openWizard = false, openOffice = false
     <>
       <AppHeader tabs={false} title="Settings" subtitle={`${s.workspace.name.toUpperCase()} · WORKSPACE`} dotColor={s.workspace.status === "ARCHIVED" ? "#B5AC99" : "#5BBF8A"}
         actions={s.role === "OWNER" && <span style={{ display: "flex", alignItems: "center", gap: 7, background: "var(--red-tint)", border: "1px solid var(--red-tint-border)", borderRadius: 20, padding: "6px 13px", fontSize: 11, color: "var(--brick)", fontWeight: 600 }}>🔒 OWNER ACCESS</span>} />
-      <div style={{ display: "grid", gridTemplateColumns: "210px 1fr", flex: 1, minHeight: 0 }}>
-        <nav aria-label="Settings sections" style={{ borderRight: "1px solid var(--border)", background: "var(--card)", padding: "18px 14px", display: "flex", flexDirection: "column", gap: 3 }}>
+      <div style={{ display: "grid", ...rg("210px 1fr", { md: "1fr" }), flex: 1, minHeight: 0 }}>
+        <nav aria-label="Settings sections" className="set-nav" style={{ borderRight: "1px solid var(--border)", background: "var(--card)", padding: "18px 14px", display: "flex", flexDirection: "column", gap: 3 }}>
           {SECTIONS.map(([key, label]) => {
             const on = key === section;
             return (
@@ -35,7 +36,7 @@ export function SettingsScreen({ section, openWizard = false, openOffice = false
             );
           })}
         </nav>
-        <div style={{ padding: "28px 34px 44px", maxWidth: 980, width: "100%" }}>
+        <div className="set-body" style={{ padding: "28px 34px 44px", maxWidth: 980, width: "100%", minWidth: 0 }}>
           {section === "team" && <TeamSection toast={say} />}
           {section === "campaigns" && <CampaignsSection toast={say} openWizard={openWizard} openOffice={openOffice} onWizardClosed={() => { if (openWizard) router.replace(`${base}/campaigns`); }} />}
           {section === "messaging" && <MessagingSection toast={say} />}

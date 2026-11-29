@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg, minw } from "@sauti/ui";
 import { useState } from "react";
 import { normalizeKenyanMobile } from "@sauti/phone-ke";
 import { CAPABILITIES, ROLES, access, label, type Role } from "@sauti/rbac";
@@ -34,13 +35,13 @@ export function TeamSection({ toast }: { toast: (m: string) => void }) {
       {pendingTransfer && <Note tone="amber" icon="⏳" style={{ marginBottom: 14 }}>Ownership transfer to <strong>{pendingTransfer}</strong> is waiting for them to accept. It expires in 72 hours; you stay Owner until then.</Note>}
 
       <div className="card" style={{ overflow: "visible", marginBottom: 6 }}>
-        <div className="thead" style={{ display: "grid", gridTemplateColumns: "2fr 1.3fr 1fr .8fr", padding: "12px 18px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)", borderRadius: "14px 14px 0 0" }}>
+        <div className="thead" style={{ display: "grid", ...rg("2fr 1.3fr 1fr .8fr", { sm: "2fr 1.3fr 1fr .8fr" }), ...minw(560), padding: "12px 18px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)", borderRadius: "14px 14px 0 0" }}>
           <div>Member</div><div>Role</div><div>Last active</div><div />
         </div>
         {members.map((m) => {
           const self = m.id === s.user.id;
           return (
-            <div key={m.id} className="row" style={{ display: "grid", gridTemplateColumns: "2fr 1.3fr 1fr .8fr", padding: "13px 18px", borderBottom: "1px solid var(--divider)", alignItems: "center", cursor: "default" }}>
+            <div key={m.id} className="row" style={{ display: "grid", ...rg("2fr 1.3fr 1fr .8fr", { sm: "2fr 1.3fr 1fr .8fr" }), ...minw(560), padding: "13px 18px", borderBottom: "1px solid var(--divider)", alignItems: "center", cursor: "default" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
                 <Avatar text={m.initials} bg={m.avBg} fg={m.avFg} size={34} radius={9} />
                 <div><div style={{ fontSize: 13.5, fontWeight: 600 }}>{m.name}{self && <span style={{ color: "var(--faint)", fontWeight: 400 }}> (you)</span>}</div><div className="mono" style={{ fontSize: 10.5, color: "var(--muted-deco)" }}>{m.email}</div></div>
@@ -68,7 +69,7 @@ export function TeamSection({ toast }: { toast: (m: string) => void }) {
           );
         })}
         {invites.map((i) => (
-          <div key={i.id} style={{ display: "grid", gridTemplateColumns: "2fr 1.3fr 1fr .8fr", padding: "13px 18px", borderBottom: "1px solid var(--divider)", alignItems: "center" }}>
+          <div key={i.id} style={{ display: "grid", ...rg("2fr 1.3fr 1fr .8fr", { sm: "2fr 1.3fr 1fr .8fr" }), ...minw(560), padding: "13px 18px", borderBottom: "1px solid var(--divider)", alignItems: "center" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
               <Avatar text="✉" bg="var(--amber-cream)" fg="var(--amber-badge-text)" size={34} radius={9} />
               <div><div style={{ fontSize: 13.5, fontWeight: 600 }} className={i.to.startsWith("+") ? "mono" : undefined}>{i.to}</div><div className="mono" style={{ fontSize: 10.5, color: "var(--amber-badge-text)" }}>INVITE PENDING · EXPIRES IN 7 DAYS</div></div>
@@ -113,12 +114,12 @@ function Cell({ a }: { a: ReturnType<typeof access> }) {
 function PermissionMatrix() {
   return (
     <div className="card" style={{ overflow: "hidden" }}>
-      <div role="row" style={{ display: "grid", gridTemplateColumns: "1.8fr repeat(5,1fr)", background: "var(--input)", borderBottom: "1px solid var(--divider-head)" }}>
+      <div role="row" style={{ display: "grid", ...rg("1.8fr repeat(5,1fr)", { sm: "1.8fr repeat(5,1fr)" }), ...minw(560), background: "var(--input)", borderBottom: "1px solid var(--divider-head)" }}>
         <div className="thead" style={{ padding: "12px 18px" }}>Capability</div>
         {ROLES.map((r) => <div key={r} className="mono" style={{ padding: "12px 6px", textAlign: "center", fontSize: 9.5, letterSpacing: ".04em", textTransform: "uppercase", color: "var(--muted)", fontWeight: 600 }}>{r}</div>)}
       </div>
       {CAPABILITIES.map((c) => (
-        <div key={c} role="row" style={{ display: "grid", gridTemplateColumns: "1.8fr repeat(5,1fr)", borderBottom: "1px solid var(--divider)", alignItems: "center" }}>
+        <div key={c} role="row" style={{ display: "grid", ...rg("1.8fr repeat(5,1fr)", { sm: "1.8fr repeat(5,1fr)" }), ...minw(560), borderBottom: "1px solid var(--divider)", alignItems: "center" }}>
           <div style={{ padding: "10px 18px", fontSize: 13, fontWeight: 500 }}>{label(c)}</div>
           {ROLES.map((r) => <div key={r} style={{ padding: "10px 6px", textAlign: "center" }}><Cell a={access(r, c)} /></div>)}
         </div>

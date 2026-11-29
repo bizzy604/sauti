@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg, minw } from "@sauti/ui";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
@@ -56,6 +57,8 @@ export function ContactsScreen({ mode }: { mode: Mode }) {
   const [limit, setLimit] = useState(PAGE);
   const [modal, setModal] = useState<null | { kind: "add" } | { kind: "edit"; id: string } | { kind: "import" } | { kind: "delete"; ids: string[]; initial: "remove" | "erase" }>(null);
   const [tagMenu, setTagMenu] = useState(false);
+  /** below 1280 the detail is a drawer: open only after the user picks a row (CSS hides it otherwise) */
+  const [detailOpen, setDetailOpen] = useState(false);
   const [newTag, setNewTag] = useState("");
   const [rowMenu, setRowMenu] = useState(false);
   const [toast, setToast] = useState<ToastState>(null);
@@ -146,7 +149,7 @@ export function ContactsScreen({ mode }: { mode: Mode }) {
     <>
       {header}
       <Page max={1620} pad="22px 32px 40px">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
+        <div style={{ display: "grid", ...rg("repeat(4,1fr)", { md: "repeat(2,1fr)", sm: "repeat(2,1fr)" }), gap: 14 }}>
           {stats.map((st) => <StatTile key={st.label} label={st.label} value={st.value} sub={st.sub} color={st.color} />)}
         </div>
 
@@ -157,7 +160,7 @@ export function ContactsScreen({ mode }: { mode: Mode }) {
               action={canWrite && <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>{!casework && <button className="btn btn-secondary" onClick={() => setModal({ kind: "import" })}>↑ Import CSV</button>}<button className="btn btn-primary" onClick={() => setModal({ kind: "add" })}>＋ Add contact</button></div>} />
           </div>
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "1.7fr 1fr", gap: 22, alignItems: "start", marginTop: 20 }}>
+          <div style={{ display: "grid", ...rg("1.7fr 1fr", { lg: "1fr" }), gap: 22, alignItems: "start", marginTop: 20 }}>
             {/* LIST */}
             <section className="card" style={{ overflow: "visible" }} aria-label={casework ? "Constituents" : "Supporters"}>
               {pickedVisible.length > 0 && bulkOn ? (
@@ -217,7 +220,7 @@ export function ContactsScreen({ mode }: { mode: Mode }) {
                 </div>
               )}
 
-              <div className="thead" role="row" style={{ display: "grid", gridTemplateColumns: cols, alignItems: "center", padding: "11px 18px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}>
+              <div className="thead" role="row" style={{ display: "grid", ...rg(cols, { sm: cols }), ...minw(560), alignItems: "center", padding: "11px 18px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}>
                 {bulkOn && <div><Checkbox checked={allOn} onChange={() => setPicked(allOn ? new Set() : new Set(visible.map((c) => c.id)))} label={`Select all ${visible.length} shown`} /></div>}
                 <div>Contact</div><div>Phone</div><div>Ward</div><div>{filters.removed ? "Removed" : "Consent"}</div>
               </div>
@@ -231,8 +234,8 @@ export function ContactsScreen({ mode }: { mode: Mode }) {
                   const isSel = selected?.id === c.id;
                   return (
                     <div key={c.id} role="row" aria-selected={isSel} tabIndex={0} className={`row${isSel ? " row-selected" : ""}`}
-                      onClick={() => setParams({ selected: c.id })} onKeyDown={(e) => { if (e.key === "Enter") setParams({ selected: c.id }); }}
-                      style={{ display: "grid", gridTemplateColumns: cols, alignItems: "center", padding: "12px 18px", borderBottom: "1px solid var(--divider)" }}>
+                      onClick={() => { setParams({ selected: c.id }); setDetailOpen(true); }} onKeyDown={(e) => { if (e.key === "Enter") { setParams({ selected: c.id }); setDetailOpen(true); } }}
+                      style={{ display: "grid", ...rg(cols, { sm: cols }), ...minw(560), alignItems: "center", padding: "12px 18px", borderBottom: "1px solid var(--divider)" }}>
                       {bulkOn && <div><Checkbox checked={picked.has(c.id)} onChange={() => toggle(c.id)} label={`Select ${fullName(c)}`} /></div>}
                       <div style={{ display: "flex", alignItems: "center", gap: 11, minWidth: 0 }}>
                         <Avatar text={initialsOf(c)} bg={pal.bg} fg={pal.fg} />
@@ -263,7 +266,11 @@ export function ContactsScreen({ mode }: { mode: Mode }) {
 
             {/* DETAIL */}
             {selected ? (
-              <aside className="card" aria-label="Contact detail" style={{ overflow: "visible", position: "sticky", top: 96 }}>
+              <>
+              {detailOpen && <div className="r-detail-scrim" onClick={() => setDetailOpen(false)} />}
+              <aside className="card r-detail" data-open={detailOpen} aria-label="Contact detail" style={{ overflow: "visible", position: "sticky", top: 96 }}>
+                <button className="r-detail-close" aria-label="Close contact detail" onClick={() => setDetailOpen(false)}
+                  style={{ position: "absolute", left: 12, top: 12, zIndex: 2, border: "none", background: "rgba(255,255,255,.14)", color: "var(--cream-2)", width: 30, height: 30, borderRadius: 8, cursor: "pointer", alignItems: "center", justifyContent: "center" }}>×</button>
                 <div style={{ background: "var(--green-900)", padding: "22px 22px 18px", color: "var(--cream-2)", borderRadius: "14px 14px 0 0", position: "relative" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
                     <Avatar text={initialsOf(selected)} bg="var(--brick)" fg="var(--cream-2)" size={52} radius={13} />
@@ -344,6 +351,7 @@ export function ContactsScreen({ mode }: { mode: Mode }) {
                   </div>
                 </div>
               </aside>
+              </>
             ) : <div />}
           </div>
         )}

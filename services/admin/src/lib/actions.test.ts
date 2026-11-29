@@ -108,3 +108,28 @@ describe("registry and requests", () => {
     expect(lastAudit().action).toBe("dsr.complete");
   });
 });
+
+describe("break-glass + billing store actions (support.ts)", () => {
+  it("four-eyes holds through the store and every step is audited", async () => {
+    const { actAs, approveAccess, requestAccess, revokeAccess } = await import("./support");
+    const r = requestAccess("acc_ekusi", { workspace: "Ekusi Lore — Senate 2027", scope: "FULL_READ", durationMin: 30, ticket: "sup-2001", reason: "Owner asked us to check a failed import." });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.request.ticket).toBe("SUP-2001");
+    expect(approveAccess(r.request.id, MOCK_NOW).ok).toBe(false); // requester = acting staff (Amina)
+    actAs("stf_peter");
+    expect(approveAccess(r.request.id, MOCK_NOW)).toEqual({ ok: true });
+    expect(getState().audit.slice(0, 2).map((a) => a.action)).toEqual(["access.owner_notified", "access.approve"]);
+    expect(revokeAccess(r.request.id, new Date(MOCK_NOW.getTime() + 60_000))).toEqual({ ok: true });
+  });
+
+  it("generating June twice drafts once; send → pay", async () => {
+    const { generateMonth, payInvoice, sendInvoice } = await import("./support");
+    expect(generateMonth()).toBe(2); // Ekusi + Nasike are ACTIVE
+    expect(generateMonth()).toBe(0);
+    const draft = getState().invoices.find((i) => i.period === "2026-06" && i.accountId === "acc_nasike")!;
+    expect(draft.number).toBe("INV-0453");
+    expect(payInvoice(draft.id, "M-Pesa", "SI47KL2901").ok).toBe(false);
+    expect(sendInvoice(draft.id)).toEqual({ ok: true });
+    expect(payInvoice(draft.id, "M-Pesa", "SI47KL2901")).toEqual({ ok: true });
+  });
+});

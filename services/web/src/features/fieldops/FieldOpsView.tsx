@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg } from "@sauti/ui";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AppHeader, Page } from "@/components/shell";
@@ -62,7 +63,7 @@ export function FieldOpsView() {
         </div>
       } />
       <Page max={1620}>
-        <div style={{ display: "grid", gridTemplateColumns: "380px minmax(0,1fr)", gap: 28, alignItems: "start" }}>
+        <div style={{ display: "grid", ...rg("380px minmax(0,1fr)", { lg: "1fr" }), gap: 28, alignItems: "start" }}>
           <div>
             <div className="mono" style={{ fontSize: 11, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--brick)", marginBottom: 5 }}>Field Agent Interface</div>
             <h1 className="serif" style={{ fontWeight: 700, fontSize: 24, margin: "0 0 14px" }}>{sim === "ussd" ? "USSD Logger" : "WhatsApp Field Bot"}</h1>
@@ -79,7 +80,7 @@ export function FieldOpsView() {
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
+            <div style={{ display: "grid", ...rg("repeat(4,1fr)", { md: "repeat(2,1fr)", sm: "repeat(2,1fr)" }), gap: 14 }}>
               {tiles.map((t) => (
                 <div key={t.label} className="card" style={{ borderRadius: 12, padding: "15px 17px" }}>
                   <div className="eyebrow">{t.label}</div>
@@ -89,7 +90,7 @@ export function FieldOpsView() {
               ))}
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 20, alignItems: "start" }}>
+            <div style={{ display: "grid", ...rg("1.3fr 1fr", { lg: "1fr" }), gap: 20, alignItems: "start" }}>
               <section className="card" style={{ overflow: "hidden" }} aria-label="Incoming field logs">
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "15px 20px 12px", borderBottom: "1px solid var(--divider-head)" }}>
                   <h2 className="card-title" style={{ margin: 0 }}>Incoming Field Logs</h2>

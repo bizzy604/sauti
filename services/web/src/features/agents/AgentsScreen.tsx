@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg, minw } from "@sauti/ui";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AppHeader, Page } from "@/components/shell";
@@ -42,11 +43,11 @@ export function AgentsScreen() {
         search={{ placeholder: "Search agents…", value: q, onChange: (v) => url.set({ q: v }) }}
         actions={canWrite ? <button className="btn btn-primary" onClick={() => setRegister({ ward: defaultWard })}>＋ Register Agent</button> : undefined} />
       <Page max={1620} pad="22px 32px 40px">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
+        <div style={{ display: "grid", ...rg("repeat(4,1fr)", { md: "repeat(2,1fr)", sm: "repeat(2,1fr)" }), gap: 14 }}>
           {agentStats(agents, profile.agents, seedRoster.length, wardTotal).map((st) => <StatTile key={st.label} label={st.label} value={st.value} sub={st.sub} color={st.color} />)}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 22, alignItems: "start", marginTop: 20 }}>
+        <div style={{ display: "grid", ...rg("1.6fr 1fr", { lg: "1fr" }), gap: 22, alignItems: "start", marginTop: 20 }}>
           <section className="card" aria-label="Agent roster" style={{ overflow: "hidden" }}>
             <div role="group" aria-label="Filter by role" style={{ display: "flex", alignItems: "center", gap: 8, padding: "14px 18px", borderBottom: "1px solid var(--divider-head)", flexWrap: "wrap" }}>
               <span className="mono" style={{ fontSize: 10, color: "var(--faint)", letterSpacing: ".06em", marginRight: 2 }}>ROLE</span>
@@ -57,7 +58,7 @@ export function AgentsScreen() {
               ))}
               <span className="mono" style={{ marginLeft: "auto", fontSize: 10.5, color: "var(--faint)" }}>{visible.length} shown</span>
             </div>
-            <div className="thead" style={{ display: "grid", gridTemplateColumns: "1.8fr 1.2fr 1fr .9fr", padding: "11px 18px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}>
+            <div className="thead" style={{ display: "grid", ...rg("1.8fr 1.2fr 1fr .9fr", { sm: "1.8fr 1.2fr 1fr .9fr" }), ...minw(560), padding: "11px 18px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}>
               <div>Agent</div><div>Ward</div><div>Role</div><div>Status</div>
             </div>
             {visible.length === 0 && (
@@ -67,7 +68,7 @@ export function AgentsScreen() {
             )}
             {visible.map((a) => (
               <button key={a.id} className={`row${selected?.id === a.id ? " row-selected" : ""}`} onClick={() => url.set({ agent: a.id })}
-                style={{ display: "grid", gridTemplateColumns: "1.8fr 1.2fr 1fr .9fr", padding: "12px 18px", width: "100%", border: "none", borderBlockEnd: "1px solid var(--divider)", background: "transparent", textAlign: "left", fontFamily: "var(--font-sans)", color: "var(--ink)" }}>
+                style={{ display: "grid", ...rg("1.8fr 1.2fr 1fr .9fr", { sm: "1.8fr 1.2fr 1fr .9fr" }), ...minw(560), padding: "12px 18px", width: "100%", border: "none", borderBlockEnd: "1px solid var(--divider)", background: "transparent", textAlign: "left", fontFamily: "var(--font-sans)", color: "var(--ink)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 11, minWidth: 0 }}>
                   <Avatar text={a.initials} bg={a.avBg} fg={a.avFg} />
                   <div style={{ minWidth: 0 }}>
@@ -259,7 +260,7 @@ function RegisterModal({ initialWard, onClose, onDone, onOpenExisting }: { initi
     <Modal label="Register an agent" onClose={onClose}>
       <ModalHead eyebrow="New agent" title="Register an agent" onClose={onClose} />
       <form onSubmit={(e) => { e.preventDefault(); save(); }} style={{ padding: "18px 24px 0", display: "flex", flexDirection: "column", gap: 16 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, alignItems: "start" }}>
+        <div style={{ display: "grid", ...rg("1fr 1fr"), gap: 12, alignItems: "start" }}>
           <label style={{ display: "block" }}>
             <span className="label">Full name</span>
             <input className="input" autoFocus value={name} placeholder="Full name" onChange={(e) => setName(e.target.value)} autoComplete="name" />

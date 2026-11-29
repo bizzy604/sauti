@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg } from "@sauti/ui";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AppHeader, Page } from "@/components/shell";
@@ -68,7 +69,7 @@ export function EventsView() {
         </div>
       </Page>
       <Page pad="20px 32px 40px">
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 360px", gap: 22, alignItems: "start" }}>
+        <div style={{ display: "grid", ...rg("minmax(0,1fr) 360px", { lg: "1fr" }), gap: 22, alignItems: "start" }}>
           <section className="card" style={{ overflow: "hidden" }} aria-label={`${monthLabel(month)} calendar`}>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}>
               {DOWS.map((d) => <div key={d} className="eyebrow" style={{ padding: "11px 0", textAlign: "center", letterSpacing: ".08em" }}>{d}</div>)}
@@ -247,7 +248,7 @@ function AttendanceBlock({ ev, win, canWrite, note, onToast }: { ev: CampaignEve
   return (
     <div className="card" style={{ borderRadius: 13, padding: "14px 16px" }}>
       {badge && <div style={{ marginBottom: 10 }}>{badge}</div>}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 10 }}>
+      <div style={{ display: "grid", ...rg("1fr 2fr"), gap: 10 }}>
         <Field label="Actual count"><input className="input mono" inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value.replace(/\D/g, ""))} placeholder="0" /></Field>
         <Field label="Notes"><input className="input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Crowd, weather, issues…" /></Field>
       </div>
@@ -309,12 +310,12 @@ function PlanModal({ onClose, onCreated }: { onClose: () => void; onCreated: (ev
           </div>
         </div>
         <Field label="Event name"><input className="input" autoFocus value={f.title} onChange={(e) => set({ title: e.target.value })} placeholder="e.g. Lodwar Stadium Rally" /></Field>
-        <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr 1fr", gap: 12 }}>
+        <div style={{ display: "grid", ...rg("1.2fr 1fr 1fr"), gap: 12 }}>
           <Field label="Date"><input className="input mono" type="date" value={f.date} onChange={(e) => set({ date: e.target.value })} /></Field>
           <Field label="Time"><input className="input mono" value={f.time} onChange={(e) => set({ time: e.target.value })} placeholder="10:00am" /></Field>
           <Field label="Expected"><input className="input mono" inputMode="numeric" value={f.expected} onChange={(e) => set({ expected: e.target.value.replace(/\D/g, "") })} placeholder="2000" /></Field>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        <div style={{ display: "grid", ...rg("1fr 1fr"), gap: 12 }}>
           <Field label="Ward">
             <select className="input" value={f.ward} onChange={(e) => set({ ward: e.target.value })}>
               {CONSTITUENCIES.map((c) => (

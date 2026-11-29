@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg, minw } from "@sauti/ui";
 /** Delivery report /messages/[id] (03 §9.3, prototype report view). */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -107,7 +108,7 @@ export function Report({ id }: { id: string }) {
         </div>
       </section>
 
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(${tiles.length},1fr)`, gap: 14, marginBottom: 18 }}>
+      <div style={{ display: "grid", ...rg(`repeat(${tiles.length},1fr)`, { md: "repeat(2,1fr)", sm: "repeat(2,1fr)" }), gap: 14, marginBottom: 18 }}>
         {tiles.map((t) => (
           <div key={t.label} className="card" style={{ borderRadius: 12, padding: "16px 18px" }}>
             <div className="eyebrow">{t.label}</div>
@@ -117,7 +118,7 @@ export function Report({ id }: { id: string }) {
         ))}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: aggregate ? "1fr" : "minmax(0,1.4fr) minmax(280px,1fr)", gap: 18, alignItems: "start" }}>
+      <div style={{ display: "grid", ...rg(aggregate ? "1fr" : "minmax(0,1.4fr) minmax(280px,1fr)", { lg: "1fr" }), gap: 18, alignItems: "start" }}>
         {!aggregate && (
           <section className="card" style={{ overflow: "hidden" }}>
             <div style={{ padding: "15px 20px 12px", borderBottom: "1px solid var(--divider-head)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
@@ -129,11 +130,11 @@ export function Report({ id }: { id: string }) {
                 <input aria-label="Search recipients" placeholder="Search name or phone" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} className="input" style={{ width: 180, padding: "6px 9px", fontSize: 12 }} />
               </div>
             </div>
-            <div className="thead" style={{ display: "grid", gridTemplateColumns: "1.5fr 1.2fr 1fr 1fr", padding: "11px 20px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}>
+            <div className="thead" style={{ display: "grid", ...rg("1.5fr 1.2fr 1fr 1fr", { sm: "1.5fr 1.2fr 1fr 1fr" }), ...minw(520), padding: "11px 20px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}>
               <div>Contact</div><div>Phone</div><div>Status</div><div>{m.isWa ? "Read" : "Ward"}</div>
             </div>
             {pageRows.map((r) => (
-              <div key={r.i} style={{ display: "grid", gridTemplateColumns: "1.5fr 1.2fr 1fr 1fr", padding: "12px 20px", borderBottom: "1px solid var(--divider)", fontSize: 12.5, alignItems: "center" }}>
+              <div key={r.i} style={{ display: "grid", ...rg("1.5fr 1.2fr 1fr 1fr", { sm: "1.5fr 1.2fr 1fr 1fr" }), ...minw(520), padding: "12px 20px", borderBottom: "1px solid var(--divider)", fontSize: 12.5, alignItems: "center" }}>
                 <div style={{ fontWeight: 600 }}>{r.name}</div>
                 <div className="mono" style={{ fontSize: 11.5, color: "var(--muted)" }}>{s.phone(r.phone)}</div>
                 <div><span className={`badge ${DELIVERY_BADGE[r.status]}`}>{r.status}</span></div>

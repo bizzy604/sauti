@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg } from "@sauti/ui";
 import { useMemo, useState } from "react";
 import { WARDS, type Consent, type Contact } from "@/mocks/fixtures";
 import { Modal, ModalFoot, Note, PhoneInput } from "@/components/ui";
@@ -64,7 +65,7 @@ export function ContactModal({ src, mode, editing, onClose, onSaved, onOpenExist
         <div className="serif" style={{ fontWeight: 700, fontSize: 22 }}>{editing ? "Update contact details" : mode === "constituents" ? "Add a constituent" : "Add a supporter"}</div>
       </div>
       <div style={{ padding: "20px 26px", display: "flex", flexDirection: "column", gap: 16 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        <div style={{ display: "grid", ...rg("1fr 1fr"), gap: 12 }}>
           <label><span className="label">First name</span><input className="input" value={first} onChange={(e) => setFirst(e.target.value)} autoFocus /></label>
           <label><span className="label">Last name</span><input className="input" value={last} onChange={(e) => setLast(e.target.value)} /></label>
         </div>

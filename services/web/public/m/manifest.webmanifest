@@ -1,0 +1,19 @@
+{
+  "name": "Sauti Candidate",
+  "short_name": "Sauti",
+  "description": "Your campaign at a glance: days to poll, ground strength, next event and the daily briefing.",
+  "id": "/m",
+  "start_url": "/m",
+  "scope": "/m/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0A3F2A",
+  "background_color": "#FBFAF6",
+  "lang": "en-KE",
+  "categories": ["productivity", "news"],
+  "icons": [
+    { "src": "/m/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/m/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/m/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

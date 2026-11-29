@@ -2,13 +2,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { STAFF } from "@/mocks/fixtures";
+import { MOCK_NOW, STAFF_MEMBERS } from "@/mocks/fixtures";
 import { useStore } from "@/mocks/store";
+import { actAs } from "@/lib/support";
+import { invoiceStatus } from "@/lib/billing";
 
 const NAV = [
   { href: "/accounts", label: "Accounts", icon: "▦" },
   { href: "/sender-ids", label: "Sender IDs", icon: "✉" },
   { href: "/requests", label: "Data requests", icon: "⚖" },
+  { href: "/access", label: "Access requests", icon: "🔑" },
+  { href: "/billing", label: "Billing", icon: "₭" },
   { href: "/health", label: "Health", icon: "♥" },
   { href: "/audit", label: "Audit log", icon: "☰" },
 ];
@@ -18,7 +22,11 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const pendingSid = useStore((s) => s.senderIds.filter((x) => x.status === "PENDING_CA").length);
   const pendingDsr = useStore((s) => s.dsrs.filter((x) => x.status === "PENDING").length);
-  const counts: Record<string, number> = { "/sender-ids": pendingSid, "/requests": pendingDsr };
+  const pendingAccess = useStore((s) => s.accessRequests.filter((x) => x.status === "PENDING").length);
+  const overdue = useStore((s) => s.invoices.filter((i) => invoiceStatus(i, MOCK_NOW) === "OVERDUE").length);
+  const actingId = useStore((s) => s.actingStaffId);
+  const me = STAFF_MEMBERS.find((m) => m.id === actingId) ?? STAFF_MEMBERS[0]!;
+  const counts: Record<string, number> = { "/sender-ids": pendingSid, "/requests": pendingDsr, "/access": pendingAccess, "/billing": overdue };
   return (
     <div style={{ minHeight: "100vh", display: "flex" }}>
       <aside aria-label="Console navigation" style={{ width: 232, flexShrink: 0, background: "var(--dark-bg)", color: "var(--dark-text)", display: "flex", flexDirection: "column", padding: "20px 14px", position: "sticky", top: 0, height: "100vh" }}>
@@ -42,10 +50,17 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
           })}
         </nav>
         <div style={{ flex: 1 }} />
+        <label style={{ display: "block", padding: "0 4px 10px" }}>
+          <span className="mono" style={{ display: "block", fontSize: 9, letterSpacing: ".12em", color: "var(--dark-meta)", marginBottom: 5 }}>ACTING AS (DEV · FOUR-EYES DEMO)</span>
+          <select aria-label="Acting as staff member" value={actingId} onChange={(e) => actAs(e.target.value)}
+            style={{ width: "100%", background: "var(--dark-card)", color: "var(--dark-text)", border: "1px solid var(--dark-border)", borderRadius: 7, padding: "6px 8px", fontSize: 12.5, fontFamily: "var(--font-sans)" }}>
+            {STAFF_MEMBERS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+        </label>
         <div style={{ borderTop: "1px solid var(--dark-border)", paddingTop: 14, display: "flex", gap: 10, alignItems: "center" }}>
-          <span style={{ width: 32, height: 32, borderRadius: 8, background: "var(--brick)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 12, color: "var(--cream-2)" }}>{STAFF.initials}</span>
+          <span style={{ width: 32, height: 32, borderRadius: 8, background: "var(--brick)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 12, color: "var(--cream-2)" }}>{me.initials}</span>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontSize: 12.5, fontWeight: 600 }}>{STAFF.name}</span>
+            <span style={{ display: "block", fontSize: 12.5, fontWeight: 600 }}>{me.name}</span>
             <span className="mono" style={{ display: "block", fontSize: 9.5, color: "var(--dark-muted)" }}>PLATFORM ADMIN · 2FA</span>
           </span>
           <Link href="/login" title="Sign out" aria-label="Sign out" style={{ color: "var(--dark-muted)", textDecoration: "none", fontSize: 16 }}>⏻</Link>

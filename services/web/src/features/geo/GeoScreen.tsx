@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg } from "@sauti/ui";
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { AppHeader } from "@/components/shell";
@@ -114,7 +115,7 @@ export function GeoScreen() {
           {s.can("geo.export") && <button className="btn btn-secondary" onClick={doExport}>↓ Export</button>}
         </>} />
 
-      <div style={{ flex: 1, display: "grid", gridTemplateColumns: "minmax(0,1fr) 372px", minHeight: 0 }}>
+      <div style={{ flex: 1, display: "grid", ...rg("minmax(0,1fr) 372px", { lg: "1fr" }), minHeight: 0 }}>
         {/* MAP */}
         <section aria-label="Map" style={{ position: "relative", overflow: "hidden", display: "flex", flexDirection: "column", background: "radial-gradient(circle at 40% 30%, #0C4730, #08321F)" }}>
           {/* toolbar + breadcrumb sit in normal flow so they stack instead of overlapping when the chips wrap (< 1280 px) */}

@@ -4,12 +4,12 @@
  */
 import { PLANS, applyAdjustment, encodeInvite, inviteExpiry, isValidOwnerContact, type AccountKind, type PlanKey, type PlanLimits } from "@sauti/provisioning";
 import { normalizeKenyanMobile } from "@sauti/phone-ke";
-import { MOCK_NOW, STAFF, type AdminAccount, type Invite, type SenderIdRequest } from "@/mocks/fixtures";
-import { getState, setState, uid } from "@/mocks/store";
+import { MOCK_NOW, type AdminAccount, type Invite, type SenderIdRequest } from "@/mocks/fixtures";
+import { actingStaff, getState, setState, uid } from "@/mocks/store";
 
 const now = () => MOCK_NOW;
 const audit = (action: string, detail: string, accountId?: string) =>
-  setState((s) => ({ audit: [{ id: uid("au"), at: now().toISOString(), actor: STAFF.name, action, accountId, detail }, ...s.audit] }));
+  setState((s) => ({ audit: [{ id: uid("au"), at: now().toISOString(), actor: actingStaff().name, action, accountId, detail }, ...s.audit] }));
 const kes = (cents: number) => "KES " + Math.round(cents / 100).toLocaleString("en-KE");
 
 /** Email as typed, or a Kenyan mobile normalised to E.164; null when neither. */
@@ -46,7 +46,7 @@ export function provisionAccount(i: ProvisionInput): { account: AdminAccount; in
   setState((s) => ({
     accounts: [account, ...s.accounts],
     invites: [invite, ...s.invites],
-    ledger: i.openingCreditCents ? [{ id: uid("led"), accountId: account.id, at: now().toISOString(), deltaCents: i.openingCreditCents, reason: "Opening credit", by: STAFF.name, kind: "OPENING" as const }, ...s.ledger] : s.ledger,
+    ledger: i.openingCreditCents ? [{ id: uid("led"), accountId: account.id, at: now().toISOString(), deltaCents: i.openingCreditCents, reason: "Opening credit", by: actingStaff().name, kind: "OPENING" as const }, ...s.ledger] : s.ledger,
   }));
   audit("account.provision", `${PLANS[i.plan].label} plan · invite by ${invite.channel === "SMS" ? "SMS" : "email"} to ${contact} · ${kes(i.openingCreditCents)} opening credit`, account.id);
   return { account, invite };
@@ -58,7 +58,7 @@ function issueInvite(a: AdminAccount): Invite {
   const expiresAt = inviteExpiry(issued);
   const token = encodeInvite({
     v: 1, inviteId: id, accountId: a.id, accountName: a.name, kind: a.kind, plan: a.plan, ownerName: a.ownerName, ownerContact: a.ownerContact,
-    openingCreditCents: a.walletCents, invitedBy: `${STAFF.name} (Sauti)`, issuedAt: issued.toISOString(), expiresAt,
+    openingCreditCents: a.walletCents, invitedBy: `${actingStaff().name} (Sauti)`, issuedAt: issued.toISOString(), expiresAt,
   });
   return { id, accountId: a.id, token, ownerContact: a.ownerContact, issuedAt: issued.toISOString(), expiresAt, status: "PENDING", channel: a.ownerContact.startsWith("+") ? "SMS" : "EMAIL" };
 }
@@ -121,7 +121,7 @@ export function adjustWallet(accountId: string, deltaCents: number, reason: stri
   if (!r.ok) return r;
   setState((s) => ({
     accounts: s.accounts.map((x) => (x.id === accountId ? { ...x, walletCents: r.balanceCents } : x)),
-    ledger: [{ id: uid("led"), accountId, at: now().toISOString(), deltaCents, reason: reason.trim(), by: STAFF.name, kind: "ADJUSTMENT" as const }, ...s.ledger],
+    ledger: [{ id: uid("led"), accountId, at: now().toISOString(), deltaCents, reason: reason.trim(), by: actingStaff().name, kind: "ADJUSTMENT" as const }, ...s.ledger],
   }));
   audit("wallet.adjust", `${deltaCents > 0 ? "+" : "−"}${kes(Math.abs(deltaCents))} · ${reason.trim()}`, accountId);
   return { ok: true };
@@ -134,7 +134,7 @@ export function applyTopup(topupId: string) {
   setState((s) => ({
     topups: s.topups.map((x) => (x.id === topupId ? { ...x, status: "APPLIED" as const } : x)),
     accounts: s.accounts.map((a) => (a.id === t.accountId ? { ...a, walletCents: a.walletCents + t.amountCents } : a)),
-    ledger: [{ id: uid("led"), accountId: t.accountId, at: now().toISOString(), deltaCents: t.amountCents, reason: `M-Pesa top-up ${t.mpesaRef}`, by: STAFF.name, kind: "TOPUP" as const }, ...s.ledger],
+    ledger: [{ id: uid("led"), accountId: t.accountId, at: now().toISOString(), deltaCents: t.amountCents, reason: `M-Pesa top-up ${t.mpesaRef}`, by: actingStaff().name, kind: "TOPUP" as const }, ...s.ledger],
   }));
   audit("wallet.topup", `${kes(t.amountCents)} from ${t.mpesaRef} applied`, t.accountId);
 }

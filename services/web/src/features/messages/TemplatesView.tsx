@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg, minw } from "@sauti/ui";
 /** WhatsApp template manager /messages/templates (03 §10 gap; analog: Settings sender IDs). */
 import Link from "next/link";
 import { useState } from "react";
@@ -26,11 +27,11 @@ export function Templates() {
         <Gate cap="messages.send"><button className="btn btn-primary" onClick={() => setOpen(true)}>＋ Submit template</button></Gate>
       </div>
       <section className="card" style={{ overflow: "hidden" }}>
-        <div className="thead" style={{ display: "grid", gridTemplateColumns: "1.3fr 2.6fr .9fr .7fr .9fr", padding: "12px 20px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}>
+        <div className="thead" style={{ display: "grid", ...rg("1.3fr 2.6fr .9fr .7fr .9fr", { sm: "1.3fr 2.6fr .9fr .7fr .9fr" }), ...minw(680), padding: "12px 20px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}>
           <div>Name</div><div>Body</div><div>Category</div><div>Lang</div><div>Status</div>
         </div>
         {templates.map((t) => (
-          <div key={t.id} style={{ display: "grid", gridTemplateColumns: "1.3fr 2.6fr .9fr .7fr .9fr", padding: "13px 20px", borderBottom: "1px solid var(--divider)", fontSize: 12.5, alignItems: "center", gap: 10 }}>
+          <div key={t.id} style={{ display: "grid", ...rg("1.3fr 2.6fr .9fr .7fr .9fr", { sm: "1.3fr 2.6fr .9fr .7fr .9fr" }), ...minw(680), padding: "13px 20px", borderBottom: "1px solid var(--divider)", fontSize: 12.5, alignItems: "center", gap: 10 }}>
             <div><div className="mono" style={{ fontWeight: 600, fontSize: 12 }}>{t.name}</div><div className="mono" style={{ fontSize: 10, color: "var(--faint)", marginTop: 3 }}>submitted {t.submittedAt}</div></div>
             <div style={{ color: "var(--muted)", lineHeight: 1.45 }}>{t.body}{t.reason && <div style={{ color: "var(--brick)", fontSize: 11.5, marginTop: 4 }}>Rejected: {t.reason}</div>}</div>
             <div className="mono" style={{ fontSize: 11 }}>{t.category}</div>

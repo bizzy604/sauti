@@ -7,6 +7,8 @@ import { daysToPoll, n, now, rel } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import { useStore } from "@/mocks/store";
 import { BottomSheet, MobileAvatar, confirmAttendance, useConfirmed } from "@/features/mobile/MobileKit";
+import { StaleLine, useOnline } from "@/features/mobile/PwaKit";
+import { offlineReason } from "@/features/mobile/pwa";
 import { greetingDate, momentum, nextEvent, notableWards, shortDate, sparkline } from "@/features/mobile/logic";
 
 const card = { background: "var(--card)", borderRadius: 18, padding: "16px 18px", boxShadow: "0 1px 2px rgba(28,27,24,.05)" } as const;
@@ -21,6 +23,8 @@ export default function CandidateHome() {
   const today = now().toISOString().slice(0, 10);
   const ev = nextEvent(events, today);
   const isConfirmed = useConfirmed(ev?.id);
+  const online = useOnline();
+  const confirmBlocked = offlineReason(online, "confirm");
   const p = useStore((st) => st.profile);
   const sup = p.supporters;
   // wards in this workspace's scope with campaign activity (MCA: its one ward)
@@ -49,6 +53,7 @@ export default function CandidateHome() {
         <div>
           <div className="mono" style={{ fontSize: 10.5, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--faint-deco)" }}>{greetingDate(now())}</div>
           <h1 className="serif" style={{ fontWeight: 700, fontSize: 25, margin: "4px 0 0", lineHeight: 1.05 }}>Habari, {s.workspace.officeTitle}.</h1>
+          <StaleLine />
         </div>
         <MobileAvatar />
       </div>
@@ -103,9 +108,9 @@ export default function CandidateHome() {
           <div style={{ display: "flex", gap: 9, marginTop: 13 }}>
             <button onClick={() => setBrief(true)} style={{ flex: 1, border: "none", background: "rgba(255,255,255,.12)", color: "#F7EFE3", borderRadius: 10, padding: 9, fontSize: 12.5, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-sans)" }}>View brief</button>
             {s.can("events.confirm_attendance") && (
-              <button disabled={isConfirmed} onClick={() => { confirmAttendance(ev.id); setToast(`Confirmed · ${ev.organiser.split(" ")[0]} notified by SMS`); }}
-                style={{ flex: 1, border: "none", background: "#F7EFE3", color: "var(--brick)", borderRadius: 10, padding: 9, fontSize: 12.5, fontWeight: 700, cursor: isConfirmed ? "default" : "pointer", opacity: isConfirmed ? .85 : 1, fontFamily: "var(--font-sans)" }}>
-                {isConfirmed ? "✓ Confirmed" : "Confirm"}
+              <button disabled={isConfirmed || !!confirmBlocked} onClick={() => { confirmAttendance(ev.id); setToast(`Confirmed · ${ev.organiser.split(" ")[0]} notified by SMS`); }}
+                style={{ flex: 1, border: "none", background: "#F7EFE3", color: "var(--brick)", borderRadius: 10, padding: 9, fontSize: 12.5, fontWeight: 700, cursor: isConfirmed || confirmBlocked ? "default" : "pointer", opacity: isConfirmed || confirmBlocked ? .85 : 1, fontFamily: "var(--font-sans)" }}>
+                {isConfirmed ? "✓ Confirmed" : confirmBlocked ?? "Confirm"}
               </button>
             )}
           </div>

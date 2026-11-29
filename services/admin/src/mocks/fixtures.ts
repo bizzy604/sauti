@@ -3,12 +3,19 @@
  * accounts match services/web's (Ekusi Lore, Nasike); the rest exercise the console's states.
  */
 import { encodeInvite, inviteExpiry, type AccountKind, type AccountStatus, type PlanKey, type PlanLimits } from "@sauti/provisioning";
+import type { AccessRequest } from "@/lib/access";
+import type { Invoice } from "@/lib/billing";
+
+export type { AccessRequest, Invoice };
 
 export const MOCK_NOW = new Date("2026-06-28T09:30:00+03:00");
 const ago = (mins: number) => new Date(MOCK_NOW.getTime() - mins * 60_000).toISOString();
 const days = (d: number) => ago(d * 24 * 60);
 
 export const STAFF = { id: "stf_amina", name: "Amina Wekesa", initials: "AW", email: "amina@sauti.co.ke", role: "PLATFORM_ADMIN" as const };
+/** Staff on the console. Break-glass access needs a SECOND person (four-eyes); the dev "Acting as" switcher swaps between them. */
+export const STAFF_MEMBERS = [STAFF, { id: "stf_peter", name: "Peter Oduor", initials: "PO", email: "peter@sauti.co.ke", role: "PLATFORM_ADMIN" as const }];
+export type StaffMember = (typeof STAFF_MEMBERS)[number];
 /** Where the candidate app runs (invite links point there). */
 export const CANDIDATE_APP_URL = process.env.NEXT_PUBLIC_CANDIDATE_APP_URL ?? "http://localhost:3000";
 
@@ -123,3 +130,39 @@ export const HEALTH = {
     { name: "payments.c2b", depth: 14, oldestSec: 412, workers: 1 },
   ],
 };
+
+/** Break-glass support access (see src/lib/access.ts). One live grant, one waiting for a second approver, one past. */
+export const ACCESS_REQUESTS: AccessRequest[] = [
+  {
+    id: "ar1", accountId: "acc_ekusi", workspace: "Ekusi Lore — Senate 2027", scope: "CONTACTS_MESSAGES", durationMin: 60, ticket: "SUP-1042",
+    reason: "Owner reports the rally invite skipped part of Kalokol; need to inspect the audience and delivery report.",
+    requestedBy: "Peter Oduor", requestedAt: ago(32), status: "APPROVED", decidedBy: "Amina Wekesa", decidedAt: ago(25),
+    expiresAt: ago(25 - 60), ownerNotifiedAt: ago(25),
+  },
+  {
+    id: "ar2", accountId: "acc_nasike", workspace: "Nasike — Kalokol MCA", scope: "FIELD_EVENTS", durationMin: 30, ticket: "SUP-1047",
+    reason: "USSD logs from two agents are not showing in the feed; need to check the field log ingestion for this workspace.",
+    requestedBy: "Amina Wekesa", requestedAt: ago(6), status: "PENDING",
+  },
+  {
+    id: "ar3", accountId: "acc_youth", workspace: "Kakuma Youth Voices", scope: "FULL_READ", durationMin: 240, ticket: "SUP-0988",
+    reason: "Export for the owner before suspension, requested in writing by the account owner on the ticket.",
+    requestedBy: "Amina Wekesa", requestedAt: days(15), status: "APPROVED", decidedBy: "Peter Oduor", decidedAt: days(15),
+    expiresAt: new Date(Date.parse(days(15)) + 240 * 60_000).toISOString(), ownerNotifiedAt: days(15),
+  },
+];
+
+/** Invoices (manual billing, 01 §2). Kakuma's two unpaid invoices match its suspension note. */
+const inv = (id: string, number: string, accountId: string, period: string, planFeeKes: number, issued: string, status: Invoice["status"], paid?: { at: string; method: Invoice["paymentMethod"]; ref: string }): Invoice => ({
+  id, number, accountId, period, planFeeKes, smsOverageKes: 0, issuedAt: issued, dueAt: new Date(Date.parse(issued) + 14 * 86_400_000).toISOString(), status,
+  ...(status !== "DRAFT" ? { sentAt: issued } : {}),
+  ...(paid ? { paidAt: paid.at, paymentMethod: paid.method, paymentRef: paid.ref } : {}),
+});
+export const INVOICES: Invoice[] = [
+  inv("iv1", "INV-0416", "acc_ekusi", "2026-04", 120_000, "2026-04-01T06:00:00.000Z", "PAID", { at: "2026-04-09T06:00:00.000Z", method: "EFT", ref: "FT26099EK41" }),
+  inv("iv2", "INV-0417", "acc_nasike", "2026-04", 15_000, "2026-04-01T06:00:00.000Z", "PAID", { at: "2026-04-03T06:00:00.000Z", method: "M-Pesa", ref: "SD03NK1180" }),
+  inv("iv3", "INV-0418", "acc_youth", "2026-04", 15_000, "2026-04-01T06:00:00.000Z", "SENT"),
+  inv("iv4", "INV-0449", "acc_ekusi", "2026-05", 120_000, "2026-05-01T06:00:00.000Z", "PAID", { at: "2026-05-12T06:00:00.000Z", method: "EFT", ref: "FT26132EK07" }),
+  inv("iv5", "INV-0450", "acc_nasike", "2026-05", 15_000, "2026-05-01T06:00:00.000Z", "PAID", { at: "2026-05-02T06:00:00.000Z", method: "M-Pesa", ref: "SE02NK4471" }),
+  inv("iv6", "INV-0451", "acc_youth", "2026-05", 15_000, "2026-05-01T06:00:00.000Z", "SENT"),
+];

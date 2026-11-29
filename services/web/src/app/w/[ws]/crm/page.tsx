@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg } from "@sauti/ui";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useState, useSyncExternalStore } from "react";
@@ -102,7 +103,7 @@ function CrmScreen() {
             {!aggregate && <Seg label="View" options={[["board", "Board"], ["list", "List"], ["analytics", "Analytics"]] as const} value={view} onChange={(v) => setParam({ view: v === "board" ? null : v })} />}
           </div>
 
-          <div style={{ padding: "20px 32px 0", display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 14 }}>
+          <div style={{ padding: "20px 32px 0", display: "grid", ...rg("repeat(5, 1fr)", { md: "repeat(3,1fr)", sm: "repeat(2,1fr)" }), gap: 14 }}>
             <Stat label="Open Issues" value={String(stats.open)} sub={`across ${stats.openWards} wards`} />
             <Stat label="Resolved · 90d" value={String(stats.resolved90d)} sub="+12 this month" color="var(--green-700)" />
             <Stat label="Avg Days to Close" value={String(STATS_BASE.avgDaysToClose)} sub={STATS_BASE.avgDelta} color="var(--green-700)" />

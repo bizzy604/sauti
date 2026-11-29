@@ -2,7 +2,11 @@
 export const SESSION_COOKIE = "sauti_session";
 const PROTECTED = [/^\/w(\/|$)/, /^\/m(\/|$)/, /^\/account(\/|$)/];
 
+/** Static PWA files under /m (manifest, service worker, icons) must load without a session (03 §9.11). */
+const PUBLIC_ASSETS = /^\/m\/(sw\.js|manifest\.webmanifest|icons\/[\w-]+\.png)$/;
+
 export function isProtected(pathname: string): boolean {
+  if (PUBLIC_ASSETS.test(pathname)) return false;
   return PROTECTED.some((r) => r.test(pathname));
 }
 

@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg, minw } from "@sauti/ui";
 import { useState } from "react";
 import { rolesWith } from "@sauti/rbac";
 import { AppHeader, Page } from "@/components/shell";
@@ -85,7 +86,7 @@ export default function DonorsPage() {
     <>
       {header}
       <Page max={1620}>
-        <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr 1fr 1fr", gap: 14 }}>
+        <div style={{ display: "grid", ...rg("1.3fr 1fr 1fr 1fr", { md: "repeat(2,1fr)", sm: "repeat(2,1fr)" }), gap: 14 }}>
           <div style={{ background: "var(--green-900)", borderRadius: 13, padding: "17px 20px", color: "var(--cream-2)" }}>
             <div className="eyebrow" style={{ color: "var(--hero-muted)" }}>Total Raised</div>
             <div style={{ fontWeight: 700, fontSize: 30, margin: "6px 0 3px", letterSpacing: "-.02em" }}>{kesK(sum.raisedKes)}</div>
@@ -96,9 +97,9 @@ export default function DonorsPage() {
           <Tile label="Top Source" value={sum.topSource} sub={`${sum.topSourcePct}% of volume`} />
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 22, alignItems: "start", marginTop: 20 }}>
+        <div style={{ display: "grid", ...rg("1fr 320px", { lg: "1fr" }), gap: 22, alignItems: "start", marginTop: 20 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr", gap: 20 }}>
+            <div style={{ display: "grid", ...rg("1.5fr 1fr", { md: "1fr" }), gap: 20 }}>
               <section className="card" style={{ padding: "18px 20px" }}>
                 <h3 className="card-title" style={{ margin: "0 0 4px" }}>Donations Timeline</h3>
                 <div style={{ fontSize: 12, color: "var(--faint)", marginBottom: 18 }}>Weekly inflow · last 8 weeks</div>
@@ -182,7 +183,7 @@ function Tile({ label, value, sub }: { label: string; value: string; sub: string
 
 const COLS = "1.6fr 1fr 1fr 1.1fr .9fr";
 function LedgerHead() {
-  return <div className="thead" style={{ display: "grid", gridTemplateColumns: COLS, padding: "11px 20px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}><div>Donor</div><div>Amount</div><div>Source</div><div>M-Pesa Ref</div><div>Date</div></div>;
+  return <div className="thead" style={{ display: "grid", ...rg(COLS, { sm: COLS }), ...minw(600), padding: "11px 20px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}><div>Donor</div><div>Amount</div><div>Source</div><div>M-Pesa Ref</div><div>Date</div></div>;
 }
 
 function LedgerRowView({ d, i, q, onClick }: { d: LedgerRow; i: number; q: string; onClick: () => void }) {
@@ -190,7 +191,7 @@ function LedgerRowView({ d, i, q, onClick }: { d: LedgerRow; i: number; q: strin
   const [bg, fg] = AV[i % AV.length]!;
   return (
     <div role="button" tabIndex={0} className="row" onClick={onClick} onKeyDown={(e) => { if (e.key === "Enter") onClick(); }}
-      style={{ display: "grid", gridTemplateColumns: COLS, padding: "13px 20px", borderBottom: "1px solid var(--divider)", fontSize: 13, alignItems: "center", ...(match ? { background: "var(--amber-tint)", boxShadow: "inset 3px 0 0 var(--amber)" } : {}) }}>
+      style={{ display: "grid", ...rg(COLS, { sm: COLS }), ...minw(600), padding: "13px 20px", borderBottom: "1px solid var(--divider)", fontSize: 13, alignItems: "center", ...(match ? { background: "var(--amber-tint)", boxShadow: "inset 3px 0 0 var(--amber)" } : {}) }}>
       <div style={{ display: "flex", alignItems: "center", gap: 11, minWidth: 0 }}>
         <Avatar text={initialsOf(d.donor)} bg={bg} fg={fg} size={30} />
         <div style={{ fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{d.donor}</div>

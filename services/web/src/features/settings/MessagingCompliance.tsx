@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg, minw } from "@sauti/ui";
 import Link from "next/link";
 import { useState } from "react";
 import { Field, Modal, ModalFoot, ModalHead, Note, Toggle } from "@/components/ui";
@@ -34,7 +35,7 @@ export function MessagingSection({ toast }: { toast: (m: string) => void }) {
   return (
     <>
       <SectionHead title="Messaging & Gateways" desc={<>Sender IDs, SMS balance, and delivery gateways. WhatsApp templates live in <Link href={`/w/${s.workspace.slug}/messages/templates`} style={{ color: "var(--green-700)", fontWeight: 600 }}>Messages → Templates</Link>.</>} />
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 8 }}>
+      <div style={{ display: "grid", ...rg("1fr 1fr"), gap: 14, marginBottom: 8 }}>
         <div style={{ background: "var(--green-900)", borderRadius: 14, padding: "20px 22px", color: "var(--cream-2)" }}>
           <div className="mono" style={{ fontSize: 10, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--hero-muted)" }}>SMS Balance · shared by the account</div>
           <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 8 }}><span style={{ fontWeight: 700, fontSize: 32, color: units === 0 ? "#F2A396" : low ? "#E9C27A" : undefined }}>{n(units)}</span><span style={{ fontSize: 13, color: "var(--hero-muted)" }}>units · ≈ {days} days at current use</span></div>
@@ -166,7 +167,7 @@ export function ComplianceSection({ toast }: { toast: (m: string) => void }) {
         <>
           <SubHead title={`Erasure requests${pending ? ` (${pending})` : ""}`} desc="Verified requests must be completed within 24 hours of receipt." />
           <div className="card" style={{ overflow: "hidden" }}>
-            <div className="thead" style={{ display: "grid", gridTemplateColumns: "1.6fr 1.2fr 1fr 1fr .9fr", padding: "12px 18px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}>
+            <div className="thead" style={{ display: "grid", ...rg("1.6fr 1.2fr 1fr 1fr .9fr", { sm: "1.6fr 1.2fr 1fr 1fr .9fr" }), ...minw(600), padding: "12px 18px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}>
               <div>Requester</div><div>Received</div><div>Deadline</div><div>Status</div><div />
             </div>
             {requests.length === 0 && <div style={{ padding: 18, fontSize: 13, color: "var(--faint)" }}>No erasure requests.</div>}
@@ -174,7 +175,7 @@ export function ComplianceSection({ toast }: { toast: (m: string) => void }) {
               const d = erasureDeadline(r.receivedAt, now());
               const done = r.status === "DONE";
               return (
-                <div key={r.id} style={{ display: "grid", gridTemplateColumns: "1.6fr 1.2fr 1fr 1fr .9fr", padding: "13px 18px", borderBottom: "1px solid var(--divider)", alignItems: "center", fontSize: 13 }}>
+                <div key={r.id} style={{ display: "grid", ...rg("1.6fr 1.2fr 1fr 1fr .9fr", { sm: "1.6fr 1.2fr 1fr 1fr .9fr" }), ...minw(600), padding: "13px 18px", borderBottom: "1px solid var(--divider)", alignItems: "center", fontSize: 13 }}>
                   <div><div style={{ fontWeight: 600 }}>{r.requester}</div><div className="mono" style={{ fontSize: 10.5, color: "var(--faint)" }}>{s.phone(r.phone)}</div></div>
                   <div className="mono" style={{ fontSize: 11.5, color: "var(--faint)" }}>{new Date(r.receivedAt).toLocaleString("en-KE", { month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" })} EAT</div>
                   <div className="mono" style={{ fontSize: 11.5, fontWeight: 600, color: done ? "var(--faint)" : d.overdue ? "var(--brick)" : d.msLeft < 4 * 3_600_000 ? "var(--amber-badge-text)" : "var(--green-700)" }}>{done ? "—" : d.label}</div>

@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg } from "@sauti/ui";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Field, Modal, ModalFoot, ModalHead, Note, Stepper } from "@/components/ui";
@@ -190,7 +191,7 @@ export function CreateWizard({ onClose, account }: { onClose: () => void; accoun
         )}
         {step === 3 && pos && area && (
           <>
-            <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 14, marginBottom: 16 }}>
+            <div style={{ display: "grid", ...rg("1.6fr 1fr"), gap: 14, marginBottom: 16 }}>
               <Field label="Candidate / campaign name"><input className="input" autoFocus value={name} onChange={(e) => { setName(e.target.value); setNameEdited(true); setError(null); }} placeholder="e.g. Nasike for Kalokol MCA" /></Field>
               <Field label="Election date"><input className="input mono" type="date" value={electionDate} onChange={(e) => setElectionDate(e.target.value)} /></Field>
             </div>

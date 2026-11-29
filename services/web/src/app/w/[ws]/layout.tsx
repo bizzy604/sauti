@@ -1,4 +1,4 @@
-import { Rail } from "@/components/shell";
+import { BottomNav, Rail } from "@/components/shell";
 import { SessionProvider } from "@/lib/session";
 
 export default async function WorkspaceLayout({ children, params }: LayoutProps<"/w/[ws]">) {
@@ -7,7 +7,8 @@ export default async function WorkspaceLayout({ children, params }: LayoutProps<
     <SessionProvider slug={ws}>
       <div style={{ minHeight: "100vh", display: "flex" }}>
         <Rail />
-        <main style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>{children}</main>
+        <main className="app-main" style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>{children}</main>
+        <BottomNav />
       </div>
     </SessionProvider>
   );

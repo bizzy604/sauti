@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg } from "@sauti/ui";
 import { useEffect, useMemo, useState } from "react";
 import { Field, Modal, ModalFoot, ModalHead, Note, Seg, Toggle } from "@/components/ui";
 import { kes, now } from "@/lib/format";
@@ -107,7 +108,7 @@ export function LogDonationModal({ onClose, onSaved }: { onClose: () => void; on
           {supporter && !anon && <div style={{ marginTop: 8, fontSize: 11.5, color: "var(--green-700)" }}>Linked to supporter {supporter.first} {supporter.last} · {supporter.ward}</div>}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        <div style={{ display: "grid", ...rg("1fr 1fr"), gap: 12 }}>
           <Field label="Amount (KES)">
             <input className="input mono" inputMode="numeric" value={amount} placeholder="5000" onChange={(e) => { setAmount(e.target.value.replace(/\D/g, "").replace(/^0+/, "")); if (verify.state !== "idle") resetVerify(); }} />
           </Field>

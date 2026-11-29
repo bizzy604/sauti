@@ -246,3 +246,19 @@ export function MenuItem({ onClick, children, danger, disabled }: { onClick: () 
     </button>
   );
 }
+
+/**
+ * Responsive grid variables for `.r-grid` (packages/design-tokens): desktop columns, then optional
+ * ≤1279 (lg), ≤1023 (md), ≤767 (sm, default one column). CSS does the switching, so SSR and client agree.
+ *   <div className="r-grid" style={{ ...cols("1.7fr 1fr", { lg: "1fr" }), gap: 22 }}>
+ */
+export function cols(desktop: string, o: { lg?: string; md?: string; sm?: string } = {}): CSSProperties {
+  const v: Record<string, string> = { "--cols": desktop };
+  if (o.lg) v["--cols-lg"] = o.lg;
+  if (o.md) v["--cols-md"] = o.md;
+  if (o.sm) v["--cols-sm"] = o.sm;
+  return v as CSSProperties;
+}
+
+/** Minimum row width before a `.r-scroll` block scrolls sideways on phones. */
+export const minw = (px: number): CSSProperties => ({ "--minw": `${px}px` }) as CSSProperties;

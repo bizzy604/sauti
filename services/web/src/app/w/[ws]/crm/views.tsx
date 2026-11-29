@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg, minw } from "@sauti/ui";
 import { useState } from "react";
 import { Menu, MenuItem } from "@/components/ui";
 import { useSession } from "@/lib/session";
@@ -22,7 +23,7 @@ export function Board({ issues, selectedId, onSelect, onAdd, onResolve }: { issu
   };
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 18, alignItems: "start" }}>
+    <div style={{ display: "grid", ...rg("repeat(4, minmax(0, 1fr))", { lg: "repeat(2, minmax(0, 1fr))", sm: "1fr" }), gap: 18, alignItems: "start" }}>
       {STATUSES.map((col) => {
         const cards = issues.filter((i) => i.status === col.key);
         return (
@@ -95,13 +96,13 @@ export function IssueList({ issues, selectedId, onSelect }: { issues: CrmIssue[]
   const cols = "60px 2.4fr 1fr 1.1fr 1fr .9fr";
   return (
     <div className="card" style={{ overflow: "hidden" }}>
-      <div className="thead" style={{ display: "grid", gridTemplateColumns: cols, padding: "13px 20px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}><div>ID</div><div>Issue</div><div>Category</div><div>Ward</div><div>Assignee</div><div>Status</div></div>
+      <div className="thead" style={{ display: "grid", ...rg(cols, { sm: cols }), ...minw(620), padding: "13px 20px", borderBottom: "1px solid var(--divider-head)", background: "var(--input)" }}><div>ID</div><div>Issue</div><div>Category</div><div>Ward</div><div>Assignee</div><div>Status</div></div>
       {issues.length === 0 && <div style={{ padding: 28, textAlign: "center", fontSize: 13, color: "var(--faint)" }}>No issues match these filters.</div>}
       {issues.map((i) => {
         const st = STATUSES.find((x) => x.key === i.status)!;
         return (
           <div key={i.id} role="button" tabIndex={0} className={`row ${i.id === selectedId ? "row-selected" : ""}`} onClick={() => onSelect(i.id)} onKeyDown={(e) => { if (e.key === "Enter") onSelect(i.id); }}
-            style={{ display: "grid", gridTemplateColumns: cols, alignItems: "center", padding: "13px 20px", borderBottom: "1px solid var(--divider)" }}>
+            style={{ display: "grid", ...rg(cols, { sm: cols }), ...minw(620), alignItems: "center", padding: "13px 20px", borderBottom: "1px solid var(--divider)" }}>
             <div className="mono" style={{ fontSize: 11, color: "var(--muted-deco)" }}>#{i.id}</div>
             <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", paddingRight: 12 }}>{i.title}</div>
             <div style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12, color: "var(--muted)" }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: CAT_META[i.cat].color }} />{CAT_META[i.cat].label}</div>
@@ -119,7 +120,7 @@ export function Analytics({ issues }: { issues: CrmIssue[] }) {
   const donut = openStatusDonut(issues);
   const stats = crmStats(issues);
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 18, alignItems: "start" }}>
+    <div style={{ display: "grid", ...rg("1.3fr 1fr", { lg: "1fr" }), gap: 18, alignItems: "start" }}>
       <section className="card" style={{ padding: "20px 22px" }}>
         <h3 className="serif" style={{ fontWeight: 600, fontSize: 17, margin: "0 0 4px" }}>Avg days to close by category</h3>
         <div style={{ fontSize: 12, color: "var(--faint)", marginBottom: 18 }}>Lower is better · last 12 months</div>

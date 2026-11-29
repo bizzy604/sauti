@@ -42,7 +42,7 @@ export function Rail() {
   const office = workspaces.find((w) => w.accountId === s.workspace.accountId && w.kind === "OFFICE" && w.status === "ACTIVE");
   const [menu, setMenu] = useState(false);
   return (
-    <aside aria-label="Main navigation" style={{ width: 76, flexShrink: 0, background: "var(--card)", borderRight: "1px solid var(--border)", display: "flex", flexDirection: "column", alignItems: "center", padding: "18px 0", gap: 7, position: "sticky", top: 0, height: "100vh", zIndex: 6 }}>
+    <aside aria-label="Main navigation" className="hide-sm" style={{ width: 76, flexShrink: 0, background: "var(--card)", borderRight: "1px solid var(--border)", display: "flex", flexDirection: "column", alignItems: "center", padding: "18px 0", gap: 7, position: "sticky", top: 0, height: "100vh", zIndex: 6 }}>
       <Link href={`${base}/${s.workspace.kind === "OFFICE" ? "crm" : "overview"}`} aria-label="Sauti home" className="serif" style={{ textDecoration: "none", width: 42, height: 42, borderRadius: 10, background: "var(--green-900)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 23, color: "var(--cream-2)", marginBottom: 16 }}>S</Link>
       {nav.map((i) => <RailLink key={i.key} href={`${base}/${i.key}`} label={i.label} icon={i.icon} active={section === i.key} />)}
       {s.workspace.kind === "CAMPAIGN" && office && <RailLink href={`/w/${office.slug}/crm`} label="Constituent CRM" icon="crm" active={false} />}
@@ -65,24 +65,94 @@ function RailLink({ href, label, icon, active }: { href: string; label: string; 
   );
 }
 
-function AccountMenu({ onClose }: { onClose: () => void }) {
+/**
+ * Phone navigation (< 768, 03 §4): Overview, Supporters, Field Ops, Messages + More (office: CRM,
+ * Constituents, Geo + More). Items the role cannot open are dropped; More lists the rest, Settings and the
+ * account menu. Hidden at 768 and up by CSS, so server and client render the same markup.
+ */
+const PRIMARY: Record<"CAMPAIGN" | "OFFICE", string[]> = { CAMPAIGN: ["overview", "supporters", "field-ops", "messages"], OFFICE: ["crm", "constituents", "geo"] };
+const SHORT: Record<string, string> = { "Geo-Intelligence": "Geo", "Constituent CRM": "CRM" };
+export function BottomNav() {
+  const s = useSession();
+  const section = useSection();
+  const [more, setMore] = useState(false);
+  const base = `/w/${s.workspace.slug}`;
+  const all = (s.workspace.kind === "OFFICE" ? OFFICE_NAV : CAMPAIGN_NAV).filter((i) => s.can(i.cap));
+  const primary = all.filter((i) => PRIMARY[s.workspace.kind].includes(i.key));
+  const rest = all.filter((i) => !PRIMARY[s.workspace.kind].includes(i.key));
+  const workspaces = useStore((st) => st.workspaces);
+  const office = workspaces.find((w) => w.accountId === s.workspace.accountId && w.kind === "OFFICE" && w.status === "ACTIVE");
+  const moreActive = rest.some((i) => i.key === section) || section === "settings";
+  const links = [
+    ...rest.map((i) => ({ href: `${base}/${i.key}`, label: i.label, icon: i.icon, key: i.key })),
+    ...(s.workspace.kind === "CAMPAIGN" && office ? [{ href: `/w/${office.slug}/crm`, label: "Constituent CRM", icon: "crm", key: "office-crm" }] : []),
+    { href: `${base}/settings`, label: "Settings", icon: "settings", key: "settings" },
+  ];
+  return (
+    <>
+      <nav aria-label="Main navigation (mobile)" className="bottom-nav show-sm">
+        {primary.map((i) => (
+          <Link key={i.key} href={`${base}/${i.key}`} aria-current={section === i.key ? "page" : undefined}>
+            <Icon name={i.icon} size={21} /><span>{SHORT[i.label] ?? i.label}</span>
+          </Link>
+        ))}
+        <button aria-expanded={more} aria-current={moreActive ? "page" : undefined} onClick={() => setMore(true)}>
+          <span aria-hidden style={{ fontSize: 18, lineHeight: "21px" }}>⋯</span><span>More</span>
+        </button>
+      </nav>
+      {more && (
+        <div className="overlay show-sm" onClick={() => setMore(false)} style={{ alignItems: "flex-end" }}>
+          <div role="dialog" aria-modal="true" aria-label="More" className="modal" onClick={(e) => e.stopPropagation()}
+            style={{ height: "auto", maxHeight: "85vh", borderRadius: "18px 18px 0 0", padding: "8px 8px calc(16px + env(safe-area-inset-bottom))" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px 6px" }}>
+              <span>
+                <span style={{ display: "block", fontWeight: 600, fontSize: 14 }}>{s.user.name}</span>
+                <span className="mono" style={{ fontSize: 10.5, color: "var(--faint)" }}>{s.user.email}</span>
+              </span>
+              <button aria-label="Close" onClick={() => setMore(false)} style={{ border: "none", background: "var(--cream)", width: 32, height: 32, borderRadius: 8, cursor: "pointer", color: "var(--muted)", fontSize: 16 }}>×</button>
+            </div>
+            {links.map((i) => (
+              <Link key={i.key} href={i.href} onClick={() => setMore(false)} className="row" aria-current={section === i.key ? "page" : undefined}
+                style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px", borderRadius: 10, color: "var(--ink)", textDecoration: "none", fontSize: 14, fontWeight: section === i.key ? 600 : 400 }}>
+                <span style={{ color: "var(--faint-deco)", display: "flex" }}><Icon name={i.icon} /></span>{i.label}
+              </Link>
+            ))}
+            <div style={{ borderTop: "1px solid var(--divider)", margin: "6px 0" }} />
+            <AccountLinks onNavigate={() => setMore(false)} />
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function AccountLinks({ onNavigate }: { onNavigate?: () => void }) {
   const s = useSession();
   const roles: Role[] = ["OWNER", "MANAGER", "FINANCE", "COORDINATOR", "VIEWER"];
   return (
-    <div role="menu" style={{ position: "absolute", left: 46, bottom: 0, width: 250, background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, boxShadow: "var(--shadow-modal)", padding: 8, zIndex: 40 }} onMouseLeave={onClose}>
-      <div style={{ padding: "8px 10px 10px", borderBottom: "1px solid var(--divider)" }}>
-        <div style={{ fontWeight: 600, fontSize: 13 }}>{s.user.name}</div>
-        <div className="mono" style={{ fontSize: 11, color: "var(--faint)" }}>{s.user.email}</div>
-      </div>
-      <Link href="/account/profile" className="row" style={{ display: "block", padding: "9px 10px", fontSize: 13, color: "var(--ink)", textDecoration: "none", borderRadius: 7 }}>Profile</Link>
-      <Link href="/account/security" className="row" style={{ display: "block", padding: "9px 10px", fontSize: 13, color: "var(--ink)", textDecoration: "none", borderRadius: 7 }}>Security · 2FA · sessions</Link>
+    <>
+      <Link href="/account/profile" onClick={onNavigate} className="row" style={{ display: "block", padding: "9px 10px", fontSize: 13, color: "var(--ink)", textDecoration: "none", borderRadius: 7 }}>Profile</Link>
+      <Link href="/account/security" onClick={onNavigate} className="row" style={{ display: "block", padding: "9px 10px", fontSize: 13, color: "var(--ink)", textDecoration: "none", borderRadius: 7 }}>Security · 2FA · sessions</Link>
       <div style={{ padding: "8px 10px 4px" }} className="eyebrow">Preview as role (dev)</div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 4, padding: "0 8px 8px" }}>
         {roles.map((r) => (
           <button key={r} className="chip chip-sm" aria-pressed={s.role === r} onClick={() => s.setPreviewRole(r === s.workspace.role ? null : r)} style={{ fontSize: 10.5, padding: "4px 7px" }}>{r}</button>
         ))}
       </div>
-      <Link href="/login" className="row" style={{ display: "block", padding: "9px 10px", fontSize: 13, color: "var(--brick)", textDecoration: "none", borderRadius: 7 }}>Sign out</Link>
+      <Link href="/login" onClick={onNavigate} className="row" style={{ display: "block", padding: "9px 10px", fontSize: 13, color: "var(--brick)", textDecoration: "none", borderRadius: 7 }}>Sign out</Link>
+    </>
+  );
+}
+
+function AccountMenu({ onClose }: { onClose: () => void }) {
+  const s = useSession();
+  return (
+    <div role="menu" style={{ position: "absolute", left: 46, bottom: 0, width: 250, background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, boxShadow: "var(--shadow-modal)", padding: 8, zIndex: 40 }} onMouseLeave={onClose}>
+      <div style={{ padding: "8px 10px 10px", borderBottom: "1px solid var(--divider)" }}>
+        <div style={{ fontWeight: 600, fontSize: 13 }}>{s.user.name}</div>
+        <div className="mono" style={{ fontSize: 11, color: "var(--faint)" }}>{s.user.email}</div>
+      </div>
+      <AccountLinks />
     </div>
   );
 }
@@ -96,20 +166,31 @@ export function AppHeader({ search, globalSearch, actions, tabs = true, title, s
   const w = s.workspace;
   const status = w.status === "ARCHIVED" ? "ARCHIVED · READ-ONLY" : "ACTIVE";
   const sub = subtitle ?? (w.status === "ARCHIVED" ? `${w.area.toUpperCase()} · ${status}` : `${w.area.toUpperCase()} · ${status} · ${daysToPoll(w.electionDate)} DAYS TO POLL`);
+  const [searchOpen, setSearchOpen] = useState(false);
   return (
     <>
-      <header style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 32px", borderBottom: "1px solid var(--border)", background: "var(--card)", position: "sticky", top: 0, zIndex: 5 }}>
+      <header className="app-header" style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 32px", borderBottom: "1px solid var(--border)", background: "var(--card)", position: "sticky", top: 0, zIndex: 5 }}>
         <Switcher title={title ?? w.name} sub={sub} dot={dotColor ?? (w.status === "ARCHIVED" ? "#B5AC99" : "#5BBF8A")} />
         <div style={{ flex: 1 }} />
         {search && (
-          <label style={{ display: "flex", alignItems: "center", gap: 8, background: "var(--cream)", borderRadius: 7, padding: "9px 13px", width: 270, color: "var(--faint)", fontSize: 13 }}>
+          <label className="hdr-search" style={{ display: "flex", alignItems: "center", gap: 8, background: "var(--cream)", borderRadius: 7, padding: "9px 13px", width: 270, maxWidth: "28vw", color: "var(--faint)", fontSize: 13 }}>
             <span aria-hidden>⌕</span>
             <input aria-label={search.placeholder} placeholder={search.placeholder} value={search.value} onChange={(e) => search.onChange(e.target.value)} style={{ border: "none", background: "transparent", outline: "none", flex: 1, fontSize: 13, color: "var(--ink)", fontFamily: "var(--font-sans)" }} />
           </label>
         )}
+        {search && (
+          <button type="button" className="show-sm" aria-label={search.placeholder} aria-expanded={searchOpen} onClick={() => setSearchOpen(!searchOpen)}
+            style={{ border: "none", background: "var(--cream)", width: 36, height: 36, borderRadius: 8, cursor: "pointer", color: "var(--muted)", fontSize: 16 }}>⌕</button>
+        )}
         <GlobalSearch showField={!!globalSearch && !search} />
         <NotificationsBell />
         {actions}
+        {search && searchOpen && (
+          <label className="show-sm" style={{ flexBasis: "100%", display: "flex", alignItems: "center", gap: 8, background: "var(--cream)", borderRadius: 7, padding: "9px 13px", color: "var(--faint)", fontSize: 13 }}>
+            <span aria-hidden>⌕</span>
+            <input autoFocus aria-label={search.placeholder} placeholder={search.placeholder} value={search.value} onChange={(e) => search.onChange(e.target.value)} style={{ border: "none", background: "transparent", outline: "none", flex: 1, minWidth: 0, fontSize: 14, color: "var(--ink)", fontFamily: "var(--font-sans)" }} />
+          </label>
+        )}
       </header>
       {w.status === "ARCHIVED" && (
         <div role="note" className="mono" style={{ background: "var(--amber-tint)", color: "var(--amber-badge-text)", borderBottom: "1px solid var(--amber-border)", padding: "8px 32px", fontSize: 11, letterSpacing: ".08em", fontWeight: 600 }}>ARCHIVED · READ-ONLY — this campaign is preserved permanently; changes are disabled.</div>
@@ -123,7 +204,7 @@ function TabStrip() {
   const s = useSession();
   const section = useSection();
   return (
-    <nav aria-label="Sections" style={{ display: "flex", gap: 28, padding: "0 32px", borderBottom: "1px solid var(--border)", background: "var(--card)", fontSize: 13.5, overflowX: "auto" }}>
+    <nav aria-label="Sections" className="app-tabs hide-sm" style={{ display: "flex", gap: 28, padding: "0 32px", borderBottom: "1px solid var(--border)", background: "var(--card)", fontSize: 13.5, overflowX: "auto" }}>
       {CAMPAIGN_NAV.filter((i) => i.tab && s.can(i.cap)).map((i) => {
         const active = section === i.key;
         return (
@@ -144,17 +225,17 @@ function Switcher({ title, sub, dot }: { title: ReactNode; sub: string; dot: str
   const accounts = useStore((st) => st.accounts);
   const [open, setOpen] = useState(false);
   return (
-    <div style={{ position: "relative" }}>
-      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu" style={{ display: "flex", alignItems: "center", gap: 11, cursor: "pointer", background: "none", border: "none", textAlign: "left", padding: 0 }}>
-        <span style={{ width: 9, height: 9, borderRadius: "50%", background: dot, boxShadow: `0 0 0 3px ${dot}2e` }} />
-        <span>
-          <span className="serif" style={{ display: "block", fontWeight: 700, fontSize: 17, lineHeight: 1, color: "var(--ink)" }}>{title}</span>
-          <span className="mono" style={{ display: "block", fontSize: 10, letterSpacing: ".1em", color: "var(--faint)", marginTop: 3 }}>{sub}</span>
+    <div className="hdr-switch" style={{ position: "relative" }}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu" style={{ display: "flex", alignItems: "center", gap: 11, cursor: "pointer", background: "none", border: "none", textAlign: "left", padding: 0, maxWidth: "100%" }}>
+        <span style={{ width: 9, height: 9, borderRadius: "50%", background: dot, boxShadow: `0 0 0 3px ${dot}2e`, flexShrink: 0 }} />
+        <span style={{ minWidth: 0 }}>
+          <span className="serif hdr-title" style={{ display: "block", fontWeight: 700, fontSize: 17, lineHeight: 1.1, color: "var(--ink)" }}>{title}</span>
+          <span className="mono hdr-sub" style={{ display: "block", fontSize: 10, letterSpacing: ".1em", color: "var(--faint)", marginTop: 3 }}>{sub}</span>
         </span>
         <span style={{ color: "var(--fainter-deco)", marginLeft: 4 }}>⌄</span>
       </button>
       {open && (
-        <div role="menu" onMouseLeave={() => setOpen(false)} style={{ position: "absolute", top: 46, left: 0, width: 340, background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, boxShadow: "var(--shadow-modal)", padding: 8, zIndex: 40 }}>
+        <div role="menu" onMouseLeave={() => setOpen(false)} style={{ position: "absolute", top: 46, left: 0, width: 340, maxWidth: "calc(100vw - 32px)", background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, boxShadow: "var(--shadow-modal)", padding: 8, zIndex: 40 }}>
           {accounts.map((a) => (
             <div key={a.id}>
               <div className="eyebrow" style={{ padding: "8px 10px 4px" }}>{a.name}</div>
@@ -194,6 +275,7 @@ export function SmsUnitsPill() {
   );
 }
 
-export function Page({ children, max = 1680, pad = "24px 32px 40px" }: { children: ReactNode; max?: number; pad?: string }) {
-  return <div style={{ padding: pad, maxWidth: max, width: "100%" }}>{children}</div>;
+/** Page body. Padding comes from `.r-page` (24/32 desktop, 20 tablet, 16 phone); `pad` overrides desktop only. */
+export function Page({ children, max = 1680, pad }: { children: ReactNode; max?: number; pad?: string }) {
+  return <div className="r-page" style={{ ...(pad ? { padding: pad } : {}), maxWidth: max, width: "100%" }}>{children}</div>;
 }

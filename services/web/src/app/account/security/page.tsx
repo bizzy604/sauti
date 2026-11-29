@@ -29,7 +29,7 @@ export default function SecurityPage() {
         </div>
       </header>
       <div style={{ maxWidth: 760, margin: "0 auto", padding: "28px 24px 48px" }}>
-        <h1 className="serif" style={{ fontWeight: 700, fontSize: 25, margin: 0 }}>Security</h1>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 14 }}><h1 className="serif" style={{ fontWeight: 700, fontSize: 25, margin: 0, flex: 1 }}>Security</h1><Link href="/account/profile" style={{ fontSize: 13, color: "var(--green-700)", fontWeight: 600, textDecoration: "none" }}>← Profile</Link></div>
         <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 7, marginBottom: 22 }}>Your sign-in settings. These apply to every workspace you belong to.</div>
 
         <section className="card" style={{ padding: "18px 20px", marginBottom: 14, display: "flex", alignItems: "center", gap: 14 }}>

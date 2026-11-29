@@ -6,6 +6,8 @@ import { compact, n } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import { useStore } from "@/mocks/store";
 import { BottomSheet, MobileAvatar } from "@/features/mobile/MobileKit";
+import { StaleLine, useOnline } from "@/features/mobile/PwaKit";
+import { offlineReason } from "@/features/mobile/pwa";
 import { goalPct } from "@/features/mobile/logic";
 
 const panel = { background: "var(--dark-card)", border: "1px solid var(--dark-border)", borderRadius: 20 } as const;
@@ -17,6 +19,7 @@ export default function Briefing() {
   const broadcasts = useStore((st) => st.broadcasts);
   const logs = useStore((st) => st.fieldLogs);
   const [why, setWhy] = useState(false);
+  const assignBlocked = offlineReason(useOnline(), "assign");
   const p = useStore((st) => st.profile);
   const WARDS = p.wards.filter((w) => w.contacts > 0);
   const COVERAGE_GAPS = p.coverageGaps;
@@ -51,6 +54,7 @@ export default function Briefing() {
         <div style={{ flex: 1 }}>
           <div className="mono" style={{ fontSize: 10, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--dark-muted)" }}>AI Daily Briefing</div>
           <h1 className="serif" style={{ fontWeight: 700, fontSize: 22, color: "var(--dark-text)", margin: "3px 0 0" }}>Where you stand</h1>
+          <StaleLine dark />
         </div>
         <MobileAvatar dark />
       </div>
@@ -62,7 +66,9 @@ export default function Briefing() {
         </div>
         <div style={{ display: "flex", gap: 9, marginTop: 15 }}>
           {s.can("agents.write") && slipping[0] && (
-            <Link href={`${base}/agents?ward=${encodeURIComponent(slipping[0].name)}`} style={{ flex: 1, textAlign: "center", background: "var(--green-700)", color: "#EAFBEF", borderRadius: 11, padding: 11, fontSize: 12.5, fontWeight: 700, textDecoration: "none" }}>Assign agents</Link>
+            assignBlocked
+              ? <span aria-disabled="true" style={{ flex: 1, textAlign: "center", background: "rgba(255,255,255,.06)", color: "var(--dark-muted)", borderRadius: 11, padding: 11, fontSize: 12.5, fontWeight: 700 }}>{assignBlocked}</span>
+              : <Link href={`${base}/agents?ward=${encodeURIComponent(slipping[0].name)}`} style={{ flex: 1, textAlign: "center", background: "var(--green-700)", color: "#EAFBEF", borderRadius: 11, padding: 11, fontSize: 12.5, fontWeight: 700, textDecoration: "none" }}>Assign agents</Link>
           )}
           <button onClick={() => setWhy(true)} style={{ flex: 1, background: "rgba(255,255,255,.06)", border: "1px solid var(--dark-border)", borderRadius: 11, padding: 11, fontSize: 12.5, fontWeight: 600, color: "#D8CFBF", cursor: "pointer", fontFamily: "var(--font-sans)" }}>Ask why</button>
         </div>

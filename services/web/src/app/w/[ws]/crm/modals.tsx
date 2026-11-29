@@ -1,4 +1,5 @@
 "use client";
+import { cols as rg } from "@sauti/ui";
 import { useState } from "react";
 import { Field, Modal, ModalFoot, ModalHead, Note, PhoneInput, Seg } from "@/components/ui";
 import { useSession } from "@/lib/session";
@@ -45,7 +46,7 @@ export function LogIssueModal({ status, onClose, onSaved }: { status: Exclude<Is
         <Field label="Issue summary">
           <input className="input" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Road damage on Turkwel bridge approach" />
         </Field>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, alignItems: "start" }}>
+        <div style={{ display: "grid", ...rg("1fr 1fr"), gap: 12, alignItems: "start" }}>
           <Field label="Constituent"><input className="input" value={reporter} onChange={(e) => setReporter(e.target.value)} placeholder="Full name" /></Field>
           <PhoneInput value={phone} onChange={(raw, p) => { setPhone(raw); setE164(p); }} />
         </div>
@@ -65,7 +66,7 @@ export function LogIssueModal({ status, onClose, onSaved }: { status: Exclude<Is
         </div>
         <div>
           <span className="label">May we SMS this person about this request?</span>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }} role="radiogroup" aria-label="SMS consent">
+          <div style={{ display: "grid", ...rg("1fr 1fr"), gap: 10 }} role="radiogroup" aria-label="SMS consent">
             {([["OPTED_IN", "Yes, they agreed", "Records consent (in person) for casework updates."], ["PENDING", "No / not asked", "No SMS is ever sent automatically."]] as const).map(([v, l, d]) => (
               <button key={v} type="button" role="radio" aria-checked={consent === v} onClick={() => setConsent(v)}
                 style={{ textAlign: "left", cursor: "pointer", borderRadius: 10, padding: "11px 13px", fontFamily: "var(--font-sans)", background: consent === v ? "var(--green-wash)" : "var(--card)", border: `1.5px solid ${consent === v ? "var(--green-700)" : "var(--border-warm)"}` }}>
